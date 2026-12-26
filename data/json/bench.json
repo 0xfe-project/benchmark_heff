@@ -1,0 +1,44 @@
+{
+  "name": "json",
+  "category": "parse",
+  "description": "input.json (29 MB, 60000 users: objects, arrays, ints, strings, booleans, nulls, 2-space indented) parsed into a tree, the tree walked (objects, arrays, numbers and their sum, strings and their bytes, booleans, nulls), then written back minified; prints the counts and the length written.",
+  "expect": "objects 240284 arrays 120001 numbers 360567 sum 8400651118 strings 429711 bytes 4424868 bools 60000 nulls 20169\nlength 15798760",
+  "note": "libraries where the standard one has JSON: go encoding/json (into any; Marshal sorts keys: same length), python json, node JSON.parse/stringify, heff lib/json.hf (a parser in heff). Hand-written recursive-descent parsers and writers where it has none: c, rust, ocaml, java, haskell (ByteString).",
+  "setup": "python3 ../../inputs.py users input.json 60000",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c -lm",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

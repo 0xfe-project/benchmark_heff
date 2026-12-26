@@ -1,0 +1,44 @@
+{
+  "name": "int64-mix",
+  "category": "int64",
+  "description": "GitHub issue #39's mix: x = x*6364136223846793005 + 1442695040888963407 (Int64, wrapping), acc ^= x >> 29 (arithmetic shift), 200,000,000 steps from x=1, acc=0; prints x + acc.",
+  "expect": "1867997232902816414",
+  "impls": {
+    "heff-c": {
+      "build": "cd heff && ${HEFF:-$HOME/.heff/bin/heff} compile main.hf main.c --backend=c --name main >/dev/null && zig cc -O2 -w main.c -o main -lm",
+      "run": "./heff/main"
+    },
+    "c": {
+      "build": "zig cc -O2 -ffp-contract=off c/main.c -o c/main -lm",
+      "run": "./c/main"
+    },
+    "go": {
+      "build": "cd go && go build -o main main.go",
+      "run": "./go/main"
+    },
+    "ocaml": {
+      "build": "cd ocaml && ocamlopt -o main main.ml",
+      "run": "./ocaml/main"
+    },
+    "rust": {
+      "build": "rustc -C opt-level=3 -o rust/main rust/main.rs",
+      "run": "./rust/main"
+    },
+    "haskell": {
+      "build": "cd haskell && ghc -O2 -outputdir build -o main Main.hs >/dev/null",
+      "run": "./haskell/main"
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "int masked to signed 64 bits"
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "BigInt (BigInt.asIntN)"
+    },
+    "java": {
+      "build": "mkdir -p java/classes && javac -d java/classes java/Main.java",
+      "run": "java -cp java/classes Main"
+    }
+  }
+}

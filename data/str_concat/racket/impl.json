@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "Racket strings (32-bit chars): a string output port for s, substring per field consed into a list, racket/string's string-join."
+  }
+}

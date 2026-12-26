@@ -1,0 +1,21 @@
+-- shapes' kernel as a benchmark: COUNT shapes measured and rescaled
+-- PASSES times.
+module benchmarks
+
+import bench as Bench
+import main
+
+measuring : Bench.Bench
+measuring =
+  Bench.group
+    "shapes"
+    [ Bench.bench
+      "1000x100k"
+      (\runs ->
+         Bench.times
+           runs
+           (\i ->
+              total
+                (Bench.keep passes)
+                (List.map start (List.range 0 (count - 1)))))
+    ]

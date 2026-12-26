@@ -1,0 +1,8 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "skip_on": { "linux": "uses CryptoKit, which ships only with Apple systems" },
+    "note": "library codec and digest: Foundation's Data.base64EncodedData / Data(base64Encoded:) and CryptoKit's SHA256 (system frameworks shipped with macOS)."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "koka": {
+    "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+    "run": "./build/koka",
+    "note": "a user-defined yield effect (ctl), handled into a lazy stream type gen = Done | More(x, next) whose next resumes the captured continuation; the two streams pulled side by side."
+  }
+}

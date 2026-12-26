@@ -1,0 +1,56 @@
+-- binary_trees: the Benchmarks Game's binary-trees, one thread, max depth
+-- N (min depth 4): a stretch tree of depth N + 1, a long-lived tree of
+-- depth N, and for d = 4, 6, .. N, 2^(N - d + 4) trees of depth d, each
+-- built and its nodes counted.
+module main
+
+import co
+import std.io
+-- (its `Bitwise Int` instance, for `shiftL`)
+import int as Int
+
+maxDepth : Int
+maxDepth = 18
+
+data Tree = Leaf | Node Tree Tree
+
+make : Int -> Tree
+make d = if d == 0 then Node Leaf Leaf else Node (make (d - 1)) (make (d - 1))
+
+check : Tree -> Int
+check Leaf = 0
+check (Node l r) = 1 + check l + check r
+
+many : Int -> Int -> Int
+many d iters = Id.run do
+  let mut acc = 0
+  for i in range 1 iters do
+    acc := acc + check (make d)
+  acc
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = do
+  print
+      ("stretch tree of depth "
+       ^ show (maxDepth + 1)
+       ^ "\t check: "
+       ^ show (check (make (maxDepth + 1))))
+  let long = make maxDepth
+  let mut d = 4
+  while d <= maxDepth do
+    let iters = shiftL 1 (maxDepth - d + 4)
+    print
+        (show iters
+         ^ "\t trees of depth "
+         ^ show d
+         ^ "\t check: "
+         ^ show (many d iters))
+    d := d + 2
+  print
+      ("long lived tree of depth "
+       ^ show maxDepth
+       ^ "\t check: "
+       ^ show (check long))
+
+main : Co stdio Unit
+main = program (io := here stdio)

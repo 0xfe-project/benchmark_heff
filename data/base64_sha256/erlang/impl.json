@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "OTP's base64:encode/decode on the whole binary and crypto:hash(sha256, ...) (OpenSSL via the crypto NIF); the file read as one binary."}}

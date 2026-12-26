@@ -1,0 +1,158 @@
+-- graph: a random directed graph of 1M nodes and 5M weighted edges (u, v,
+-- w drawn from MINSTD, x = x * 48271 % 2147483647 from 42: u and v x % V,
+-- w x % 100 + 1), held as C holds it: the edges drawn into three Int
+-- arrays, each node's out-degree counted, their prefix sums its start,
+-- and the edges laid out by node into `to` and `w` (compressed sparse
+-- rows: node u's edges at start[u] .. start[u+1]-1); a breadth-first
+-- search from node 0 (an array queue) and Dijkstra's shortest paths from
+-- node 0, its priority queue a binary heap of (distance, node) in two Int
+-- arrays as long as the edges and one more, sifted as C's is (stale
+-- entries skipped).  Every array is held once and so set in place.
+-- Prints for each how many nodes it reached, the sum and the largest of
+-- their depths or distances.
+module main
+
+import co
+import std.io
+import array as Array
+import array.unsafe as Unsafe
+import string as String
+
+nodes : Int
+nodes = 1000000
+
+edges : Int
+edges = 5000000
+
+next : Int -> Int
+next x = (x * 48271) % 2147483647
+
+at : Array Int -> Int -> Int
+at a i = fromMaybe 0 (Array.index i a)
+
+-- (the graph as C has it: node u's edges at start[u] .. start[u+1]-1 of
+-- to and w)
+type Csr = { start : Array Int, to : Array Int, w : Array Int }
+
+graph : Int -> Int -> Csr
+graph nv ne = Id.run do
+  let mut eu = Array.replicate ne 0
+  let mut ev = Array.replicate ne 0
+  let mut ew = Array.replicate ne 0
+  let mut x = 42
+  for e in range 0 (ne - 1) do
+    x := next x
+    eu := Unsafe.set e (x % nv) eu
+    x := next x
+    ev := Unsafe.set e (x % nv) ev
+    x := next x
+    ew := Unsafe.set e (x % 100 + 1) ew
+  let mut start = Array.replicate (nv + 1) 0
+  for e in range 0 (ne - 1) do
+    let u = at eu e
+    start := Unsafe.set (u + 1) (at start (u + 1) + 1) start
+  for v in range 0 (nv - 1) do
+    start := Unsafe.set (v + 1) (at start (v + 1) + at start v) start
+  let mut fill = Array.replicate nv 0
+  let mut to = Array.replicate ne 0
+  let mut wt = Array.replicate ne 0
+  for e in range 0 (ne - 1) do
+    let u = at eu e
+    let p = at start u + at fill u
+    fill := Unsafe.set u (at fill u + 1) fill
+    to := Unsafe.set p (at ev e) to
+    wt := Unsafe.set p (at ew e) wt
+  ({ start = start, to = to, w = wt } : Csr)
+
+type Stats = { reached : Int, sum : Int, max : Int }
+
+stats : Array Int -> (Int -> Bool) -> Stats
+stats a ok =
+  Array.foldl
+    (\(s : Stats) d -> if ok d then ({ reached = s.reached + 1, sum = s.sum + d, max = max s.max d } : Stats) else s)
+    ({ reached = 0, sum = 0, max = 0 } : Stats)
+    a
+
+bfs : Csr -> Int -> Array Int
+bfs adj nv = Id.run do
+  let mut depth = Array.replicate nv (0 - 1)
+  let mut queue = Array.replicate nv 0
+  let mut qh = 0
+  let mut qt = 1
+  depth := Unsafe.set 0 0 depth
+  while qh < qt do
+    let u = at queue qh
+    qh := qh + 1
+    let du = at depth u + 1
+    for p in range (at adj.start u) (at adj.start (u + 1) - 1) do
+      let v = at adj.to p
+      if at depth v < 0
+        then do
+          depth := Unsafe.set v du depth
+          queue := Unsafe.set qt v queue
+          qt := qt + 1
+  depth
+
+infinity : Int
+infinity = 4611686018427387903
+
+dijkstra : Csr -> Int -> Array Int
+dijkstra adj nv = Id.run do
+  let mut dist = Array.replicate nv infinity
+  dist := Unsafe.set 0 0 dist
+  -- (the heap: hk the distances, hv the nodes, hn long; (0, 0) in it)
+  let mut hk = Array.replicate (Array.length adj.to + 1) 0
+  let mut hv = Array.replicate (Array.length adj.to + 1) 0
+  let mut hn = 1
+  while hn > 0 do
+    let d = at hk 0
+    let u = at hv 0
+    -- (the top taken: the last entry sifted down from the root)
+    hn := hn - 1
+    let ld = at hk hn
+    let lv = at hv hn
+    let mut i = 0
+    while 2 * i + 1 < hn do
+      let c0 = 2 * i + 1
+      let c : Int = if c0 + 1 < hn && at hk (c0 + 1) < at hk c0 then c0 + 1 else c0
+      if at hk c >= ld then break
+      hk := Unsafe.set i (at hk c) hk
+      hv := Unsafe.set i (at hv c) hv
+      i := c
+    hk := Unsafe.set i ld hk
+    hv := Unsafe.set i lv hv
+    if d <= at dist u
+      then do
+        for q in range (at adj.start u) (at adj.start (u + 1) - 1) do
+          let v = at adj.to q
+          let nd = d + at adj.w q
+          if nd < at dist v
+            then do
+              dist := Unsafe.set v nd dist
+              -- (nd pushed: sifted up from the end)
+              let mut j = hn
+              hn := hn + 1
+              while j > 0 do
+                let p = (j - 1) / 2
+                if at hk p <= nd then break
+                hk := Unsafe.set j (at hk p) hk
+                hv := Unsafe.set j (at hv p) hv
+                j := p
+              hk := Unsafe.set j nd hk
+              hv := Unsafe.set j v hv
+  dist
+
+summary : Int -> Int -> List String
+summary nv ne = Id.run do
+  let adj = graph nv ne
+  let b = stats (bfs adj nv) (\d -> d >= 0)
+  let d = stats (dijkstra adj nv) (\x -> x /= infinity)
+  [ "bfs reached " ^ show b.reached ^ " depthsum " ^ show b.sum ^ " maxdepth " ^ show b.max
+  , "dijkstra reached " ^ show d.reached ^ " distsum " ^ show d.sum ^ " maxdist " ^ show d.max
+  ]
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (String.join "\n" (summary nodes edges))
+
+main : Co stdio Unit
+main = program (io := here stdio)

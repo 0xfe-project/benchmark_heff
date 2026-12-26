@@ -1,0 +1,25 @@
+-- str_concat's kernel as a benchmark: the string built, cut at its
+-- commas, its fields joined, and sampled.
+module benchmarks
+
+import bench as Bench
+import main
+import string as String
+
+-- (the program's work: the checksum, the joined length and the sample)
+concatenated : Int -> Int
+concatenated count =
+  let s = build count
+  in case cut s of
+  MkCut h fields ->
+    let t = String.join ";" fields
+    in h + strLength t + sample t
+
+building : Bench.Bench
+building =
+  Bench.group
+    "str_concat"
+    [ Bench.bench
+      "10M"
+      (\runs -> Bench.times runs (\i -> concatenated (Bench.keep n)))
+    ]

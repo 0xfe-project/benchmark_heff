@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "reader, writer and state as a #ctx{k, state, told} record threaded through each step and returned with its result (immutable, so a new record per step); the exception thrown by guarded and caught in step (try ... catch throw:)."}}

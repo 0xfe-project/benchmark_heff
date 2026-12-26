@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "racket racket/main.rkt on the raco make'd module: Racket CS boot files plus racket/base loaded."
+  }
+}

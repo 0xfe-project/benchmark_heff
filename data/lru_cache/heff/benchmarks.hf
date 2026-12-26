@@ -1,0 +1,15 @@
+-- lru_cache's kernel as a benchmark: N accesses through an LRU cache of
+-- C entries.
+module benchmarks
+
+import bench as Bench
+import main
+
+caching : Bench.Bench
+caching =
+  Bench.group
+    "lru_cache"
+    [ Bench.bench
+      "200kx10M"
+      (\runs -> Bench.times runs (\i -> simulate capacity (Bench.keep accesses)))
+    ]

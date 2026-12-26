@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "OTP 27's json module: json:decode/1 into maps, lists, integers, floats and binaries, walked with a tally tuple threaded through folds, written back by json:encode/1 as iodata (its iolist_size the length)."}}

@@ -1,0 +1,27 @@
+-- int64-mix: an LCG and a xorshift, all 64 bits used (GitHub issue #39's
+-- `mix`), STEPS steps from x = 1, acc = 0; prints the final x + acc.
+module main
+
+import co
+import std.io
+import int64 as Int64
+
+steps : Int64
+steps = 200000000
+
+mix : Int64 -> Int64
+mix n = Id.run do
+  let mut x : Int64 = 1
+  let mut acc : Int64 = 0
+  let mut k = n
+  while k > 0 do
+    x := x * 6364136223846793005 + 1442695040888963407
+    acc := xor acc (shiftR x 29)
+    k := k - 1
+  x + acc
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (show (mix steps))
+
+main : Co stdio Unit
+main = program (io := here stdio)

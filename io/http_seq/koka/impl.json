@@ -1,0 +1,5 @@
+{
+  "koka": {
+    "skip": "Koka has no networking: no sockets and no HTTP in its standard library."
+  }
+}

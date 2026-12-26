@@ -1,0 +1,30 @@
+-- json's kernel as a benchmark: a document of 2000 users (the shape of
+-- input.json's, made here) parsed, walked and written back.
+module benchmarks
+
+import bench as Bench
+import json
+import main
+import string as String
+
+user : Int -> String
+user i =
+  "{\n  \"id\": " ^ show i ^ ",\n  \"name\": \"user" ^ show i ^ "\",\n  \"active\": true,\n"
+    ^ "  \"tags\": [\"tag1\", \"tag2\"],\n  \"address\": {\"city\": \"City7\", \"zip\": \"Z1\"},\n"
+    ^ "  \"friends\": [{\"id\": 3, \"weight\": 4}],\n  \"note\": null\n}"
+
+document : String
+document = "{\"count\": 2000, \"users\": [" ^ String.join ",\n" (List.map user (List.range 0 1999)) ^ "]}"
+
+totalOf : Either ParseError Json -> Int
+totalOf (Left e) = 0
+totalOf (Right j) = snd (summary j)
+
+jsons : Bench.Bench
+jsons =
+  Bench.group
+    "json"
+    [ Bench.bench
+      "2000_users"
+      (\runs -> Bench.times runs (\i -> totalOf (parse (Bench.keep document))))
+    ]

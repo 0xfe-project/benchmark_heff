@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "integer_to_binary/1 and float_to_binary(F, [{decimals, 6}]) into an iolist, flattened by iolist_to_binary/1; the byte sum by binary matching."}}

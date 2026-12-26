@@ -1,0 +1,83 @@
+-- bigfile: read a 256 MiB file whole, sum its bytes and count its
+-- newlines, write it to another file, read that back and compare, and
+-- remove the copy.  `main IN OUT`.
+module main
+
+import co
+import exception
+import std.io
+import std.file as File
+import std.filesystem
+import std.path
+import std.process as Process
+import string as String
+
+-- (the bytes' sum and the newlines)
+scan : String -> Pair Int Int
+scan s = Id.run do
+  let mut acc = 0
+  let mut nl = 0
+  for i in range 0 (strLength s - 1) do
+    let b = String.byteAt i s
+    acc := acc + b
+    if b == 10 then nl := nl + 1
+  MkPair acc nl
+
+-- (the line said: the sum and newlines `sn` of `s`, and whether `back` is `s`)
+reportOf : String -> Pair Int Int -> String -> String
+reportOf s sn back =
+  "bytes "
+  ^ show (strLength s)
+  ^ " lines "
+  ^ show (snd sn)
+  ^ " sum "
+  ^ show (fst sn)
+  ^ " copy "
+  ^ (if strEq back s then "ok" else "differs")
+
+report : String -> String -> String
+report s back = reportOf s (scan s) back
+
+writeWhole : {e : HFunctor}
+           -> {{disk : filesystem <: e}}
+           -> {{ex : exception FileError <: e}}
+           -> Path
+           -> String
+           -> Co e Unit
+writeWhole path s = do
+  f <- File.open (access := Write { exists = Truncate }) path
+  File.writeString f s
+  File.close f
+
+copyCheck : {e : HFunctor}
+          -> {{io : stdio <: e}}
+          -> {{disk : filesystem <: e}}
+          -> {{ex : exception FileError <: e}}
+          -> String
+          -> String
+          -> Co e Unit
+copyCheck input output = do
+  s <- readFile input
+  writeWhole output s
+  back <- readFile output
+  remove output
+  print (report s back)
+
+program : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{disk : filesystem <: e}}
+        -> {{pr : Process.process <: e}}
+        -> {{ex : exception FileError <: e}}
+        -> Co e Unit
+program = do
+  argv <- Process.args
+  case argv of
+    (i :: o :: _) -> copyCheck i o
+    _ -> print "main IN OUT"
+
+main : Co (stdio <+> (filesystem <+> Process.process)) Unit
+main = do
+  r <- Either.run FileError (program (io := _) (disk := _) (pr := _) (ex := _))
+  case r of
+    Left err -> print (ev := _) (show err)
+    Right _ -> pure MkUnit

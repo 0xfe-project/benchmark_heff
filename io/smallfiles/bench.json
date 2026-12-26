@@ -1,0 +1,44 @@
+{
+  "name": "smallfiles",
+  "category": "file-io",
+  "expect": "files 5000 listed 5000 bytes 1246895 removed 5000",
+  "note": "Create 5000 small files in .data/small-<impl>/ (file i holds \"file i\\n\" repeated i%50+1 times), list the directory (sorted), read each back and add up the sizes, remove each, then remove the directory. heff: makeDirectory/writeFile/readDirectory/readFile/remove of std.filesystem. Python: os and open; Node: the synchronous fs API; Java: java.nio.file.Files.",
+  "setup": "rm -rf ../.data/small-*",
+  "teardown": "rm -rf ../.data/small-*",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && heff compile heff/main.hf build/heff-c.c --backend=c --name main && zig cc -O2 -w build/heff-c.c -o build/heff-c -lm $(cat build/heff-c.link 2>/dev/null)",
+      "run": "./build/heff-c ../.data/small-heff-c 5000"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -o build/c c/main.c",
+      "run": "./build/c ../.data/small-c 5000"
+    },
+    "go": {
+      "build": "mkdir -p build && cd go && go build -o ../build/go .",
+      "run": "./build/go ../.data/small-go 5000"
+    },
+    "ocaml": {
+      "build": "mkdir -p build && cd ocaml && ocamlfind ocamlopt -o ../build/ocaml main.ml",
+      "run": "./build/ocaml ../.data/small-ocaml 5000"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2021 -C opt-level=3 -o build/rust rust/main.rs",
+      "run": "./build/rust ../.data/small-rust 5000"
+    },
+    "haskell": {
+      "build": "mkdir -p build/obj && ghc -O2 -outputdir build/obj -o build/haskell haskell/Main.hs",
+      "run": "./build/haskell ../.data/small-haskell 5000"
+    },
+    "python": {
+      "run": "python3 python/main.py ../.data/small-python 5000"
+    },
+    "node": {
+      "run": "node node/main.mjs ../.data/small-node 5000"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main ../.data/small-java 5000"
+    }
+  }
+}

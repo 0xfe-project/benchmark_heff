@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>heff cross-language benchmarks</title>
+<meta name="description" content="Single-CPU benchmarks of heff against C, Rust, Go, OCaml, Koka, Swift, Java, Node, Racket, Erlang, Haskell and Python, on Apple and Intel processors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f4f5f7; --surface: #ffffff; --ink: #15171c; --muted: #5b6270; --rule: #dde0e6;
+  --accent: #2f4fc4; --fast: #0d8577; --slow: #c2461b;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --small: 0.8125rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101217; --surface: #171a21; --ink: #e6e8ed; --muted: #99a0ad; --rule: #2a2e38;
+    --accent: #8fa4ff; --fast: #3bc2b0; --slow: #ff8a5b; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 130px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.6 var(--body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 40px 16px 80px; display: grid; gap: 40px; }
+.wrap > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: 2.4rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: 0.92em; }
+.prose { max-width: 70ch; }
+.muted { color: var(--muted); }
+.small { font-size: var(--small); }
+header, section { display: grid; gap: 14px; }
+section > * { min-width: 0; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: var(--small); }
+
+.controls { position: sticky; top: 0; z-index: 20; background: var(--bg); border-block: 1px solid var(--rule); padding: 10px 0; display: grid; gap: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.field { display: inline-flex; align-items: center; gap: 7px; font-size: var(--small); color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; background: var(--surface); }
+button, select, input[type=search] { font: inherit; font-size: var(--small); color: var(--ink); }
+.seg button { padding: 4px 11px; border: 0; background: transparent; cursor: pointer; white-space: nowrap; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--bg); }
+select, input[type=search], .plain { border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); padding: 4px 8px; }
+.plain { cursor: pointer; }
+input[type=search] { width: 150px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chips button { font-family: var(--mono); font-size: 12px; border: 1px solid var(--rule); border-radius: 99px; background: var(--surface); padding: 1px 9px; cursor: pointer; }
+.chips button[aria-pressed=false] { color: var(--muted); background: transparent; text-decoration: line-through; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; }
+.plot { display: grid; gap: 2px; }
+.line { display: grid; grid-template-columns: 74px minmax(0, 1fr) 104px; gap: 12px; align-items: center; }
+.line > .lab { font-family: var(--mono); font-size: var(--small); text-align: right; }
+.line > .val { font-family: var(--mono); font-size: var(--small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.line.self > .lab { color: var(--accent); font-weight: 500; }
+.track { position: relative; height: 26px; }
+.track::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--rule); }
+.unit { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink); opacity: .45; }
+.dot { position: absolute; top: 50%; width: 20px; height: 24px; margin: -12px 0 0 -10px; padding: 0; border: 0; background: none; cursor: pointer; }
+.dot::after { content: ""; position: absolute; left: 6px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); opacity: .38; }
+.self .dot::after { background: var(--accent); }
+.dot:hover, .dot:focus-visible { z-index: 5; }
+.dot:hover::after, .dot:focus-visible::after { opacity: 1; box-shadow: 0 0 0 2px var(--surface); }
+.mean { position: absolute; top: 3px; bottom: 3px; width: 4px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--surface); pointer-events: none; z-index: 3; }
+.self .mean { background: var(--accent); }
+.axis { position: relative; height: 20px; font: 11px var(--mono); color: var(--muted); }
+.axis span { position: absolute; transform: translateX(-50%); }
+
+.link { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--muted); }
+.mark { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--ink); box-shadow: 0 0 0 2px var(--surface); }
+.mark.p0 { background: var(--ink); }
+.mark.p1 { background: var(--surface); border-radius: 2px; }
+.key { position: static; display: inline-block; margin: 0 6px 0 0; vertical-align: -1px; box-shadow: none; }
+
+.duel .line { grid-template-columns: 130px minmax(0, 1fr) 74px; cursor: pointer; }
+.duel .track { height: 18px; }
+.bar { position: absolute; top: 3px; bottom: 3px; border-radius: 2px; min-width: 2px; }
+.bar.win { background: var(--fast); }
+.bar.loss { background: var(--slow); }
+.bar.even { background: var(--muted); }
+.gap { text-align: center; font-size: var(--small); color: var(--muted); }
+.duel .line:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.duel .lab button { all: unset; cursor: pointer; }
+.duel .lab button:focus-visible { outline: 2px solid var(--accent); }
+.tally { display: flex; flex-wrap: wrap; gap: 4px 26px; }
+.tally b { font-family: var(--mono); font-weight: 500; font-size: 1.15rem; }
+
+.scroll { overflow: auto; max-height: min(80vh, 960px); border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: var(--small); }
+th, td { padding: 5px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+th { position: sticky; top: 0; background: var(--surface); z-index: 2; font-weight: 500; }
+th button { all: unset; cursor: pointer; font-family: var(--mono); color: var(--muted); }
+th button:focus-visible, td button:focus-visible { outline: 2px solid var(--accent); }
+th[aria-sort] button { color: var(--ink); }
+.first { text-align: left; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+th.first { z-index: 3; }
+td button { all: unset; cursor: pointer; }
+td button:hover { text-decoration: underline; }
+td .cat { color: var(--muted); font: 11px var(--body); margin-left: 6px; }
+.self-col { box-shadow: inset 2px 0 0 var(--accent), inset -2px 0 0 var(--accent); }
+.fam td { background: color-mix(in oklab, var(--ink) 5%, var(--surface)); font-family: var(--display); font-weight: 600; text-align: left; }
+.fail { color: var(--slow); font-weight: 600; }
+.swatches { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
+.swatches i { display: inline-block; width: 24px; height: 11px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+#tip { position: fixed; z-index: 60; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; line-height: 1.45; padding: 7px 10px; border-radius: 5px; max-width: 320px; white-space: pre-line; }
+dialog { border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); color: var(--ink); width: min(860px, calc(100vw - 24px)); max-height: 88vh; padding: 20px; }
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog > div { display: grid; gap: 14px; }
+dialog .head { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
+dialog .scroll { max-height: none; }
+dialog td:first-child, dialog th:first-child { text-align: left; }
+dialog .fill { display: inline-block; height: 9px; border-radius: 0 3px 3px 0; background: var(--muted); }
+dialog tr.self .fill { background: var(--accent); }
+dialog td.graph { width: 32%; text-align: left; }
+@media (max-width: 640px) {
+  h1 { font-size: 1.9rem; }
+  .controls { position: static; }
+  .line { grid-template-columns: 62px minmax(0, 1fr) 62px; gap: 8px; }
+  .line .val small { display: none; }
+  .duel .line { grid-template-columns: 108px minmax(0, 1fr) 58px; }
+  #cross .line { grid-template-columns: 62px minmax(0, 1fr) 100px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>heff cross-language benchmarks</h1>
+    <p class="prose"><span id="count"></span> single-CPU workloads, each doing the same job in every language, checked for the same output. Lower is better everywhere.</p>
+    <div class="links"><a href="history.html">heff over time</a><a href="https://github.com/0xfe-project/benchmark_heff">Source and raw results</a></div>
+  </header>
+
+  <div class="controls" id="controls">
+    <div class="row">
+      <span class="field">Machine <span class="seg" data-key="platform"></span></span>
+      <span class="field">Metric <span class="seg" data-key="metric"></span></span>
+      <label class="field">Relative to <select data-key="base"></select></label>
+      <label class="field">Category <select data-key="fam"></select></label>
+      <input type="search" data-key="find" placeholder="Find a benchmark" aria-label="Find a benchmark">
+      <button type="button" class="plain" id="copy">Copy link</button>
+      <button type="button" class="plain" id="reset">Reset</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Languages shown"></div>
+  </div>
+
+  <section>
+    <h2>Ranking</h2>
+    <p class="muted prose" id="rank-note"></p>
+    <label class="field"><input type="checkbox" data-key="common"> Count only benchmarks that every shown language completed</label>
+    <div class="card plot" id="rank"></div>
+  </section>
+
+  <section>
+    <h2>Head to head</h2>
+    <div class="row">
+      <label class="field"><select data-key="a" aria-label="First language"></select></label>
+      <span class="muted small">against</span>
+      <label class="field"><select data-key="b" aria-label="Second language"></select></label>
+    </div>
+    <div class="tally small muted" id="tally"></div>
+    <div class="card plot duel" id="duel"></div>
+    <div><button type="button" class="plain" id="all" hidden></button></div>
+  </section>
+
+  <section id="machines">
+    <h2>Across machines</h2>
+    <p class="muted prose" id="cross-note"></p>
+    <div class="card plot" id="cross"></div>
+  </section>
+
+  <section>
+    <h2>Every benchmark</h2>
+    <p class="muted prose">Select a column heading to sort by it, or a benchmark for its details on each machine. “—” means the language has no program for it, “✕” that its program failed; hover for the reason.</p>
+    <div class="row">
+      <span class="seg" data-key="unit"></span>
+      <span class="swatches" id="swatches"></span>
+    </div>
+    <div class="scroll"><table id="grid"></table></div>
+  </section>
+
+  <section class="prose">
+    <h2>Method</h2>
+    <p class="muted">Each program gets one warm-up run, whose time is discarded, then three timed runs, of which the median is reported. If the warm-up takes over 20 seconds, one timed run follows instead. A wrong output is a failure.</p>
+    <p class="muted">Every program does its work sequentially; cfold starts one thread in some languages, only for a deeper stack. Some runtimes use other cores for garbage collection or JIT compilation (Go, Java and Erlang above all). CPU time, summed over all cores, includes that work, and wall time hides it. Runs on a pinned machine have a single hardware thread to use, so there the two nearly agree.</p>
+    <p class="muted">Compilers run with their usual release options, which do not all target the same instructions: <code>zig cc</code>, which builds the C programs and the C that heff emits, uses everything the processor offers, such as AVX2 on the Intel machine, while rustc and Go keep to the baseline x86-64 set.</p>
+    <p class="muted">Ratios of CPU time leave out benchmarks where the language compared against takes under 0.05 s. Memory is the peak resident size of the largest process, including the runtime itself. Summary figures are geometric means.</p>
+    <div class="muted small" id="provenance" style="display:grid;gap:10px"></div>
+  </section>
+</div>
+<div id="tip" hidden></div>
+<dialog id="detail"><div></div></dialog>
+
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const SELF = "heff-c";
+  const FAMS = [
+    ["num", "Numeric", ["integer", "int64", "float", "recursion", "bigint"]],
+    ["alloc", "Allocation and data", ["allocation", "data-structure", "map", "hashmap", "graph", "sort", "interpreter", "object-graph", "array", "records"]],
+    ["eff", "Effects and control", ["effects", "higher-order", "dispatch"]],
+    ["str", "Strings and parsing", ["string", "parse", "regex", "bytes"]],
+    ["io", "I/O", ["file-io", "net-io"]],
+    ["start", "Startup", ["startup"]],
+  ];
+  const famOf = (b) => FAMS.findIndex((f) => f[2].includes(b.category));
+  const benches = D.benches.map((b) => ({ ...b, fam: famOf(b) })).sort((a, b) => a.fam - b.fam || a.name.localeCompare(b.name));
+  const byName = Object.fromEntries(benches.map((b) => [b.name, b]));
+  const secs = (x) => (x >= 10 ? x.toFixed(1) : x >= 1 ? x.toFixed(2) : x.toFixed(3)) + " s";
+  const mib = (x) => (x >= 104857600 ? (x / 1048576).toFixed(0) : (x / 1048576).toFixed(1)) + " MiB";
+  const times = (x) => (x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2)) + "×";
+  const METRICS = {
+    wall: { name: "Wall time", show: secs, floor: 0 },
+    cpu: { name: "CPU time", show: secs, floor: 0.05 },
+    rss: { name: "Peak memory", show: mib, floor: 0 },
+  };
+  const geo = (xs) => Math.exp(xs.reduce((s, x) => s + Math.log(x), 0) / xs.length);
+
+  const DEFAULTS = { platform: "0", metric: "wall", base: "c", fam: "all", find: "", off: "", common: "", a: SELF, b: "c", unit: "ratio", sort: "", all: "", open: "" };
+  const state = { ...DEFAULTS };
+  const readHash = () => {
+    Object.assign(state, DEFAULTS);
+    for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (k in DEFAULTS) state[k] = v;
+    if (!D.platforms[state.platform]) state.platform = "0";
+    if (!METRICS[state.metric]) state.metric = "wall";
+    if (state.base !== "best" && !D.impls.includes(state.base)) state.base = "c";
+    for (const k of ["a", "b"]) if (!D.impls.includes(state[k])) state[k] = DEFAULTS[k];
+    if (state.fam !== "all" && !FAMS.some((f) => f[0] === state.fam)) state.fam = "all";
+    if (!byName[state.open]) state.open = "";
+  };
+  const writeHash = () => {
+    const kept = Object.entries(state).filter(([k, v]) => v !== DEFAULTS[k]);
+    history.replaceState(null, "", kept.length ? "#" + new URLSearchParams(kept) : location.pathname + location.search);
+  };
+
+  const offSet = () => new Set(state.off.split(",").filter(Boolean));
+  const shown = () => D.impls.filter((i) => !offSet().has(i));
+  const entry = (p, bench, impl) => (D.platforms[p].rows[bench] || {})[impl];
+  const value = (p, bench, impl, metric = state.metric) => entry(p, bench, impl)?.[metric] ?? null;
+  const baseValue = (p, bench, base, metric) => {
+    if (base !== "best") return value(p, bench, base, metric);
+    const all = shown().map((i) => value(p, bench, i, metric)).filter((v) => v);
+    return all.length ? Math.min(...all) : null;
+  };
+  const ratio = (p, bench, impl, base = state.base, metric = state.metric) => {
+    const v = value(p, bench, impl, metric), o = baseValue(p, bench, base, metric);
+    return v && o && o >= METRICS[metric].floor ? v / o : null;
+  };
+  const picked = () => benches.filter((b) =>
+    (state.fam === "all" || FAMS[b.fam]?.[0] === state.fam) &&
+    (!state.find || (b.name + " " + b.category).toLowerCase().includes(state.find.toLowerCase())));
+  const baseName = () => (state.base === "best" ? "the fastest shown language" : state.base);
+  const machine = (p) => D.platforms[p].name;
+
+  const scale = (values) => {
+    const logs = values.map(Math.log2);
+    let lo = Math.min(0, Math.floor(Math.min(...logs))), hi = Math.max(1, Math.ceil(Math.max(...logs)));
+    const step = Math.max(1, Math.ceil((hi - lo) / (innerWidth < 640 ? 5 : 9)));
+    const ticks = [];
+    for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks.push(t);
+    const at = (x) => ((Math.log2(x) - lo) / (hi - lo)) * 100;
+    const label = (t) => (t < 0 ? `1/${2 ** -t}` : 2 ** t) + "×";
+    return { at, axis: `<div class="line"><span></span><div class="axis">${ticks.map((t) => `<span style="left:${at(2 ** t)}%">${label(t)}</span>`).join("")}</div><span></span></div>` };
+  };
+  const nothing = `<p class="muted">No results for this selection.</p>`;
+
+  function ratios(p, list) {
+    const langs = shown();
+    let rows = langs.map((i) => ({ i, all: list.map((b) => ({ b, r: ratio(p, b.name, i) })).filter((x) => x.r != null) }));
+    if (state.common) {
+      const whole = new Set(list.filter((b) => langs.every((i) => ratio(p, b.name, i) != null)).map((b) => b.name));
+      rows = rows.map((r) => ({ ...r, all: r.all.filter((x) => whole.has(x.b.name)) }));
+    }
+    return rows.filter((r) => r.all.length).map((r) => ({ ...r, mean: geo(r.all.map((x) => x.r)) }));
+  }
+
+  function renderRank(list) {
+    const rows = ratios(state.platform, list).sort((x, y) => x.mean - y.mean);
+    $("rank-note").textContent = `${METRICS[state.metric].name} on ${machine(state.platform)}, relative to ${baseName()}. Each dot is a benchmark; the bar is the geometric mean, with the number of benchmarks beside it. The scale is logarithmic. Select a dot for details.`;
+    if (!rows.length) return void ($("rank").innerHTML = nothing);
+    const { at, axis } = scale(rows.flatMap((r) => r.all.map((x) => x.r)));
+    $("rank").innerHTML = rows.map(({ i, all, mean }) =>
+      `<div class="line${i === SELF ? " self" : ""}"><span class="lab">${i}</span><div class="track"><span class="unit" style="left:${at(1)}%"></span>${all.map(({ b, r }) =>
+        `<button type="button" class="dot" style="left:${at(r)}%" data-open="${b.name}" data-tip="${esc(`${times(r)}  ${i} · ${b.name}\n${METRICS[state.metric].show(value(state.platform, b.name, i))}`)}" aria-label="${esc(`${b.name}, ${i}: ${times(r)}`)}" tabindex="-1"></button>`).join("")}<span class="mean" style="left:${at(mean)}%"></span></div><span class="val">${times(mean)} <small class="muted">(${all.length})</small></span></div>`).join("") + axis;
+  }
+
+  function renderDuel(list) {
+    const { a, b } = state;
+    const rows = list.map((x) => ({ x, r: ratio(state.platform, x.name, a, b) })).filter((y) => y.r != null).sort((m, n) => m.r - n.r);
+    if (!rows.length) { $("tally").textContent = ""; $("all").hidden = true; return void ($("duel").innerHTML = nothing); }
+    const win = rows.filter((y) => y.r < 0.95).length, loss = rows.filter((y) => y.r > 1.05).length;
+    const less = state.metric === "rss" ? "less memory" : "less time";
+    $("tally").innerHTML = `<span><b>${times(geo(rows.map((y) => y.r)))}</b> ${a} ÷ ${b}, geometric mean of ${rows.length}</span><span><b>${win}</b> where ${a} uses ${less}</span><span><b>${loss}</b> where ${b} does</span><span><b>${rows.length - win - loss}</b> within 5%</span>`;
+    const { at, axis } = scale(rows.map((y) => y.r));
+    const ends = 10, cut = !state.all && rows.length > 2 * ends + 4;
+    $("all").hidden = rows.length <= 2 * ends + 4;
+    $("all").textContent = cut ? `Show all ${rows.length}` : "Show only the two ends";
+    const line = ({ x, r }) => {
+      const show = METRICS[state.metric].show, lo = at(Math.min(r, 1)), hi = at(Math.max(r, 1));
+      return `<div class="line" data-open="${x.name}" data-tip="${esc(`${times(r)}  ${x.name}\n${a} ${show(value(state.platform, x.name, a))}\n${b} ${show(value(state.platform, x.name, b))}`)}"><span class="lab"><button type="button">${x.name}</button></span><div class="track"><span class="unit" style="left:${at(1)}%"></span><span class="bar ${r < 0.95 ? "win" : r > 1.05 ? "loss" : "even"}" style="left:${lo}%;width:${hi - lo}%"></span></div><span class="val">${times(r)}</span></div>`;
+    };
+    $("duel").innerHTML = (cut ? rows.slice(0, ends).map(line).join("") + `<div class="gap">${rows.length - 2 * ends} benchmarks in between</div>` + rows.slice(-ends).map(line).join("") : rows.map(line).join("")) + axis;
+  }
+
+  function renderCross(list) {
+    $("machines").hidden = D.platforms.length < 2;
+    if (D.platforms.length < 2) return;
+    const shared = list.filter((b) => D.platforms.every((_, p) => D.platforms[p].rows[b.name]));
+    const rows = shown().map((i) => {
+      const both = shared.map((b) => [ratio(0, b.name, i), ratio(1, b.name, i)]).filter(([x, y]) => x != null && y != null);
+      return both.length ? { i, n: both.length, m: [0, 1].map((p) => geo(both.map((x) => x[p]))) } : null;
+    }).filter(Boolean).sort((x, y) => x.m[0] - y.m[0]);
+    $("cross-note").innerHTML = `${METRICS[state.metric].name} relative to ${esc(baseName())}, measured on each machine: <span class="mark p0 key"></span>${esc(machine(0))}, <span class="mark p1 key"></span>${esc(machine(1))}. The ratios are comparable between machines; the raw times differ with the processor.`;
+    if (!rows.length) return void ($("cross").innerHTML = nothing);
+    const { at, axis } = scale(rows.flatMap((r) => r.m));
+    $("cross").innerHTML = rows.map(({ i, n, m }) => {
+      const x = m.map(at);
+      return `<div class="line${i === SELF ? " self" : ""}" data-tip="${esc(`${i}, ${n} benchmarks\n${times(m[0])}  ${machine(0)}\n${times(m[1])}  ${machine(1)}`)}"><span class="lab">${i}</span><div class="track"><span class="unit" style="left:${at(1)}%"></span><span class="link" style="left:${Math.min(...x)}%;width:${Math.abs(x[0] - x[1])}%"></span><span class="mark p1" style="left:${x[1]}%"></span><span class="mark p0" style="left:${x[0]}%"></span></div><span class="val">${m.map((v) => v.toFixed(2)).join(" | ")}</span></div>`;
+    }).join("") + axis;
+  }
+
+  const tint = (r) => {
+    if (r == null) return "";
+    const t = Math.max(-1, Math.min(1, Math.log2(r) / 6));
+    return `background:color-mix(in oklab, var(${t > 0 ? "--slow" : "--fast"}) ${Math.round(56 * Math.abs(t))}%, var(--surface))`;
+  };
+  const why = (b, i, e) => e?.why || b.skips[i] || "";
+
+  function renderGrid(list) {
+    const p = state.platform, langs = shown(), show = METRICS[state.metric].show;
+    const raw = state.unit === "raw";
+    const [col, dir] = state.sort.split(":");
+    const key = (b) => (col === "name" ? null : raw ? value(p, b.name, col) : ratio(p, b.name, col));
+    const rows = [...list];
+    if (col === "name") rows.sort((x, y) => x.name.localeCompare(y.name) * (dir === "desc" ? -1 : 1));
+    else if (col) rows.sort((x, y) => { const [m, n] = [key(x), key(y)]; return m == null ? 1 : n == null ? -1 : (m - n) * (dir === "desc" ? -1 : 1); });
+    const aria = (c) => (col === c ? ` aria-sort="${dir === "desc" ? "descending" : "ascending"}"` : "");
+    const arrow = (c) => (col === c ? (dir === "desc" ? " ↓" : " ↑") : "");
+    let html = `<thead><tr><th class="first"${aria("name")}><button type="button" data-sort="name">benchmark${arrow("name")}</button></th>${langs.map((i) => `<th class="${i === SELF ? "self-col" : ""}"${aria(i)}><button type="button" data-sort="${i}">${i}${arrow(i)}</button></th>`).join("")}</tr></thead><tbody>`;
+    let last = -2;
+    for (const b of rows) {
+      if (!col && b.fam !== last) html += `<tr class="fam"><td colspan="${langs.length + 1}">${FAMS[b.fam]?.[1] ?? "Other"}</td></tr>`;
+      last = b.fam;
+      html += `<tr><td class="first" data-tip="${esc(b.desc)}"><button type="button" data-open="${b.name}">${b.name}</button><span class="cat">${b.category}</span></td>${langs.map((i) => {
+        const e = entry(p, b.name, i), cls = i === SELF ? "self-col" : "";
+        if (!e?.wall) {
+          const failed = e && e.status !== "SKIP";
+          return `<td class="${cls}${failed ? " fail" : " muted"}" data-tip="${esc(why(b, i, e) || "not measured")}">${failed ? "✕" : "—"}</td>`;
+        }
+        const r = ratio(p, b.name, i);
+        const tip = `${i} · ${b.name}\nwall ${secs(e.wall)}\nCPU ${secs(e.cpu)}\nmemory ${mib(e.rss)}${e.capped ? "\ntimed once" : ""}`;
+        return `<td class="${cls}" style="${tint(r)}" data-tip="${esc(tip)}">${raw ? show(e[state.metric]).replace(/ .*/, "") : r == null ? "·" : times(r)}</td>`;
+      }).join("")}</tr>`;
+    }
+    $("grid").innerHTML = html + "</tbody>";
+    $("swatches").innerHTML = [0.25, 1, 4, 16, 64].map((r) => `<span><i style="${tint(r)};border:1px solid var(--rule)"></i>${r < 1 ? "1/" + 1 / r : r}×</span>`).join("") + `<span>relative to ${esc(baseName())}${raw ? `; figures in ${state.metric === "rss" ? "MiB" : "seconds"}` : ""}</span>`;
+  }
+
+  function renderDetail() {
+    const box = $("detail"), b = byName[state.open];
+    if (!b) { if (box.open) box.close(); return; }
+    const tables = D.platforms.map((pl, p) => {
+      const rows = shown().map((i) => ({ i, e: entry(p, b.name, i) })).filter((x) => x.e || b.skips[x.i]).sort((x, y) => (x.e?.[state.metric] ?? Infinity) - (y.e?.[state.metric] ?? Infinity));
+      const top = Math.max(...rows.map((x) => x.e?.[state.metric] ?? 0));
+      return `<h3>${esc(pl.name)}</h3><div class="scroll"><table><thead><tr><th>language</th><th style="text-align:left">${METRICS[state.metric].name}</th><th>vs ${state.base === "best" ? "best" : state.base}</th><th>wall</th><th>range</th><th>CPU</th><th>memory</th></tr></thead><tbody>${rows.map(({ i, e }) => {
+        const src = `<a href="https://github.com/0xfe-project/benchmark_heff/tree/main/${b.group}/${b.name}/${i === SELF ? "heff" : i}">${i}</a>`;
+        if (!e?.wall) return `<tr><td>${src}</td><td colspan="6" class="muted" style="text-align:left;white-space:normal;font-family:var(--body)">${esc(why(b, i, e) || "not measured")}</td></tr>`;
+        const r = ratio(p, b.name, i), w = e.walls || [];
+        return `<tr class="${i === SELF ? "self" : ""}"><td>${src}</td><td class="graph"><span class="fill" style="width:${Math.max(1, (e[state.metric] / top) * 100)}%"></span></td><td>${r == null ? "·" : times(r)}</td><td>${secs(e.wall)}</td><td class="muted">${w.length > 1 ? `${Math.min(...w).toFixed(3)}–${Math.max(...w).toFixed(3)}` : "one run"}</td><td>${secs(e.cpu)}</td><td>${mib(e.rss)}</td></tr>`;
+      }).join("")}</tbody></table></div>`;
+    }).join("");
+    box.firstElementChild.innerHTML = `<div class="head"><div><h2>${b.name}</h2><p class="muted small">${FAMS[b.fam]?.[1] ?? "Other"} · ${b.category}</p></div><button type="button" class="plain" data-close autofocus>Close</button></div><p class="small">${esc(b.desc)}</p>${tables}`;
+    if (!box.open) box.showModal();
+  }
+
+  const options = (pairs) => pairs.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("");
+  const buttons = (pairs) => pairs.map(([v, t]) => `<button type="button" value="${v}">${esc(t)}</button>`).join("");
+  const field = (k) => document.querySelector(`[data-key="${k}"]`);
+  const langPairs = D.impls.map((i) => [i, i]);
+  field("platform").innerHTML = buttons(D.platforms.map((p, i) => [i, p.name]));
+  field("metric").innerHTML = buttons(Object.entries(METRICS).map(([k, m]) => [k, m.name]));
+  field("unit").innerHTML = buttons([["ratio", "Ratio"], ["raw", "Measured"]]);
+  field("base").innerHTML = options([...langPairs, ["best", "best of shown"]]);
+  field("fam").innerHTML = options([["all", "All"], ...FAMS.map((f) => [f[0], f[1]])]);
+  for (const k of ["a", "b"]) field(k).innerHTML = options(langPairs);
+  $("chips").innerHTML = D.impls.map((i) => `<button type="button" value="${i}">${i}</button>`).join("");
+  $("count").textContent = benches.length;
+  $("provenance").innerHTML = D.platforms.map((p) => `<div><b>${esc(p.name)}</b>: ${esc(p.system)}, ${p.ncpu} hardware threads, ${p.memory} GB${p.pinned ? "; every timed run pinned to one hardware thread of a performance core" : ""}.${p.runs.map((r) => `<br>${esc(r.date)}: ${esc(r.impls.join(", "))}${r.heff ? ` (heff ${esc(r.heff)})` : ""}. ${esc(r.toolchains || "")}${r.note ? `<br>${esc(r.note)}` : ""}`).join("")}</div>`).join("");
+
+  function render() {
+    const off = offSet();
+    document.querySelectorAll(".seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.value === state[b.parentElement.dataset.key])));
+    document.querySelectorAll("#chips button").forEach((b) => b.setAttribute("aria-pressed", String(!off.has(b.value))));
+    document.querySelectorAll("select[data-key]").forEach((s) => { s.value = state[s.dataset.key]; });
+    if (field("find").value !== state.find) field("find").value = state.find;
+    field("common").checked = !!state.common;
+    const list = picked();
+    renderRank(list);
+    renderDuel(list);
+    renderCross(list);
+    renderGrid(list);
+    renderDetail();
+  }
+  const set = (change) => { Object.assign(state, change); writeHash(); render(); };
+
+  document.addEventListener("click", (ev) => {
+    const t = ev.target;
+    const seg = t.closest(".seg button");
+    if (seg) return set({ [seg.parentElement.dataset.key]: seg.value });
+    const chip = t.closest("#chips button");
+    if (chip) {
+      const off = offSet();
+      off.has(chip.value) ? off.delete(chip.value) : off.add(chip.value);
+      return set({ off: off.size < D.impls.length ? [...off].join(",") : "" });
+    }
+    const sort = t.closest("[data-sort]");
+    if (sort) {
+      const c = sort.dataset.sort;
+      return set({ sort: state.sort === `${c}:asc` ? `${c}:desc` : state.sort === `${c}:desc` ? "" : `${c}:asc` });
+    }
+    if (t.closest("[data-close]") || t === $("detail")) return $("detail").close();
+    const open = t.closest("[data-open]");
+    if (open) return set({ open: open.dataset.open });
+    if (t.id === "all") return set({ all: state.all ? "" : "1" });
+    if (t.id === "reset") return set({ ...DEFAULTS });
+    if (t.id === "copy") navigator.clipboard.writeText(location.href).then(() => { t.textContent = "Copied"; setTimeout(() => { t.textContent = "Copy link"; }, 1500); });
+  });
+  $("detail").addEventListener("close", () => { if (state.open) { state.open = ""; writeHash(); } });
+  document.addEventListener("change", (ev) => {
+    const el = ev.target;
+    if (el.matches("select[data-key]")) set({ [el.dataset.key]: el.value });
+    if (el.matches("input[type=checkbox]")) set({ [el.dataset.key]: el.checked ? "1" : "" });
+  });
+  field("find").addEventListener("input", (ev) => set({ find: ev.target.value }));
+  window.addEventListener("hashchange", () => { readHash(); render(); });
+
+  const tip = $("tip");
+  const showTip = (el, x, y) => {
+    if (!el?.dataset.tip) return void (tip.hidden = true);
+    (el.closest("dialog") || document.body).append(tip);
+    tip.textContent = el.dataset.tip;
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - w - 8)) + "px";
+    tip.style.top = (y + h + 22 > innerHeight ? y - h - 10 : y + 16) + "px";
+  };
+  document.addEventListener("pointermove", (ev) => showTip(ev.target.closest?.("[data-tip]"), ev.clientX, ev.clientY));
+  document.addEventListener("focusin", (ev) => {
+    const el = ev.target.closest("[data-tip]");
+    if (el && ev.target.matches(":focus-visible")) { const r = ev.target.getBoundingClientRect(); showTip(el, r.left, r.bottom); }
+  });
+  document.addEventListener("focusout", () => { tip.hidden = true; });
+
+  readHash();
+  render();
+})();
+</script>
+</body>
+</html>

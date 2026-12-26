@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "the AST an indirect enum switched on, values an enum (num / closure), closures and environment cells final classes refcounted by ARC; names are Strings compared on lookup."
+  }
+}

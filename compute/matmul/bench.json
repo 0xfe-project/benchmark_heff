@@ -1,0 +1,43 @@
+{
+  "name": "matmul",
+  "category": "float",
+  "description": "C = A x B, 1000 x 1000 doubles, the naive O(N^3) product; A(i,j) = (3i+5j)%17-8, B(i,j) = (7i+2j)%13-6 are small integers, so every sum is exact whatever the order. Prints the sum of C and C(500, 333).",
+  "expect": "sum -118 center -25",
+  "note": "c/go/rust/node/heff: flat row-major arrays, loops i, k, j; java/ocaml: arrays of rows, i, k, j; python: B transposed by zip, each entry sum(map(mul, row, col)); haskell: unboxed arrays, dot products against B transposed.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c -lm",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

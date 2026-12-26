@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main",
+    "note": "Erlang integers are unbounded: h is kept as its unsigned 64-bit pattern, wrapped by band 2^64-1 after each multiply (a bignum above 2^59), and printed signed; i and the sum are small integers."
+  }
+}

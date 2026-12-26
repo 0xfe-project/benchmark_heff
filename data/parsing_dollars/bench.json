@@ -1,0 +1,72 @@
+{
+  "name": "parsing_dollars",
+  "category": "effects",
+  "description": "A parser of lines of '$'s (read, emit and stop effects) fed on demand: for i in 1..30000 a newline then i '$'s, about 450M reads; the sum of the counts emitted.",
+  "expect": "450015000",
+  "note": "heff-c: three effects (read, emit, stop) handled by three handlers: feed a state-passing handler of read (i, j) into Co of the rest (stop and emit re-performed), catch stop into Co emit of Maybe (Nothing ends the parse), sum emit by a pure state-passing handler; parse is a recursive Co. c: a feeder struct (n, i, j) whose noinline read returns -1 for stop, a summer struct with a noinline emit; stop leaves the parse loop. go: a feeder struct with a noinline read returning (byte, ok), a summer struct with a noinline emit; stop (ok false) leaves the parse loop. ocaml: OCaml 5 effects: Read, Emit, Stop performed by a recursive parse, three deep handlers (try_with): feed (refs i, j; performs Stop past n), catch (Stop drops the continuation), sum (a ref total). rust: a feeder struct with an inline(never) read giving Option<u8> (None for stop), a summer struct with an inline(never) emit; stop leaves the parse loop. haskell: an mtl stack, one transformer per effect, StateT Feed (ExceptT () (State Int)): read from the strict StateT's (i, j), stop throwError (), emit modify' of the State Int under them. python: a feeder object (__slots__ i, j) whose read gives None for stop, a summer object; stop leaves the parse loop. node: a feeder class whose read gives null for stop, a summer class; stop leaves the parse loop. java: a feeder class whose read gives -1 for stop, a summer class; stop leaves the parse loop. koka: Koka effect handlers: read and emit tail-resumptive `fun` operations, stop a `ctl` never resumed; feed handles read from local vars i, j, catch stop, sum emit into a local var; parse recursive. swift: a final feeder class with an @inline(never) read giving UInt8? (nil for stop), a final summer class; stop leaves the parse loop. racket: a feeder closure over i, j (set!) and a summing closure, plain calls since read and emit are tail-resumptive; stop is abort-current-continuation to the prompt catch installs (call-with-continuation-prompt). erlang: the feeder's {I, J} and the sum passed along a tail-recursive parse; read gives stop, which ends it.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "three effects (read, emit, stop) handled by three handlers: feed a state-passing handler of read (i, j) into Co of the rest (stop and emit re-performed), catch stop into Co emit of Maybe (Nothing ends the parse), sum emit by a pure state-passing handler; parse is a recursive Co."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "a feeder struct (n, i, j) whose noinline read returns -1 for stop, a summer struct with a noinline emit; stop leaves the parse loop."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "a feeder struct with a noinline read returning (byte, ok), a summer struct with a noinline emit; stop (ok false) leaves the parse loop."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "OCaml 5 effects: Read, Emit, Stop performed by a recursive parse, three deep handlers (try_with): feed (refs i, j; performs Stop past n), catch (Stop drops the continuation), sum (a ref total)."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "a feeder struct with an inline(never) read giving Option<u8> (None for stop), a summer struct with an inline(never) emit; stop leaves the parse loop."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "an mtl stack, one transformer per effect, StateT Feed (ExceptT () (State Int)): read from the strict StateT's (i, j), stop throwError (), emit modify' of the State Int under them."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "a feeder object (__slots__ i, j) whose read gives None for stop, a summer object; stop leaves the parse loop."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "a feeder class whose read gives null for stop, a summer class; stop leaves the parse loop."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "a feeder class whose read gives -1 for stop, a summer class; stop leaves the parse loop."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "Koka effect handlers: read and emit tail-resumptive `fun` operations, stop a `ctl` never resumed; feed handles read from local vars i, j, catch stop, sum emit into a local var; parse recursive."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "a final feeder class with an @inline(never) read giving UInt8? (nil for stop), a final summer class; stop leaves the parse loop."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "a feeder closure over i, j (set!) and a summing closure, plain calls since read and emit are tail-resumptive; stop is abort-current-continuation to the prompt catch installs (call-with-continuation-prompt)."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "the feeder's {I, J} and the sum passed along a tail-recursive parse; read gives stop, which ends it."
+    }
+  }
+}

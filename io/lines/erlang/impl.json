@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main ../.data/lines.txt",
+    "note": "file:read_line on a raw, read-ahead (64 KiB) binary file; the words by binary pattern matching, the match by binary:match with a compiled pattern."
+  }
+}

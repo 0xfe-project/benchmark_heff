@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "an Array of structs, each moved in place by a mutating method through the array subscript (no copy: the array is uniquely referenced), the loop in a function (not on a top-level global)."
+  }
+}

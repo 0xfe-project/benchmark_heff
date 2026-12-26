@@ -1,0 +1,22 @@
+-- exn_loop's kernel as a benchmark: N catches, handled.
+module benchmarks
+
+import bench as Bench
+import co
+import exception
+import main
+
+catching : Bench.Bench
+catching =
+  Bench.group
+    "exn_loop"
+    [ Bench.bench
+      "200M"
+      (\runs ->
+         Bench.times
+           runs
+           (\i ->
+              handle
+                failing
+                (loop (ex := here (exception Int)) (Bench.keep n))))
+    ]

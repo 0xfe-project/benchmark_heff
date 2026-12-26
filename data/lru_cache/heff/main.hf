@@ -1,0 +1,103 @@
+-- lru_cache, as Rust's: a std.hashtable from key to a slot, and arrays
+-- of slots (key, count, prev, next) linked as a doubly linked list.
+module main
+
+import co
+import std.io
+import array as Array
+import std.hashmap as HashMap
+import std.hashtable as HashTable
+import array.unsafe as Unsafe
+
+capacity : Int
+capacity = 200000
+
+accesses : Int
+accesses = 10000000
+
+p : Int
+p = 1000000007
+
+next : Int -> Int
+next x = (x * 48271) % 2147483647
+
+keyOf : Int -> Int
+keyOf r = if r % 4 == 0 then (r / 4) % 1000000 else (r / 4) % 100000
+
+at : Array Int -> Int -> Int
+at a i = fromMaybe 0 (Array.index i a)
+
+type Tally = { hits : Int, misses : Int, evictions : Int, evsum : Int, check : Int }
+
+simulate : Int -> Int -> Tally
+simulate cap count = Id.run do
+  let mut table : HashTable.HashTable Int Int = HashTable.withCapacity cap
+  let mut keys = Array.replicate cap 0
+  let mut counts = Array.replicate cap 0
+  let mut prevs = Array.replicate cap (0 - 1)
+  let mut nexts = Array.replicate cap (0 - 1)
+  let mut head = 0 - 1
+  let mut tail = 0 - 1
+  let mut size = 0
+  let mut hits = 0
+  let mut misses = 0
+  let mut evictions = 0
+  let mut evsum = 0
+  let mut x = 7
+  for i in range 1 count do
+    x := next x
+    let key = keyOf x
+    case HashTable.lookup key table of
+      Just s -> do
+        hits := hits + 1
+        counts := Unsafe.set s (at counts s + 1) counts
+        if s /= head then do
+          let ps = at prevs s
+          let ns = at nexts s
+          nexts := Unsafe.set ps ns nexts
+          if ns == 0 - 1 then tail := ps else prevs := Unsafe.set ns ps prevs
+          prevs := Unsafe.set s (0 - 1) prevs
+          nexts := Unsafe.set s head nexts
+          prevs := Unsafe.set head s prevs
+          head := s
+      Nothing -> do
+        misses := misses + 1
+        let mut s = size
+        if size == cap
+          then do
+            s := tail
+            let k = at keys s
+            evictions := evictions + 1
+            evsum := (evsum + k * at counts s) % p
+            table := HashTable.delete k table
+            let pt = at prevs s
+            tail := pt
+            nexts := Unsafe.set pt (0 - 1) nexts
+          else size := size + 1
+        keys := Unsafe.set s key keys
+        counts := Unsafe.set s 1 counts
+        prevs := Unsafe.set s (0 - 1) prevs
+        nexts := Unsafe.set s head nexts
+        if head == 0 - 1 then tail := s else prevs := Unsafe.set head s prevs
+        head := s
+        table := HashTable.insert key s table
+  let mut rank = 0
+  let mut check = 0
+  let mut s = head
+  while s /= 0 - 1 do
+    rank := rank + 1
+    check := (check + rank * (at keys s + at counts s)) % p
+    s := at nexts s
+  ({ hits = hits, misses = misses, evictions = evictions, evsum = evsum, check = check } : Tally)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = do
+  let t = simulate capacity accesses
+  print ("hits " ^ show t.hits)
+  print ("misses " ^ show t.misses)
+  print ("evictions " ^ show t.evictions)
+  print ("evsum " ^ show t.evsum)
+  print ("check " ^ show t.check)
+
+main : Co stdio Unit
+main = program (io := here stdio)

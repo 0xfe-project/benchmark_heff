@@ -1,0 +1,72 @@
+{
+  "name": "product_early",
+  "category": "effects",
+  "description": "R = 10000 times the product of the list [N, N-1, ..., 1, 0] (N = 10000, a cons list built once) by non-tail recursion, abandoned at the 0 by done(0), an abortive effect / exception, handled to its value; each answer plus r summed (R(R-1)/2).",
+  "expect": "49995000",
+  "note": "heff-c: lib/exception.hf's throw, handled by a pure handler into Ok / Done (its bind drops what comes after a Done). c: an error code returned up through every frame, the value in an out parameter (product noinline). go: (int, error) returned up through every frame, the error a type of its own found by errors.As (go:noinline). ocaml: OCaml 5 effects: perform (Done 0), a deep handler answering v that discontinues the continuation (unwinding its frames; dropping it unresumed keeps every fiber, ~2 GB). rust: Result<i64, i64> returned up through every frame by `?`, over an Option<Box<Cons>> list (inline(never)). haskell: Control.Monad.Except (mtl): throwError 0 in Except Int, runExcept giving its value, over a Haskell list (-fno-full-laziness, else GHC floats the loop-invariant product out of the loop). python: a Done exception raised and caught, over a cons list of tuples (the recursion limit raised). node: a Done (an Error subclass, its stack trace captured per throw) thrown and caught, over {head, tail} objects (run with --stack-size=4000). java: a Done (a checked Exception subclass, its stack trace filled in per throw) thrown and caught, over a cons list of records. koka: Koka effect handlers: done(v), a `ctl` operation whose handler answers v without resuming, over a list<int>. swift: a typed throws(Done) thrown and caught (Swift's error return), over an indirect enum list (@inline(never)). racket: delimited control: abort-current-continuation to the prompt around the product, its handler answering v. erlang: throw({done, 0}) caught by try ... catch, over an Erlang list.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "lib/exception.hf's throw, handled by a pure handler into Ok / Done (its bind drops what comes after a Done)."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "an error code returned up through every frame, the value in an out parameter (product noinline)."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "(int, error) returned up through every frame, the error a type of its own found by errors.As (go:noinline)."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "OCaml 5 effects: perform (Done 0), a deep handler answering v that discontinues the continuation (unwinding its frames; dropping it unresumed keeps every fiber, ~2 GB)."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "Result<i64, i64> returned up through every frame by `?`, over an Option<Box<Cons>> list (inline(never))."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "Control.Monad.Except (mtl): throwError 0 in Except Int, runExcept giving its value, over a Haskell list (-fno-full-laziness, else GHC floats the loop-invariant product out of the loop)."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "a Done exception raised and caught, over a cons list of tuples (the recursion limit raised)."
+    },
+    "node": {
+      "run": "node --stack-size=4000 node/main.mjs",
+      "note": "a Done (an Error subclass, its stack trace captured per throw) thrown and caught, over {head, tail} objects (run with --stack-size=4000)."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -Xss8m -cp build/java Main",
+      "note": "a Done (a checked Exception subclass, its stack trace filled in per throw) thrown and caught, over a cons list of records."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "Koka effect handlers: done(v), a `ctl` operation whose handler answers v without resuming, over a list<int>."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "a typed throws(Done) thrown and caught (Swift's error return), over an indirect enum list (@inline(never))."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "delimited control: abort-current-continuation to the prompt around the product, its handler answering v."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "throw({done, 0}) caught by try ... catch, over an Erlang list."
+    }
+  }
+}

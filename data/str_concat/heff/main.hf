@@ -1,0 +1,67 @@
+-- str_concat: string building and slicing.
+--   1. s = the decimal of (i * 7919) % 1000003, then ",", for i in 0 .. N-1,
+--      appended one piece at a time;
+--   2. s cut at its commas into its fields (slices), each folded into a
+--      checksum (h = (h * 31 + length + first byte) % 1000000007), and
+--      kept in a list (last first);
+--   3. t = the fields, last first, joined by ";";
+--   then the lengths of s and t, h, and the sum of t's bytes at every
+--   1000th index.
+module main
+
+import co
+import std.io
+import string as String
+
+n : Int
+n = 10000000
+
+build : Int -> String
+build count = Id.run do
+  let mut s = ""
+  for i in range 0 (count - 1) do
+    s := s ^ show ((i * 7919) % 1000003) ^ ","
+  s
+
+data Cut = MkCut Int (List String)
+
+-- (`s` cut at its commas: the checksum, and the fields, last first)
+cut : String -> Cut
+cut s = Id.run do
+  let mut start = 0
+  let mut h = 0
+  let mut fields = Nil
+  for i in range 0 (strLength s - 1) do
+    if String.byteAt i s == 44
+      then do
+        let f = strSlice s start i
+        h := (h * 31 + strLength f + String.byteAt 0 f) % 1000000007
+        fields := f :: fields
+        start := i + 1
+  MkCut h fields
+
+sample : String -> Int
+sample t = Id.run do
+  let mut i = 0
+  let mut acc = 0
+  while i < strLength t do
+    acc := acc + String.byteAt i t
+    i := i + 1000
+  acc
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> String -> Cut -> Co e Unit
+report s (MkCut h fields) = do
+  let t = String.join ";" fields
+  print ("len_s " ^ show (strLength s))
+  print ("fields " ^ show (List.length fields))
+  print ("hash " ^ show h)
+  print ("len_t " ^ show (strLength t))
+  print ("sample " ^ show (sample t))
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = do
+  let s = build n
+  report s (cut s)
+
+main : Co stdio Unit
+main = program (io := here stdio)

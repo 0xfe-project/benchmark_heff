@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "a struct per kind (flonum fields, boxed) in a list, racket/match, map each pass to new structs; racket/flonum ops in the same order as the others."
+  }
+}

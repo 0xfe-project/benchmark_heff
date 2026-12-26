@@ -1,0 +1,73 @@
+-- cfold: the Perceus paper's cfold benchmark.  An expression tree made by
+-- mk(D, 1) (mk(0, v) is Var 1 if v == 0 else Val v; else
+-- Add (mk(n-1, v+1)) (mk(n-1, max(v-1, 0)))), evaluated (Var as 0); then
+-- reassociated (the sums and products made right-leaning chains),
+-- constant folded bottom up, and evaluated again.  Prints both values.
+-- The chains are 2^D long and every pass recurses down them (heff's
+-- program thread has a large stack).  Nodes a data type, matched by
+-- equations (reference counted: each pass consumes its tree, a node held
+-- once rebuilt in place).
+module main
+
+import co
+import std.io
+
+data Expr = Var Int | Val Int | Add Expr Expr | Mul Expr Expr
+
+d : Int
+d = 21
+
+mk : Int -> Int -> Expr
+mk n v =
+  if n == 0 then (if v == 0 then Var 1 else Val v)
+  else Add (mk (n - 1) (v + 1)) (mk (n - 1) (max (v - 1) 0))
+
+appendAdd : Expr -> Expr -> Expr
+appendAdd (Add e1 e2) e3 = Add e1 (appendAdd e2 e3)
+appendAdd e1 e2 = Add e1 e2
+
+appendMul : Expr -> Expr -> Expr
+appendMul (Mul e1 e2) e3 = Mul e1 (appendMul e2 e3)
+appendMul e1 e2 = Mul e1 e2
+
+reassoc : Expr -> Expr
+reassoc (Add e1 e2) = appendAdd (reassoc e1) (reassoc e2)
+reassoc (Mul e1 e2) = appendMul (reassoc e1) (reassoc e2)
+reassoc e = e
+
+-- (the folded sides of a sum)
+foldAdd : Expr -> Expr -> Expr
+foldAdd (Val a) (Val b) = Val (a + b)
+foldAdd (Val a) (Add e (Val b)) = Add (Val (a + b)) e
+foldAdd (Val a) (Add (Val b) e) = Add (Val (a + b)) e
+foldAdd e1 e2 = Add e1 e2
+
+-- (the folded sides of a product)
+foldMul : Expr -> Expr -> Expr
+foldMul (Val a) (Val b) = Val (a * b)
+foldMul (Val a) (Mul e (Val b)) = Mul (Val (a * b)) e
+foldMul (Val a) (Mul (Val b) e) = Mul (Val (a * b)) e
+foldMul e1 e2 = Mul e1 e2
+
+cfold : Expr -> Expr
+cfold (Add e1 e2) = foldAdd (cfold e1) (cfold e2)
+cfold (Mul e1 e2) = foldMul (cfold e1) (cfold e2)
+cfold e = e
+
+eval : Expr -> Int
+eval (Var _) = 0
+eval (Val v) = v
+eval (Add a b) = eval a + eval b
+eval (Mul a b) = eval a * eval b
+
+summary : Int -> String
+summary depth =
+  let e = mk depth 1 in
+  let v1 = eval e in
+  show v1 ^ "\n" ^ show (eval (cfold (reassoc e)))
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (summary d)
+
+main : Co stdio Unit
+main = program (io := here stdio)

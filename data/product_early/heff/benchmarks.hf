@@ -1,0 +1,15 @@
+-- product_early's kernel as a benchmark: R products of the list, each
+-- abandoned at its 0.
+module benchmarks
+
+import bench as Bench
+import main
+
+aborting : Bench.Bench
+aborting =
+  Bench.group
+    "product_early"
+    [ Bench.bench
+      "10000x10000"
+      (\runs -> Bench.times runs (\i -> total (countdown (Bench.keep n)) rounds))
+    ]

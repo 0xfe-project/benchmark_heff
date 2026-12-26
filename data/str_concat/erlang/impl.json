@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "s grown by binary append (<<S/binary, ...>>, in place while the binary is unshared), fields as sub-binaries from binary:split global (no copies), consed last first; t by lists:join + iolist_to_binary."}}

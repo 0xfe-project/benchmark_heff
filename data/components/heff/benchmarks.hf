@@ -1,0 +1,15 @@
+-- components' kernel as a benchmark: the K-component pipeline built,
+-- then T ticks pushed through it.
+module benchmarks
+
+import bench as Bench
+import main
+
+stepping : Bench.Bench
+stepping =
+  Bench.group
+    "components"
+    [ Bench.bench
+      "1000x100k"
+      (\runs -> Bench.times runs (\i -> simulate (Bench.keep ticks) (build 11)))
+    ]

@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "bytes->string/utf-8 once (Racket strings are arrays of 32-bit chars), then in-string and char->integer, fixnum counters."
+  }
+}

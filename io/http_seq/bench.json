@@ -1,0 +1,44 @@
+{
+  "name": "http_seq",
+  "category": "net-io",
+  "expect": "requests 2000 bytes 160651",
+  "note": "2000 sequential GETs of /item/I (small responses: latency) from a local Go server (../server, started by setup, stopped by teardown), summing the body lengths. heff: Http.get of std.http (C backend only): libcurl, dlopened in-process, one easy handle per thread, keep-alive. C: libcurl (one easy handle, keep-alive); Go: net/http. Rust, OCaml and Haskell have no HTTP client in their standard libraries: each has a minimal hand-written HTTP/1.1 client over a socket (one keep-alive connection, Content-Length); Haskell's sockets are hackage's network package (vendored in ../common/haskell, built offline into a local package db by build.sh). Python: http.client.HTTPConnection (one keep-alive connection); Node: node:http with a keepAlive Agent; Java: java.net.http.HttpClient (HTTP/1.1).",
+  "setup": "../server/start.sh",
+  "teardown": "../server/stop.sh",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && heff compile heff/main.hf build/heff-c.c --backend=c --name main && zig cc -O2 -w build/heff-c.c -o build/heff-c -lm $(cat build/heff-c.link 2>/dev/null)",
+      "run": "./build/heff-c http://127.0.0.1:18089 2000"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -o build/c c/main.c -lcurl",
+      "run": "./build/c http://127.0.0.1:18089 2000"
+    },
+    "go": {
+      "build": "mkdir -p build && cd go && go build -o ../build/go .",
+      "run": "./build/go http://127.0.0.1:18089 2000"
+    },
+    "ocaml": {
+      "build": "mkdir -p build && cd ocaml && ocamlfind ocamlopt -package unix -linkpkg -o ../build/ocaml main.ml",
+      "run": "./build/ocaml http://127.0.0.1:18089 2000"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2021 -C opt-level=3 -o build/rust rust/main.rs",
+      "run": "./build/rust http://127.0.0.1:18089 2000"
+    },
+    "haskell": {
+      "build": "mkdir -p build/obj && ghc -O2 -package-db \"$(../common/haskell/build.sh)\" -package network -ihaskell -outputdir build/obj -o build/haskell haskell/Main.hs",
+      "run": "./build/haskell http://127.0.0.1:18089 2000"
+    },
+    "python": {
+      "run": "python3 python/main.py http://127.0.0.1:18089 2000"
+    },
+    "node": {
+      "run": "node node/main.mjs http://127.0.0.1:18089 2000"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main http://127.0.0.1:18089 2000"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+-- fib's kernel as a benchmark: fib 40, its argument kept from the
+-- compiler.
+module benchmarks
+
+import bench as Bench
+import main
+
+fibs : Bench.Bench
+fibs =
+  Bench.group
+    "fib"
+    [Bench.bench "40" (\runs -> Bench.times runs (\i -> fib (Bench.keep 40)))]

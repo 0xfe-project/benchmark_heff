@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main",
+    "note": "Erlang integers are unbounded: each UInt64 shift left and multiply is wrapped by band 2^64-1; values above 2^59 are bignums on the BEAM."
+  }
+}

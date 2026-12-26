@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "Float (32-bit) everywhere; swiftc does not contract a*b+c into fma."
+  }
+}

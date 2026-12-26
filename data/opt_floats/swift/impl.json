@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift -lm",
+    "run": "./build/swift",
+    "note": "Double? and an enum Either { left(Int64), right(Double) }, both unboxed value types, matched with if case / ??; the LCG wraps with &* and &+."
+  }
+}

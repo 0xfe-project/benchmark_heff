@@ -1,0 +1,70 @@
+-- nqueens_amb: the N queens' solutions counted with an amb effect: `pick
+-- size` chooses a row 1..size, `fail` gives up.  `place size column`
+-- places the columns before it, picks a row, and checks it against the
+-- queens placed so far (a list, the latest first); the handler resumes
+-- each pick `size` times (multi-shot) and sums what the resumptions
+-- count, a finished placement 1 and a fail 0.  The handler's monad is a
+-- continuation monad into Int: `ret`, `bind` and the operations take the
+-- resumption, `c`, as a function they may call any number of times.
+module main
+
+import co
+import std.io
+
+n : Int
+n = 13
+
+data AmbF (m : Type -> Type) x = Pick Int (Int -> x) | Fail
+
+amb : HFunctor
+amb =
+  { f = AmbF
+  , hfmap = \m g p -> case p of
+      Pick size k -> Pick size (\i -> g (k i))
+      Fail -> Fail
+  , hmap = \m n nt p -> case p of
+      Pick size k -> Pick size k
+      Fail -> Fail
+  }
+
+pick : {e : HFunctor} -> {{ev : amb <: e}} -> Int -> Co e Int
+pick size = op (ev (Pick size (\i -> i))) val
+
+failed : {e : HFunctor} -> {{ev : amb <: e}} -> {a : Type} -> Co e a
+failed = op (ev Fail) val
+
+safe : Int -> Int -> List Int -> Bool
+safe queen diag Nil = True
+safe queen diag (q :: qs) =
+  queen /= q && queen /= q + diag && queen /= q - diag && safe queen (diag + 1) qs
+
+place : {e : HFunctor} -> {{ev : amb <: e}} -> Int -> Int -> Co e (List Int)
+place size column =
+  if column == 0 then pure Nil
+  else do
+    rest <- place size (column - 1)
+    next <- pick size
+    if safe next 1 rest then pure (next :: rest) else failed
+
+-- (the resumption called with 1, 2, ..., size, what each counts summed)
+resumeAll : (Int -> Int) -> Int -> Int -> Int -> Int
+resumeAll c size i acc = if i > size then acc else resumeAll c size (i + 1) (acc + c i)
+
+counting : Handler amb
+counting =
+  { M = \a -> (a -> Int) -> Int
+  , ret = \x c -> c x
+  , bind = \m k c -> m (\x -> k x c)
+  , malg = \p c -> case p of
+      Pick size k -> resumeAll (\i -> c (k i)) size 1 0
+      Fail -> 0
+  }
+
+count : Int -> Int
+count size = handle counting (place (ev := here amb) size size) (\qs -> 1)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (show (count n))
+
+main : Co stdio Unit
+main = program (io := here stdio)

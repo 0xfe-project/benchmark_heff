@@ -1,0 +1,48 @@
+{
+  "name": "queens",
+  "category": "integer",
+  "description": "13 queens counted by backtracking; the queens placed so far are a cons list (latest first), each candidate column checked against all of them (test/programs/cpu-kernels.hf's place/safe).",
+  "expect": "73712",
+  "impls": {
+    "heff-c": {
+      "build": "cd heff && ${HEFF:-$HOME/.heff/bin/heff} compile main.hf main.c --backend=c --name main >/dev/null && zig cc -O2 -w main.c -o main -lm",
+      "run": "./heff/main"
+    },
+    "c": {
+      "build": "zig cc -O2 -ffp-contract=off c/main.c -o c/main -lm",
+      "run": "./c/main",
+      "note": "cons cells on the C stack"
+    },
+    "go": {
+      "build": "cd go && go build -o main main.go",
+      "run": "./go/main",
+      "note": "cons cells (*cell), escape analysis decides heap/stack"
+    },
+    "ocaml": {
+      "build": "cd ocaml && ocamlopt -o main main.ml",
+      "run": "./ocaml/main"
+    },
+    "rust": {
+      "build": "rustc -C opt-level=3 -o rust/main rust/main.rs",
+      "run": "./rust/main",
+      "note": "cons cells on the stack (Option<&Cell>)"
+    },
+    "haskell": {
+      "build": "cd haskell && ghc -O2 -outputdir build -o main Main.hs >/dev/null",
+      "run": "./haskell/main"
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "cons cells as (head, tail) tuples"
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "cons cells as {head, tail} objects"
+    },
+    "java": {
+      "build": "mkdir -p java/classes && javac -d java/classes java/Main.java",
+      "run": "java -cp java/classes Main",
+      "note": "cons cells as records"
+    }
+  }
+}

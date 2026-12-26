@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt ../.data/lines.txt",
+    "note": "read-bytes-line on the file's buffered input port, words counted by a byte loop, \"heff\" found by a byte regexp (regexp-match?); the byte count is the port's file-position at the end."
+  }
+}

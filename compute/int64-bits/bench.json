@@ -1,0 +1,44 @@
+{
+  "name": "int64-bits",
+  "category": "int64",
+  "description": "xorshift64 (13,7,17) stream of UInt64 from 88172645463325252, 125,000,000 values; each value's SWAR popcount summed and its bit reversal (5 mask-swap steps + 32-bit rotate) hashed as h = h*31 xor rev(x); no popcount/bitreverse builtins anywhere. Prints sum and h (unsigned).",
+  "expect": "4000051679 9387318630173904953",
+  "impls": {
+    "heff-c": {
+      "build": "cd heff && ${HEFF:-$HOME/.heff/bin/heff} compile main.hf main.c --backend=c --name main >/dev/null && zig cc -O2 -w main.c -o main -lm",
+      "run": "./heff/main"
+    },
+    "c": {
+      "build": "zig cc -O2 -ffp-contract=off c/main.c -o c/main -lm",
+      "run": "./c/main"
+    },
+    "go": {
+      "build": "cd go && go build -o main main.go",
+      "run": "./go/main"
+    },
+    "ocaml": {
+      "build": "cd ocaml && ocamlopt -o main main.ml",
+      "run": "./ocaml/main"
+    },
+    "rust": {
+      "build": "rustc -C opt-level=3 -o rust/main rust/main.rs",
+      "run": "./rust/main"
+    },
+    "haskell": {
+      "build": "cd haskell && ghc -O2 -outputdir build -o main Main.hs >/dev/null",
+      "run": "./haskell/main"
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "int masked to 64 bits"
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "BigInt (BigInt.asUintN)"
+    },
+    "java": {
+      "build": "mkdir -p java/classes && javac -d java/classes java/Main.java",
+      "run": "java -cp java/classes Main"
+    }
+  }
+}

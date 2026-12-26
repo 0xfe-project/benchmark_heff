@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "a hand-written persistent AVL (OCaml Map's algorithm) of immutable structs, path copying, fixnum keys: Racket's immutable hashes are unordered and its distribution has no persistent ordered map."
+  }
+}

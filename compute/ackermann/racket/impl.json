@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "plain recursion on fixnums (fx ops); Racket CS grows the continuation on demand, so the 8000-frame depth needs no setting."
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "http_bulk",
+  "category": "net-io",
+  "expect": "requests 32 bytes 268435456 sample 6336",
+  "note": "32 sequential GETs of /blob/8388608 (8 MiB each: throughput) from a local Go server, summing the body lengths and each body's first, middle and last byte. heff: Http.get of std.http (C backend only, in-process libcurl); the body is Bytes, read with Bytes.index. The other clients are those of http_seq (Node joins the chunks into one body with Buffer.concat).",
+  "setup": "../server/start.sh",
+  "teardown": "../server/stop.sh",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && heff compile heff/main.hf build/heff-c.c --backend=c --name main && zig cc -O2 -w build/heff-c.c -o build/heff-c -lm $(cat build/heff-c.link 2>/dev/null)",
+      "run": "./build/heff-c http://127.0.0.1:18089 32 8388608"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -o build/c c/main.c -lcurl",
+      "run": "./build/c http://127.0.0.1:18089 32 8388608"
+    },
+    "go": {
+      "build": "mkdir -p build && cd go && go build -o ../build/go .",
+      "run": "./build/go http://127.0.0.1:18089 32 8388608"
+    },
+    "ocaml": {
+      "build": "mkdir -p build && cd ocaml && ocamlfind ocamlopt -package unix -linkpkg -o ../build/ocaml main.ml",
+      "run": "./build/ocaml http://127.0.0.1:18089 32 8388608"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2021 -C opt-level=3 -o build/rust rust/main.rs",
+      "run": "./build/rust http://127.0.0.1:18089 32 8388608"
+    },
+    "haskell": {
+      "build": "mkdir -p build/obj && ghc -O2 -package-db \"$(../common/haskell/build.sh)\" -package network -ihaskell -outputdir build/obj -o build/haskell haskell/Main.hs",
+      "run": "./build/haskell http://127.0.0.1:18089 32 8388608"
+    },
+    "python": {
+      "run": "python3 python/main.py http://127.0.0.1:18089 32 8388608"
+    },
+    "node": {
+      "run": "node node/main.mjs http://127.0.0.1:18089 32 8388608"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main http://127.0.0.1:18089 32 8388608"
+    }
+  }
+}

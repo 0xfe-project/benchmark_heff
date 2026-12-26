@@ -1,0 +1,14 @@
+-- resume_nontail's kernel as a benchmark: R runs of the handled loop.
+module benchmarks
+
+import bench as Bench
+import main
+
+resuming : Bench.Bench
+resuming =
+  Bench.group
+    "resume_nontail"
+    [ Bench.bench
+      "10000x20000"
+      (\runs -> Bench.times runs (\i -> total (Bench.keep n) rounds))
+    ]

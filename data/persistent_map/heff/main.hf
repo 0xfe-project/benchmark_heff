@@ -1,0 +1,43 @@
+-- persistent_map: the library's persistent map, std.map (an AVL tree,
+-- path copying; a node nothing else holds is reused in place): 300k
+-- inserts of MINSTD keys x % 1M (x = x * 48271 % 2147483647, from 42), the
+-- version kept, then 150k deletes; 300k more keys looked up in both
+-- versions.  Prints both sizes, both hit counts and the sum of the last
+-- version's values.
+module main
+
+import co
+import std.io
+import std.ordmap as OrdMap
+
+n : Int
+n = 300000
+
+next : Int -> Int
+next x = (x * 48271) % 2147483647
+
+summary : Int -> String
+summary count = Id.run do
+  let mut x = 42
+  let mut m : OrdMap.OrdMap Int Int = OrdMap.empty
+  for i in range 0 (count - 1) do
+    x := next x
+    m := OrdMap.insert (x % 1000000) i m
+  let v1 = m
+  for i in range 1 (count / 2) do
+    x := next x
+    m := OrdMap.delete (x % 1000000) m
+  let mut h1 = 0
+  let mut h2 = 0
+  for i in range 1 count do
+    x := next x
+    if OrdMap.member (x % 1000000) v1 then h1 := h1 + 1
+    if OrdMap.member (x % 1000000) m then h2 := h2 + 1
+  let sum = List.foldl (\s v -> s + v) 0 (OrdMap.values m)
+  "size1 " ^ show (OrdMap.size v1) ^ " size2 " ^ show (OrdMap.size m) ^ " hits1 " ^ show h1 ^ " hits2 " ^ show h2 ^ " sum " ^ show sum
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (summary n)
+
+main : Co stdio Unit
+main = program (io := here stdio)

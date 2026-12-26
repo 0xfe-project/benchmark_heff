@@ -1,0 +1,72 @@
+{
+  "name": "resume_nontail",
+  "category": "effects",
+  "description": "R = 20000 runs of a loop down from N + r%7 (N = 10000) performing op(i) at each step, its handler resuming non-tail: op(x) k -> operator(x, k()), operator(x, y) = |x - 503y + 37| % 1009, the loop's answer 10; the answers summed.",
+  "expect": "11251726",
+  "note": "heff-c: an Op effect handled by a Handler whose monad is a continuation monad with an Int answer (M a = (a -> Int) -> Int), its arm Op v x -> \\k -> operator v (k x) working after the resumption. c: plain non-tail recursion, run(i) = operator(i, run(i - 1)) (run noinline). go: plain non-tail recursion, run(i) = operator(i, run(i - 1)) (go:noinline). ocaml: OCaml 5 effects: perform (Op i), a deep handler whose arm is operator x (continue k ()). rust: plain non-tail recursion, run(i) = operator(i, run(i - 1)) (inline(never)). haskell: Control.Monad.Cont (mtl), Cont Int: op x = cont (\\k -> operator x (k ())), working after the resumption. python: plain non-tail recursion, run(i) = operator(i, run(i - 1)), the recursion limit raised. node: plain non-tail recursion, run(i) = operator(i, run(i - 1)) (run with --stack-size=4000: the default stack overflows at 10000 frames while the code is not yet optimised). java: plain non-tail recursion, a static run(i) = operator(i, run(i - 1)). koka: Koka effect handlers: a `ctl op(x)` clause, operator(x, resume(())). swift: plain non-tail recursion, run(i) = operator(i, run(i - 1)) (@inline(never)). racket: delimited continuations: op captures the composable continuation up to the run's prompt and aborts to it; the prompt's handler resumes it under a new prompt (a deep handler) and works after: (operator x (k (void))). erlang: plain body recursion, run(I) -> operator(I, run(I - 1)).",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "an Op effect handled by a Handler whose monad is a continuation monad with an Int answer (M a = (a -> Int) -> Int), its arm Op v x -> \\k -> operator v (k x) working after the resumption."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "plain non-tail recursion, run(i) = operator(i, run(i - 1)) (run noinline)."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "plain non-tail recursion, run(i) = operator(i, run(i - 1)) (go:noinline)."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "OCaml 5 effects: perform (Op i), a deep handler whose arm is operator x (continue k ())."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "plain non-tail recursion, run(i) = operator(i, run(i - 1)) (inline(never))."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "Control.Monad.Cont (mtl), Cont Int: op x = cont (\\k -> operator x (k ())), working after the resumption."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "plain non-tail recursion, run(i) = operator(i, run(i - 1)), the recursion limit raised."
+    },
+    "node": {
+      "run": "node --stack-size=4000 node/main.mjs",
+      "note": "plain non-tail recursion, run(i) = operator(i, run(i - 1)) (run with --stack-size=4000: the default stack overflows at 10000 frames while the code is not yet optimised)."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "plain non-tail recursion, a static run(i) = operator(i, run(i - 1))."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "Koka effect handlers: a `ctl op(x)` clause, operator(x, resume(()))."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "plain non-tail recursion, run(i) = operator(i, run(i - 1)) (@inline(never))."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "delimited continuations: op captures the composable continuation up to the run's prompt and aborts to it; the prompt's handler resumes it under a new prompt (a deep handler) and works after: (operator x (k (void)))."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "plain body recursion, run(I) -> operator(I, run(I - 1))."
+    }
+  }
+}

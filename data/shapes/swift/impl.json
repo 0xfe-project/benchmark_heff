@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift -lm",
+    "run": "./build/swift",
+    "note": "an Array of enum Shape (circle/rect/tri with associated Doubles, stored inline), area and perimeter computed properties, scaled in place by a mutating method; Swift does not fuse multiply-adds."
+  }
+}

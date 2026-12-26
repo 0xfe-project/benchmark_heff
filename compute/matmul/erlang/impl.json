@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main",
+    "note": "Matrices are lists of rows of floats; B is transposed (list of columns) and each C(i,j) is a tail-recursive dot product, as the haskell impl does."
+  }
+}

@@ -1,0 +1,57 @@
+-- matmul: C = A x B, N x N matrices of Float64, the naive O(N^3) product
+-- (loops i, k, j over flat arrays, row-major; C a variable of the loops,
+-- so each `set` writes in place).  A(i,j) = (3i + 5j) % 17 - 8,
+-- B(i,j) = (7i + 2j) % 13 - 6: small integers, so every sum is exact.
+-- Prints the sum of C and C(N/2, N/3).
+module main
+
+import co
+import std.io
+import array as Array
+import array.unsafe as Unsafe
+
+n : Int
+n = 1000
+
+at : Array Float64 -> Int -> Float64
+at m i = fromMaybe 0.0 (Array.index i m)
+
+-- (a matrix of `size` x `size`, entry (i, j) f i j)
+matrix : Int -> (Int -> Int -> Int) -> Array Float64
+matrix size f = Id.run do
+  let mut m = Array.replicate (size * size) 0.0
+  for i in range 0 (size - 1) do
+    for j in range 0 (size - 1) do
+      m := Unsafe.set (i * size + j) (toFloat (f i j)) m
+  m
+
+product : Int -> Array Float64 -> Array Float64 -> Array Float64
+product size a b = Id.run do
+  let mut c = Array.replicate (size * size) 0.0
+  for i in range 0 (size - 1) do
+    for k in range 0 (size - 1) do
+      let aik = at a (i * size + k)
+      for j in range 0 (size - 1) do
+        let ij = i * size + j
+        c := Unsafe.set ij (at c ij + aik * at b (k * size + j)) c
+  c
+
+type Result = { sum : Int, center : Int }
+
+multiply : Int -> Result
+multiply size = Id.run do
+  let a = matrix size (\i j -> (3 * i + 5 * j) % 17 - 8)
+  let b = matrix size (\i j -> (7 * i + 2 * j) % 13 - 6)
+  let c = product size a b
+  let mut sum = 0.0
+  for i in range 0 (size * size - 1) do
+    sum := sum + at c i
+  ({ sum = floor sum, center = floor (at c ((size / 2) * size + size / 3)) } : Result)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = do
+  let r = multiply n
+  print ("sum " ^ show r.sum ^ " center " ^ show r.center)
+
+main : Co stdio Unit
+main = program (io := here stdio)

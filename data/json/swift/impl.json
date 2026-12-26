@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "the library: Foundation's JSONSerialization into a tree of NSDictionary/NSArray/NSNumber/NSString/NSNull, walked by class casts on AnyObject (booleans told from numbers by their CFBoolean type), written back minified by JSONSerialization (keys unordered: same length)."
+  }
+}

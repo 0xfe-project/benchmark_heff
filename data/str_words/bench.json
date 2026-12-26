@@ -1,0 +1,44 @@
+{
+  "name": "str_words",
+  "category": "string",
+  "description": "Read a 96 MiB generated UTF-8 text (input.txt: ASCII, accented Latin, Greek, Cyrillic, CJK, emoji words), split it into words at ' ' and '\\n', count each word, then: words, distinct words, highest count, and sum over distinct words in byte order of (rank+1)*count mod 1e9+7.",
+  "expect": "words 11938673\ndistinct 3572\nmax 83923\ncheck 137572163",
+  "note": "heff: byteAt loop, each word counted in std.hashtable (open addressing) by HashTable.updateBy with a HashMap.slice of the text (a view, hashed and compared in place, as rust's &[u8] keys are), the word made a string only when first inserted, then the table's pairs sorted by bytes. Until 2026-10-22 it was a strSlice per word counted in std.hashmap's HashMap String Int (a HAMT); until 2026-10-13, lib/map.hf's AVL Map, an ordered map, as haskell's Data.Map still is. c: open-addressing FNV hash table over slices of the buffer, then qsort. go: map[string]int + sort.Strings. rust: HashMap<&[u8],u64> over slices + sort. ocaml: Hashtbl (String.sub per word) + List.sort. haskell: ByteString splitWith + Data.Map.Strict insertWith. python: bytes split + collections.Counter, sorted(). node: a scan of the Buffer, a Map keyed by latin1 strings (byte order), sort(). java: a scan of the bytes, a HashMap keyed by ISO-8859-1 Strings (byte order), Collections.sort.",
+  "setup": "python3 ../../inputs.py text input.txt 100663296",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

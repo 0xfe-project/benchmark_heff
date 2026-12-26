@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "tagged tuples ({const, C} | var | {add, A, B} | ...) matched by function clauses, the RNG seed threaded through gen; immutable, subtrees shared by the derivative, GC'd."}}

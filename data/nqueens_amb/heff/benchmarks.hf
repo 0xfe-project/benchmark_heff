@@ -1,0 +1,15 @@
+-- nqueens_amb's kernel as a benchmark: the N queens counted by the amb
+-- handler.
+module benchmarks
+
+import bench as Bench
+import main
+
+queens : Bench.Bench
+queens =
+  Bench.group
+    "nqueens_amb"
+    [ Bench.bench
+      "13"
+      (\runs -> Bench.times runs (\i -> count (Bench.keep n)))
+    ]

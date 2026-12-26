@@ -1,0 +1,12 @@
+-- quicksort's kernel as a benchmark: N draws sorted in place by the
+-- hand-written quicksort, then checked.
+module benchmarks
+
+import bench as Bench
+import main
+
+sorting : Bench.Bench
+sorting =
+  Bench.group
+    "quicksort"
+    [Bench.bench "5M" (\runs -> Bench.times runs (\i -> sorted (Bench.keep n)))]

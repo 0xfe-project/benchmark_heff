@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "flat row-major flvectors, loops i, k, j, fl ops."
+  }
+}

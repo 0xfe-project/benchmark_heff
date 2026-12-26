@@ -1,0 +1,14 @@
+-- sort's kernel as a benchmark: 1M ints, 300k strings, 500k records.
+module benchmarks
+
+import bench as Bench
+import main
+
+sorts : Bench.Bench
+sorts =
+  Bench.group
+    "sort"
+    [ Bench.bench
+      "1M_300k_500k"
+      (\runs -> Bench.times runs (\i -> (sorted (Bench.keep 1000000) 300000 500000).ints))
+    ]

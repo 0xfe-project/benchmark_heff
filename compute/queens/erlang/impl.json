@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main",
+    "note": "The placed queens are an Erlang list (latest first); the columns of a row are a tail-recursive loop summing the counts."
+  }
+}

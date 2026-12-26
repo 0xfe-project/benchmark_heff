@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "Racket's exceptions: raise of a failure struct (not an exn, so no message or continuation marks are captured), caught by with-handlers with a failure? predicate (which installs a handler and an escape prompt per call)."
+  }
+}

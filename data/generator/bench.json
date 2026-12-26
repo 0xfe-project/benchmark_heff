@@ -1,0 +1,43 @@
+{
+  "name": "generator",
+  "category": "effects",
+  "description": "Two generators of 80M Ints each ((i*i)%1000, and MINSTD x%1000) pulled side by side: sum of a*b and count of a > b.",
+  "expect": "sum 18441613490033\nabove 36918854",
+  "note": "heff: a Yield effect handled into a lazy stream (data Gen a = Done a | More Int (Pull -> Gen a)), two streams zipped; the thunk takes a `data Pull = Next`, not Unit (see the report: Unit thunks are memoized on the JS backend and leak). c: two state-machine structs with noinline next(). go: iter.Seq functions pulled by iter.Pull (coroutines). rust: iter::from_fn closures, zip. ocaml: OCaml 5 effects, Yield handled into Seq.t (continuation resumed on demand). haskell: lazy lists zipped (GHC fuses). python: generator functions, zip. node: function* generators pulled side by side by next(). java: two LongStreams' PrimitiveIterator.OfLong pulled side by side.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "name": "components",
+  "category": "dispatch",
+  "description": "A pipeline of 1000 components of six kinds behind one step(x) interface (Counter, Scale, Accumulate, Threshold with a stored onFire closure over one shared mutable Stats, Delay with a ring of 4, Map with a stored closure f), built from MINSTD (seed 11); 100000 ticks each push next() % 1000003 through every component in order and add the output to a total mod 1000003.",
+  "expect": "total 950293\nfired 8324631\nfiredsum 623811",
+  "note": "heff-c: a data type of six tags (Threshold and Map holding functions: onFire returns the new Stats record, f captures a and b), step x s c returning the output, the next component and the stats; the list rebuilt by a recursive stepAll each tick (cells reused in place), the stats threaded through. c: a C object: a struct per kind whose first field is its step function pointer, then its state, each malloc'd; onFire and f a function pointer plus an environment pointer (the shared Stats and a; a and b); calls through the pointers. go: a Component interface of struct pointers with a Step method; onFire a func value capturing the shared *Stats and a, f a func value capturing a and b. ocaml: objects as closures: each component an int -> int made by a make_* function, its state in refs (Delay's ring an array) in its environment; on_fire a closure over the shared mutable stats record, f over a and b; List.fold_left through the list each tick. rust: Vec<Box<dyn Component>> with fn step(&mut self, x: i64) -> i64; on_fire a Box<dyn Fn(i64)> capturing an Rc<RefCell<Stats>> clone and a, f a Box<dyn Fn(i64) -> i64> capturing a and b. haskell: objects as closures: newtype Component = Component { step :: Stats -> Int -> Step }, smart constructors carrying the state (Delay a queue of four strict Ints) and returning the next self; Data.List.mapAccumL over the list each tick with the pure Stats threaded with x; strict fields and the new list forced each tick. python: a class per kind with a step method; on_fire a nested function closing over the shared Stats object and a, f a lambda over a and b. node: a class per kind with a step method; onFire an arrow function closing over the shared stats object and a, f one over a and b (plain numbers, exact below 2^53). java: a Component interface and a final class per kind in an ArrayList; onFire a LongConsumer lambda capturing the shared Stats and a, f a LongUnaryOperator lambda capturing a and b. koka: a type of six constructors (Threshold and Map holding functions), step returning the output, the next component and the stats; the list rebuilt by map each tick with local vars for x and the pure stats (cells reused in place where unique); Perceus reference counting. swift: protocol Component { func step(_ x: Int) -> Int } in an [any Component]: the stateful kinds final classes, Scale, Threshold and Map structs; Threshold's let onFire: (Int) -> Void an escaping closure capturing the shared Stats class instance, Map's let f: (Int) -> Int one capturing a and b (existential dispatch, ARC). racket: a struct per kind implementing a racket/generic gen:component step method, state in mutable fields (Delay's ring a vector); on-fire a lambda over the shared mutable stats struct and a, f a lambda over a and b. erlang: a tagged tuple per component matched by step/3's clauses, returning the output, the next tuple and the stats; the list rebuilt each tick by lists:mapfoldl with {X, Stats} as the accumulator; OnFire a fun capturing A returning the new Stats, F a fun capturing A and B.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "a data type of six tags (Threshold and Map holding functions: onFire returns the new Stats record, f captures a and b), step x s c returning the output, the next component and the stats; the list rebuilt by a recursive stepAll each tick (cells reused in place), the stats threaded through."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "a C object: a struct per kind whose first field is its step function pointer, then its state, each malloc'd; onFire and f a function pointer plus an environment pointer (the shared Stats and a; a and b); calls through the pointers."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "a Component interface of struct pointers with a Step method; onFire a func value capturing the shared *Stats and a, f a func value capturing a and b."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "objects as closures: each component an int -> int made by a make_* function, its state in refs (Delay's ring an array) in its environment; on_fire a closure over the shared mutable stats record, f over a and b; List.fold_left through the list each tick."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "Vec<Box<dyn Component>> with fn step(&mut self, x: i64) -> i64; on_fire a Box<dyn Fn(i64)> capturing an Rc<RefCell<Stats>> clone and a, f a Box<dyn Fn(i64) -> i64> capturing a and b."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "objects as closures: newtype Component = Component { step :: Stats -> Int -> Step }, smart constructors carrying the state (Delay a queue of four strict Ints) and returning the next self; Data.List.mapAccumL over the list each tick with the pure Stats threaded with x; strict fields and the new list forced each tick."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "a class per kind with a step method; on_fire a nested function closing over the shared Stats object and a, f a lambda over a and b."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "a class per kind with a step method; onFire an arrow function closing over the shared stats object and a, f one over a and b (plain numbers, exact below 2^53)."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "a Component interface and a final class per kind in an ArrayList; onFire a LongConsumer lambda capturing the shared Stats and a, f a LongUnaryOperator lambda capturing a and b."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "a type of six constructors (Threshold and Map holding functions), step returning the output, the next component and the stats; the list rebuilt by map each tick with local vars for x and the pure stats (cells reused in place where unique); Perceus reference counting."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "protocol Component { func step(_ x: Int) -> Int } in an [any Component]: the stateful kinds final classes, Scale, Threshold and Map structs; Threshold's let onFire: (Int) -> Void an escaping closure capturing the shared Stats class instance, Map's let f: (Int) -> Int one capturing a and b (existential dispatch, ARC)."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "a struct per kind implementing a racket/generic gen:component step method, state in mutable fields (Delay's ring a vector); on-fire a lambda over the shared mutable stats struct and a, f a lambda over a and b."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "a tagged tuple per component matched by step/3's clauses, returning the output, the next tuple and the stats; the list rebuilt each tick by lists:mapfoldl with {X, Stats} as the accumulator; OnFire a fun capturing A returning the new Stats, F a fun capturing A and B."
+    }
+  }
+}

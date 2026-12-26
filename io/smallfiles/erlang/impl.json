@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main ../.data/small-erlang 5000",
+    "note": "The file module: make_dir, write_file (an iolist), list_dir + lists:sort, read_file, delete, del_dir."
+  }
+}

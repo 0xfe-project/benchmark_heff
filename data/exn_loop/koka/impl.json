@@ -1,0 +1,7 @@
+{
+  "koka": {
+    "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+    "run": "./build/koka",
+    "note": "a user-defined raise effect, a handler installed around each validate (noinline) with a final ctl (never resumed) answering -e."
+  }
+}

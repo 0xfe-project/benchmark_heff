@@ -1,0 +1,8 @@
+-- stats_stream's kernel as a benchmark: 1M samples folded into the stats.
+module benchmarks
+
+import bench as Bench
+import main
+
+streams : Bench.Bench
+streams = Bench.group "stats_stream" [Bench.bench "1M" (\runs -> Bench.times runs (\i -> strLength (summary (Bench.keep 1000000))))]

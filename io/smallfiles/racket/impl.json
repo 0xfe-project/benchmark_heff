@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt ../.data/small-racket 5000",
+    "note": "make-directory*, call-with-output-file + write-bytes, directory-list (sorted), file->bytes, delete-file, delete-directory."
+  }
+}

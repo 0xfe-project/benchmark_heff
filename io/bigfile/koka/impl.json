@@ -1,0 +1,5 @@
+{
+  "koka": {
+    "skip": "Koka's std only reads and writes files as UTF-8 text (read-text-file/write-text-file, invalid bytes remapped): no byte buffers, so a binary file cannot be summed or copied byte for byte."
+  }
+}

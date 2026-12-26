@@ -1,0 +1,14 @@
+-- int-int64-mixed's kernel as a benchmark: STEPS steps of the loop.
+module benchmarks
+
+import bench as Bench
+import main
+
+mixing : Bench.Bench
+mixing =
+  Bench.group
+    "int-int64-mixed"
+    [ Bench.bench
+      "200M"
+      (\runs -> Bench.times runs (\i -> mixed (Bench.keep steps)))
+    ]

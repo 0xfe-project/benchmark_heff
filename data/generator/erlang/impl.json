@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "closure-based lazy streams (a fun returning {Value, NextFun} or done), the two pulled side by side in a tail-recursive loop; not processes (a process per generator would be one message round trip per value)."}}

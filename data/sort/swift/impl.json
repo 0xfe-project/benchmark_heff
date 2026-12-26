@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "the standard library's sort() / sort(by:) (a stable, Timsort-like merge sort) on [Int32], [String] (inline small strings, Unicode-scalar order = byte order here) and an array of structs with a closure comparator."
+  }
+}

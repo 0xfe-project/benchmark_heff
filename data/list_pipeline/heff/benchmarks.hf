@@ -1,0 +1,14 @@
+-- list_pipeline's kernel as a benchmark: ROUNDS rounds of the pipeline.
+module benchmarks
+
+import bench as Bench
+import main
+
+piping : Bench.Bench
+piping =
+  Bench.group
+    "list_pipeline"
+    [ Bench.bench
+      "100x1M"
+      (\runs -> Bench.times runs (\i -> total (Bench.keep rounds)))
+    ]

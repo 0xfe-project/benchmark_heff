@@ -1,0 +1,101 @@
+-- quicksort: N Ints (x = x * 48271 % 2147483647 from 5, each x % 1e9)
+-- sorted in place by a hand-written quicksort: median of three, Hoare
+-- partition, insertion sort below 16 elements.  Then the first, median and
+-- last, the number of distinct values and the sum of (i + 1) * a[i] mod
+-- 1e9+7.  The array is passed from each step to the next as its only
+-- reference, so each `Array.set` and `Array.swap` writes in place; the
+-- loops are `while`s over `let mut` variables, the recursion is
+-- quicksort's.
+module main
+
+import co
+import std.io
+import array as Array
+import array.unsafe as Unsafe
+
+n : Int
+n = 5000000
+
+p : Int
+p = 1000000007
+
+at : Array Int -> Int -> Int
+at a i = fromMaybe 0 (Array.index i a)
+
+-- (the N draws)
+draws : Int -> Array Int
+draws count = Id.run do
+  let mut x = 5
+  let mut a = Array.replicate count 0
+  for i in range 0 (count - 1) do
+    x := (x * 48271) % 2147483647
+    a := Unsafe.set i (x % 1000000000) a
+  a
+
+-- (the elements from `lo` to `hi`, `hi` among them, sorted by insertion)
+insertion : Array Int -> Int -> Int -> Array Int
+insertion xs lo hi = Id.run do
+  let mut a = xs
+  for k in range (lo + 1) hi do
+    let v = at a k
+    let mut m = k - 1
+    while m >= lo && at a m > v do
+      a := Unsafe.set (m + 1) (at a m) a
+      m := m - 1
+    a := Unsafe.set (m + 1) v a
+  a
+
+-- (the elements from `lo` to `hi` split about the median of three: where
+-- the first part ends, and the array)
+partition : Array Int -> Int -> Int -> Pair Int (Array Int)
+partition xs lo hi = Id.run do
+  let mut a = xs
+  let mid = lo + (hi - lo) / 2
+  if at a mid < at a lo then a := Unsafe.swap lo mid a
+  if at a hi < at a lo then a := Unsafe.swap lo hi a
+  if at a hi < at a mid then a := Unsafe.swap mid hi a
+  let pivot = at a mid
+  let mut i = lo - 1
+  let mut j = hi + 1
+  while True do
+    i := i + 1
+    while at a i < pivot do
+      i := i + 1
+    j := j - 1
+    while at a j > pivot do
+      j := j - 1
+    if i >= j then return (MkPair j a)
+    a := Unsafe.swap i j a
+  MkPair j a
+
+-- (the elements from `lo` to `hi`, `hi` among them, sorted)
+quicksort : Array Int -> Int -> Int -> Array Int
+quicksort a lo hi =
+  if hi - lo < 16 then insertion a lo hi
+  else case partition a lo hi of
+    MkPair j b -> quicksort (quicksort b lo j) (j + 1) hi
+
+type Result = { first : Int, median : Int, last : Int, distinct : Int, check : Int }
+
+sorted : Int -> Result
+sorted count = Id.run do
+  let a = quicksort (draws count) 0 (count - 1)
+  let mut distinct = 1
+  let mut check = 0
+  for i in range 0 (count - 1) do
+    if i > 0 && at a i /= at a (i - 1) then distinct := distinct + 1
+    check := (check + (i + 1) * at a i) % p
+  ({ first = at a 0, median = at a (count / 2), last = at a (count - 1), distinct = distinct, check = check } : Result)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = do
+  let r = sorted n
+  print ("n " ^ show n)
+  print ("first " ^ show r.first)
+  print ("median " ^ show r.median)
+  print ("last " ^ show r.last)
+  print ("distinct " ^ show r.distinct)
+  print ("check " ^ show r.check)
+
+main : Co stdio Unit
+main = program (io := here stdio)

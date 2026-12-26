@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "the AST as tagged tuples taken apart by eval's clauses, names as atoms; environments nil | {Name, Value, Next} tuples searched by name, values plain integers or {clo, ...} tuples; GC'd."}}

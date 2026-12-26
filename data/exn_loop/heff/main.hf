@@ -1,0 +1,48 @@
+-- exn_loop: N times `recover (validate i) (\e -> pure (0 - e))`, the
+-- answers summed, where `validate i` throws i % 7 when i % 3 == 0 and
+-- is i % 1000 otherwise (lib/exception.hf, handled into Ok / Failed).
+module main
+
+import co
+import exception
+import std.io
+
+n : Int
+n = 200000000
+
+validate : {e : HFunctor} -> {{ex : exception Int <: e}} -> Int -> Co e Int
+validate i = if i % 3 == 0 then throw (i % 7) else pure (i % 1000)
+
+loop : {e : HFunctor} -> {{ex : exception Int <: e}} -> Int -> Co e Int
+loop count = do
+  let mut acc = 0
+  for i in range 0 (count - 1) do
+    v <- recover (validate i) (\err -> pure (0 - err))
+    acc := acc + v
+  pure acc
+
+data Res a = Failed Int | Ok a
+
+failing : Handler (exception Int)
+failing =
+  { M = \a -> Res a
+  , ret = \x -> Ok x
+  , bind = \m k -> case m of
+      Failed e -> Failed e
+      Ok x -> k x
+  , malg = \p -> case p of
+      Throw e -> Failed e
+      Catch c h -> case c of
+        Failed e -> h e
+        Ok x -> Ok x
+  }
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> Res Int -> Co e Unit
+report (Failed err) = print ("uncaught " ^ show err)
+report (Ok x) = print ("sum " ^ show x)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = report (handle failing (loop (ex := here (exception Int)) n))
+
+main : Co stdio Unit
+main = program (io := here stdio)

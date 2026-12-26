@@ -1,0 +1,85 @@
+-- str_words: read input.txt, split it into words at spaces and newlines
+-- (bytes 32 and 10), count each word in a std.hashtable (open
+-- addressing), each word looked up by a slice of the text
+-- (HashTable.updateBy, HashMap.slice) and made a string only the first
+-- time it is seen, then report the number of words, of distinct words,
+-- the highest count, and a checksum over the distinct words in byte order
+-- (the table's pairs sorted): sum of (rank + 1) * count, modulo
+-- 1000000007.
+module main
+
+import co
+import exception
+import std.io
+import std.filesystem
+import std.path
+import std.hashmap as HashMap
+import std.hashtable as HashTable
+import string as String
+
+-- (the word from `i` up to `j` of `s` counted once more)
+bump : String
+     -> Int
+     -> Int
+     -> HashTable.HashTable String Int
+     -> HashTable.HashTable String Int
+bump s i j m = HashTable.updateBy (HashMap.slice s i j) 1 (\new old -> new + old) m
+
+-- (the words of `s`: how many, and each one's count)
+scan : String -> Pair Int (HashTable.HashTable String Int)
+scan s = Id.run do
+  let len = strLength s
+  let mut start = 0
+  let mut n = 0
+  let mut m = HashTable.empty
+  for i in range 0 (len - 1) do
+    let c = String.byteAt i s
+    if c == 32 || c == 10
+      then do
+        if start < i
+          then do
+            n := n + 1
+            m := bump s start i m
+        start := i + 1
+  if start < len
+    then do
+      n := n + 1
+      m := bump s start len m
+  MkPair n m
+
+-- (`n` words, and the distinct ones' tally)
+tallied : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> Pair Int (HashTable.HashTable String Int)
+        -> Co e Unit
+tallied (MkPair n m) = do
+  let mut rank = 0
+  let mut best = 0
+  let mut sum = 0
+  for MkPair w c in List.sortOn fst (HashTable.toList m) do
+    rank := rank + 1
+    best := max best c
+    sum := (sum + rank * c) % 1000000007
+  print ("words " ^ show n)
+  print ("distinct " ^ show rank)
+  print ("max " ^ show best)
+  print ("check " ^ show sum)
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> String -> Co e Unit
+report text = tallied (scan text)
+
+program : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{disk : filesystem <: e}}
+        -> {{ex : exception FileError <: e}}
+        -> Co e Unit
+program = do
+  t <- readFile "input.txt"
+  report t
+
+main : Co (stdio <+> filesystem) Unit
+main = do
+  r <- Either.run FileError (program (io := _) (disk := _) (ex := _))
+  case r of
+    Left _ -> print (ev := _) "no input.txt"
+    Right _ -> pure MkUnit

@@ -1,0 +1,86 @@
+-- dynarray: a growable array of Ints, written over heff's Array (which
+-- has a fixed length): a record of the array and how many of its slots
+-- are used, the array appended to a copy of itself in size (doubled,
+-- from 0, no presizing) when full.  Each `set` is given the array's only
+-- reference, so it writes in place.  N pushes of i * 2654435761 % 1000003;
+-- a prefix sum mod 1000003 in place; N reads at x % len (x MINSTD from
+-- 7); pops until N/2 are left: len, the reads' sum, the pops' sum, the
+-- last element.
+module main
+
+import co
+import std.io
+import array as Array
+import array.unsafe as Unsafe
+
+n : Int
+n = 20000000
+
+-- | A growable array: an array and how many of its slots are used.
+data Vec = MkVec (Array Int) Int
+
+empty : Vec
+empty = MkVec Array.empty 0
+
+size : Vec -> Int
+size (MkVec slots len) = len
+
+-- (the element at `i`)
+at : Vec -> Int -> Int
+at (MkVec slots len) i = fromMaybe 0 (Array.index i slots)
+
+-- (the element at `i` made `x`)
+put : Vec -> Int -> Int -> Vec
+put (MkVec slots len) i x = MkVec (Unsafe.set i x slots) len
+
+-- (the array doubled where it is full)
+room : Array Int -> Int -> Array Int
+room slots len =
+  if len == Array.length slots
+  then Array.append slots (Array.replicate (max 4 len) 0)
+  else slots
+
+-- (`x` after the last element)
+push : Vec -> Int -> Vec
+push (MkVec slots len) x = MkVec (Unsafe.set len x (room slots len)) (len + 1)
+
+-- (the last element, and the array without it)
+pop : Vec -> Pair Int Vec
+pop (MkVec slots len) =
+  MkPair (fromMaybe 0 (Array.index (len - 1) slots)) (MkVec slots (len - 1))
+
+next : Int -> Int
+next x = (x * 48271) % 2147483647
+
+type Tally = { len : Int, reads : Int, popped : Int, last : Int }
+
+tally : Int -> Tally
+tally count = Id.run do
+  let mut a = empty
+  for i in range 0 (count - 1) do
+    a := push a ((i * 2654435761) % 1000003)
+  for i in range 1 (size a - 1) do
+    let v = (at a i + at a (i - 1)) % 1000003
+    a := put a i v
+  let mut x = 7
+  let mut reads = 0
+  for i in range 0 (count - 1) do
+    x := next x
+    reads := reads + at a (x % size a)
+  let mut popped = 0
+  while size a > count / 2 do
+    let (y, rest) = pop a
+    popped := popped + y
+    a := rest
+  ({ len = size a, reads = reads, popped = popped, last = at a (size a - 1) } : Tally)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = do
+  let t = tally n
+  print ("len " ^ show t.len)
+  print ("reads " ^ show t.reads)
+  print ("popped " ^ show t.popped)
+  print ("last " ^ show t.last)
+
+main : Co stdio Unit
+main = program (io := here stdio)

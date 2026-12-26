@@ -1,0 +1,72 @@
+{
+  "name": "hashmap_int",
+  "category": "hashmap",
+  "description": "Hash map Int->Int, N = 4000000: N inserts (or overwrites) of key x%2N (x the MINSTD sequence from 42, value i), N lookups of the next N keys, N/2 deletes of the next keys where bound: size after the inserts, hits, sum of the found values, how many deleted, size left.",
+  "expect": "size 3150053\nhits 1570022\nsum 3401231727746\ndeleted 695339\nleft 2454714",
+  "note": "Each language's standard unordered map, none presized. heff: std.hashmap (a HAMT, its nodes changed in place where unshared; a delete looks up first). c: hand-written open addressing (linear probing, tombstones, doubling past 3/4 full). go: map[int]int. rust: HashMap<u64,u64> (default SipHash). ocaml: Hashtbl.Make(Int). python: dict. node: Map. java: HashMap<Integer,Integer>. swift: Dictionary<Int,Int>. racket: make-hasheqv (mutable). erlang: maps (persistent HAMT). koka: no hash map in its std (std/data/map and dict are stubs), so C's open-addressing table on two vectors assigned in place. haskell: no hash map in GHC's boot packages, so Data.IntMap.Strict (a persistent Patricia trie).",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "std.hashmap (a hash array mapped trie of Int keys, changed in place where nothing else holds a node); a delete is a lookup, then HashMap.delete where the key is bound."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "A hand-written open-addressing table of longs: Fibonacci hashing, linear probing, tombstones on delete, doubled (tombstones dropped) when more than 3/4 of the slots are used, from 16."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "The built-in map[int]int, not presized."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "The standard library's mutable Hashtbl (Hashtbl.Make(Int): chaining, resized by doubling), from 16 buckets."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "std::collections::HashMap<u64, u64> with the default hasher (SipHash 1-3), not presized."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "The boot packages have no hash map (unordered-containers is not among them), so containers' Data.IntMap.Strict, what a Haskell programmer uses for Int keys: a persistent big-endian Patricia trie threaded through strict loops; a delete checks member first."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "The built-in dict."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "The built-in Map, Number keys and values."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "java.util.HashMap<Integer, Integer> (boxed keys and values), not presized; the sum a long."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "Koka's std has no hash map (std/data/map, dict and imap are empty stubs), so C's open-addressing table (linear probing, tombstones, doubling) written over two vectors in local variables, assigned in place as they are unique."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "The standard library's Dictionary<Int, Int>, not presized."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "A mutable hash table keyed by eqv? (make-hasheqv), fixnum keys and values."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "maps (persistent; a HAMT above 32 keys) threaded through tail-recursive loops; a delete checks maps:is_key first."
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "an Array of final class Rec objects (malloc'd, refcounted), each pass a new object per slot and the old one freed by ARC as it is overwritten; the names are Swift Strings, which hold up to 15 bytes inline (no allocation of their own)."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "name": "lines",
+  "category": "file-io",
+  "expect": "lines 4444293 words 26673765 bytes 134217681 match 469894",
+  "note": "wc + grep: a 128 MiB text file (.data/lines.txt, made by setup) line by line, counting lines, words (runs of bytes other than space and tab), bytes, and the lines containing \"heff\". The native versions use their own line readers (getline/bufio/read_until/input_line/lazy ByteString); heff reads the whole file with readFile and scans it byte by byte. heff-c-prelude is the same work written with the prelude's lines/words/contains, as idiomatic standard-library code. heff-c-stream reads line by line from an open file of std.filesystem (withFile + foldLines + readLine), with one line in memory. Python: iterates over the lines of the binary file (newline included); Node: readSync, 64 KiB at a time, splitting lines itself; Java: a hand-written getline over FileInputStream (64 KiB buffer).",
+  "setup": "python3 ../../inputs.py lines ../.data/lines.txt 134217728",
+  "teardown": "rm -f ../.data/lines.txt",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && heff compile heff/main.hf build/heff-c.c --backend=c --name main && zig cc -O2 -w build/heff-c.c -o build/heff-c -lm $(cat build/heff-c.link 2>/dev/null)",
+      "run": "./build/heff-c ../.data/lines.txt"
+    },
+    "heff-c-stream": {
+      "build": "mkdir -p build && heff compile heff/streamed.hf build/heff-c-stream.c --backend=c --name main && zig cc -O2 -w build/heff-c-stream.c -o build/heff-c-stream -lm $(cat build/heff-c-stream.link 2>/dev/null)",
+      "run": "./build/heff-c-stream ../.data/lines.txt"
+    },
+    "heff-c-prelude": {
+      "build": "mkdir -p build && heff compile heff/byprelude.hf build/heff-c-prelude.c --backend=c --name main && zig cc -O2 -w build/heff-c-prelude.c -o build/heff-c-prelude -lm $(cat build/heff-c-prelude.link 2>/dev/null)",
+      "run": "./build/heff-c-prelude ../.data/lines.txt"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -o build/c c/main.c",
+      "run": "./build/c ../.data/lines.txt"
+    },
+    "go": {
+      "build": "mkdir -p build && cd go && go build -o ../build/go .",
+      "run": "./build/go ../.data/lines.txt"
+    },
+    "ocaml": {
+      "build": "mkdir -p build && cd ocaml && ocamlfind ocamlopt -o ../build/ocaml main.ml",
+      "run": "./build/ocaml ../.data/lines.txt"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2021 -C opt-level=3 -o build/rust rust/main.rs",
+      "run": "./build/rust ../.data/lines.txt"
+    },
+    "haskell": {
+      "build": "mkdir -p build/obj && ghc -O2 -outputdir build/obj -o build/haskell haskell/Main.hs",
+      "run": "./build/haskell ../.data/lines.txt"
+    },
+    "python": {
+      "run": "python3 python/main.py ../.data/lines.txt"
+    },
+    "node": {
+      "run": "node node/main.mjs ../.data/lines.txt"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main ../.data/lines.txt"
+    }
+  }
+}

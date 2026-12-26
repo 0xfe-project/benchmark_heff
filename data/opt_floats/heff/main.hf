@@ -1,0 +1,67 @@
+-- opt_floats: STEPS steps, each making a `Maybe Float64` and an
+-- `Either Int64 Float64` and taking them apart at once.  Step i:
+--   x = x * 6364136223846793005 + 1442695040888963407  (Int64, wrapping)
+--   ratio i = Nothing if i % 7 == 0, else Just ((i % 1000) / (i % 7))
+--   pick x i = Left x if i % 3 == 0, else Right ((i % 512) * 0.25)
+--   ints = ints xor n  (a Left n);  floats = floats + f  (a Right f)
+--   floats = floats + the ratio (0 for Nothing), nothings + 1 for Nothing
+-- from x = 1, ints = 0, floats = 0, nothings = 0; prints ints,
+-- floor(floats) and nothings.  (Each of the two is taken apart twice, so
+-- that it is built.)
+module main
+
+import co
+import std.io
+import int64 as Int64
+
+steps : Int
+steps = 50000000
+
+next : Int64 -> Int64
+next x = x * 6364136223846793005 + 1442695040888963407
+
+ratio : Int -> Maybe Float64
+ratio i =
+  if i % 7 == 0 then Nothing else Just (toFloat (i % 1000) /. toFloat (i % 7))
+
+pick : Int64 -> Int -> Either Int64 Float64
+pick x i = if i % 3 == 0 then Left x else Right (toFloat (i % 512) * 0.25)
+
+orZero : Maybe Float64 -> Float64
+orZero Nothing = 0.0
+orZero (Just f) = f
+
+countNothing : Int -> Maybe Float64 -> Int
+countNothing n Nothing = n + 1
+countNothing n (Just f) = n
+
+lefts : Int64 -> Either Int64 Float64 -> Int64
+lefts acc (Left n) = xor acc n
+lefts acc (Right f) = acc
+
+rights : Float64 -> Either Int64 Float64 -> Float64
+rights acc (Left n) = acc
+rights acc (Right f) = acc + f
+
+totals : Int -> String
+totals count = Id.run do
+  let mut x : Int64 = 1
+  let mut ints : Int64 = 0
+  let mut floats = 0.0
+  let mut nothings = 0
+  let mut i = 0
+  while i < count do
+    x := next x
+    let e = pick x i
+    let m = ratio i
+    ints := lefts ints e
+    floats := rights (floats + orZero m) e
+    nothings := countNothing nothings m
+    i := i + 1
+  "check " ^ show ints ^ " " ^ show (floor floats) ^ " " ^ show nothings
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (totals steps)
+
+main : Co stdio Unit
+main = program (io := here stdio)

@@ -1,0 +1,43 @@
+{
+  "name": "opt_floats",
+  "category": "float",
+  "description": "50,000,000 steps, each making a Maybe Float64 (Nothing when i % 7 == 0, else Just ((i % 1000) / (i % 7))) and an Either Int64 Float64 (Left x, x an LCG's wrapping Int64, when i % 3 == 0, else Right ((i % 512) * 0.25)), each taken apart twice at once: Lefts xor'd into an Int64, the Just and then the Right added to a Float64, the Nothings counted. Prints the Int64, floor of the Float64, and the count.",
+  "expect": "check 5042818164701435187 10870412764 7142858",
+  "note": "heff: data constructors of Float64/Int64 fields (Maybe, Either), each value matched twice so that it is built; the totals in a record. c: small tagged structs returned by value. go: small structs returned by value. rust: Option<f64> and an enum. ocaml: float option and a variant (Some, Left/Right allocated; Int64 boxed). haskell: Maybe Double and Either Int64 Double, bang-pattern loop (GHC may unbox them away). python: None-or-float and (is_left, value) tuples, the Int64 masked. node: null-or-Number and {left, n | f} objects, the Int64 a BigInt. java: OptionalDouble and a sealed Either of two records, pattern-matched.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c -lm",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

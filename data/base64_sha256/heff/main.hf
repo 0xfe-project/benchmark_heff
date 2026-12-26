@@ -1,0 +1,185 @@
+-- base64_sha256: input.bin (32 MiB) encoded to Base64 (standard alphabet,
+-- padded) and decoded back, the round trip compared, and the SHA-256 of
+-- the bytes and of their Base64 -- both written here: the strings are
+-- bytes, each block's schedule a flat array of UInt32, the output strings
+-- grown in place a byte at a time.
+module main
+
+import co
+import exception
+import std.io
+import std.filesystem
+import std.path
+import array as Array
+import uint8 as UInt8
+import uint32 as UInt32
+import int as Int
+import array.unsafe as Unsafe
+import string as String
+
+alphabet : String
+alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+-- (each byte's one-byte string)
+single : Array String
+single = Array.generate 256 (\c -> String.fromByte (UInt8.fromInt c))
+
+byteText : Int -> String
+byteText c = fromMaybe "" (Array.index c single)
+
+-- (the letter of a six-bit value)
+letter : Int -> String
+letter v = byteText (String.byteAt v alphabet)
+
+encode : String -> String
+encode s = Id.run do
+  let n = strLength s
+  let mut out = ""
+  let mut i = 0
+  while i + 3 <= n do
+    let v = String.byteAt i s * 65536 + String.byteAt (i + 1) s * 256 + String.byteAt (i + 2) s
+    out := out ^ letter (v / 262144) ^ letter ((v / 4096) % 64) ^ letter ((v / 64) % 64) ^ letter (v % 64)
+    i := i + 3
+  if n - i == 1
+    then do
+      let v = String.byteAt i s * 65536
+      out := out ^ letter (v / 262144) ^ letter ((v / 4096) % 64) ^ "=="
+  if n - i == 2
+    then do
+      let v = String.byteAt i s * 65536 + String.byteAt (i + 1) s * 256
+      out := out ^ letter (v / 262144) ^ letter ((v / 4096) % 64) ^ letter ((v / 64) % 64) ^ "="
+  out
+
+-- (each letter's six-bit value)
+values : Array Int
+values = Id.run do
+  let mut t = Array.replicate 256 0
+  for i in range 0 63 do
+    t := Unsafe.set (String.byteAt i alphabet) i t
+  t
+
+value : Int -> Int
+value c = fromMaybe 0 (Array.index c values)
+
+decode : String -> String
+decode s = Id.run do
+  let n = strLength s
+  let mut out = ""
+  let mut i = 0
+  while i < n do
+    let v = value (String.byteAt i s) * 262144 + value (String.byteAt (i + 1) s) * 4096 + value (String.byteAt (i + 2) s) * 64 + value (String.byteAt (i + 3) s)
+    out := out ^ byteText (v / 65536)
+    if String.byteAt (i + 2) s /= 61 then out := out ^ byteText ((v / 256) % 256)
+    if String.byteAt (i + 3) s /= 61 then out := out ^ byteText (v % 256)
+    i := i + 4
+  out
+
+ks : Array UInt32
+ks =
+  Array.fromList
+    [ 0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01
+    , 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc
+    , 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147
+    , 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85
+    , 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08
+    , 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208
+    , 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ]
+
+at : Array UInt32 -> Int -> UInt32
+at a i = fromMaybe 0 (Array.index i a)
+
+rotr : UInt32 -> UInt32 -> UInt32
+rotr x n = or (shiftR x n) (shiftL x (32 - n))
+
+-- (the byte at `i` of the message: its bytes, then 0x80, zeros and its
+-- length in bits, big-endian, to a multiple of 64)
+padded : String -> Int -> Int -> Int
+padded s total i =
+  let n = strLength s
+  in if i < n then String.byteAt i s
+     else if i == n then 128
+     else if i >= total - 8 then and (shiftR (n * 8) (8 * (total - 1 - i))) 255
+     else 0
+
+type H = { a : UInt32, b : UInt32, c : UInt32, d : UInt32, e : UInt32, f : UInt32, g : UInt32, h : UInt32 }
+
+block : String -> Int -> Int -> H -> H
+block s total off h0 = Id.run do
+  let mut w = Array.replicate 64 (0 : UInt32)
+  for i in range 0 15 do
+    let byte : Int -> UInt32 = \j -> UInt32.fromInt (padded s total (off + 4 * i + j))
+    w := Unsafe.set i (or (or (shiftL (byte 0) 24) (shiftL (byte 1) 16)) (or (shiftL (byte 2) 8) (byte 3))) w
+  for i in range 16 63 do
+    let x = at w (i - 15)
+    let y = at w (i - 2)
+    let s0 = xor (xor (rotr x 7) (rotr x 18)) (shiftR x 3)
+    let s1 = xor (xor (rotr y 17) (rotr y 19)) (shiftR y 10)
+    w := Unsafe.set i (at w (i - 16) + s0 + at w (i - 7) + s1) w
+  let mut a = h0.a
+  let mut b = h0.b
+  let mut c = h0.c
+  let mut d = h0.d
+  let mut e = h0.e
+  let mut f = h0.f
+  let mut g = h0.g
+  let mut hh = h0.h
+  for i in range 0 63 do
+    let t1 = hh + xor (xor (rotr e 6) (rotr e 11)) (rotr e 25) + xor (and e f) (and (complement e) g) + at ks i + at w i
+    let t2 = xor (xor (rotr a 2) (rotr a 13)) (rotr a 22) + xor (xor (and a b) (and a c)) (and b c)
+    hh := g
+    g := f
+    f := e
+    e := d + t1
+    d := c
+    c := b
+    b := a
+    a := t1 + t2
+  ({ a = h0.a + a, b = h0.b + b, c = h0.c + c, d = h0.d + d, e = h0.e + e, f = h0.f + f, g = h0.g + g, h = h0.h + hh } : H)
+
+hexDigits : String
+hexDigits = "0123456789abcdef"
+
+pow16 : Int -> Int
+pow16 k = if k == 0 then 1 else 16 * pow16 (k - 1)
+
+hex8 : UInt32 -> String
+hex8 x = Id.run do
+  let v = UInt32.toInt x
+  let mut out = ""
+  for k in range 0 7 do
+    let d = (v / pow16 (7 - k)) % 16
+    out := out ^ strSlice hexDigits d (d + 1)
+  out
+
+sha256 : String -> String
+sha256 s = Id.run do
+  let n = strLength s
+  let total = ((n + 9 + 63) / 64) * 64
+  let mut h : H = { a = 0x6a09e667, b = 0xbb67ae85, c = 0x3c6ef372, d = 0xa54ff53a, e = 0x510e527f, f = 0x9b05688c, g = 0x1f83d9ab, h = 0x5be0cd19 }
+  let mut off = 0
+  while off < total do
+    h := block s total off h
+    off := off + 64
+  hex8 h.a ^ hex8 h.b ^ hex8 h.c ^ hex8 h.d ^ hex8 h.e ^ hex8 h.f ^ hex8 h.g ^ hex8 h.h
+
+summary : String -> List String
+summary s = Id.run do
+  let e = encode s
+  let d = decode e
+  ["encoded " ^ show (strLength e), "roundtrip " ^ (if d == s then "ok" else "differs"), "sha256 " ^ sha256 s, "sha256 of base64 " ^ sha256 e]
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> String -> Co e Unit
+report text = print (String.join "\n" (summary text))
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> {{disk : filesystem <: e}} -> {{ex : exception FileError <: e}} -> Co e Unit
+program = do
+  t <- readFile "input.bin"
+  report t
+
+main : Co (stdio <+> filesystem) Unit
+main = do
+  r <- Either.run FileError (program (io := _) (disk := _) (ex := _))
+  case r of
+    Left _ -> print (ev := _) "no input.bin"
+    Right _ -> pure MkUnit

@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "a hand-written mutable AVL tree (Swift's standard library has no ordered map), generic over a Comparable key, String keys (up to 15 bytes, so stored inline) compared by String's <."
+  }
+}

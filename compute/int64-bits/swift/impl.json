@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "UInt64 with the wrapping operators (&+ &- &*), helper functions @inline(__always); no nonzeroBitCount/bitReversed builtins."
+  }
+}

@@ -1,0 +1,71 @@
+-- http_bulk: M GETs of BASE/blob/SIZE, one after another (std.http's
+-- `get`): the bodies' bytes added up, and of each its first, middle and
+-- last byte.  `main BASE M SIZE`.
+module main
+
+import bytes as Bytes
+import co
+import std.http as Http
+import std.io
+import std.process as Process
+import uint8 as UInt8
+
+-- (a response's body; none where no response came)
+bodyOf : Either Http.HttpError Http.Response -> Bytes
+bodyOf (Right r) = r.body
+bodyOf (Left _) = Bytes.empty
+
+-- (a byte as an Int; 0 where there is none)
+byteOr0 : Maybe UInt8 -> Int
+byteOr0 (Just c) = UInt8.toInt c
+byteOr0 Nothing = 0
+
+-- (the byte at `i`)
+at : Bytes -> Int -> Int
+at b i = byteOr0 (Bytes.index i b)
+
+sample : Bytes -> Int
+sample b = at b 0 + at b (Bytes.length b / 2) + at b (Bytes.length b - 1)
+
+run : {e : HFunctor}
+    -> {{io : stdio <: e}}
+    -> {{web : Http.http <: e}}
+    -> String
+    -> Int
+    -> Int
+    -> Co e Unit
+run base m size = do
+  let url = base ^ "/blob/" ^ show size
+  let mut bytes = 0
+  let mut samples = 0
+  for i in range 1 m do
+    r <- Http.get url
+    let b = bodyOf r
+    bytes := bytes + Bytes.length b
+    samples := samples + sample b
+  print
+      ("requests "
+       ^ show m
+       ^ " bytes "
+       ^ show bytes
+       ^ " sample "
+       ^ show samples)
+
+program : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{web : Http.http <: e}}
+        -> {{pr : Process.process <: e}}
+        -> Co e Unit
+program = do
+  argv <- Process.args
+  case argv of
+    (b :: m :: s :: _) ->
+      run b (fromMaybe 0 (parseInt m)) (fromMaybe 0 (parseInt s))
+    _ -> print "main BASE M SIZE"
+
+main : Co (stdio <+> (Http.http <+> Process.process)) Unit
+main =
+  program
+    (io := \p -> InL p)
+    (web := \p -> InR (InL p))
+    (pr := \p -> InR (InR p))

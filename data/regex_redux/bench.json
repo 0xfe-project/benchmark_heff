@@ -1,0 +1,44 @@
+{
+  "name": "regex_redux",
+  "category": "regex",
+  "description": "the benchmarks game's regex-redux on a 2.5 MB FASTA (fasta 250000): headers and line feeds removed, the nine variants counted, the five IUB substitutions made in turn; prints the counts and the three lengths.",
+  "expect": "agggtaaa|tttaccct 18\n[cgt]gggtaaa|tttaccc[acg] 63\na[act]ggtaaa|tttacc[agt]t 211\nag[act]gtaaa|tttac[agt]ct 145\nagg[act]taaa|ttta[agt]cct 273\naggg[acg]aaa|ttt[cgt]ccct 77\nagggt[cgt]aa|tt[acg]accct 72\nagggta[cgt]a|t[acg]taccct 79\nagggtaa[cgt]|[acg]ttaccct 110\n\n2541745\n2500000\n1369394",
+  "note": "c: POSIX regcomp/regexec (REG_EXTENDED, REG_STARTEND). go: regexp. python: re (bytes). node: RegExp. java: java.util.regex. ocaml: Str (shipped with the compiler; its alternation is \\|). rust, haskell, heff: no regex search/replace in the standard library (heff's lib/regex.hf only says whether a string matches), so each has a small backtracking matcher of exactly the syntax these patterns use (bytes, classes, \\x, *, top-level |), leftmost-first.",
+  "setup": "python3 ../../inputs.py fasta input.txt 250000",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c -lm",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlfind ocamlopt -package str -linkpkg build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

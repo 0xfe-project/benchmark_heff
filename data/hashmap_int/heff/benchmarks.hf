@@ -1,0 +1,12 @@
+-- hashmap_int's kernel as a benchmark: N keys bound, N looked up, N/2
+-- deleted.
+module benchmarks
+
+import bench as Bench
+import main
+
+hashing : Bench.Bench
+hashing =
+  Bench.group
+    "hashmap_int"
+    [Bench.bench "4M" (\runs -> Bench.times runs (\i -> tally (Bench.keep n)))]

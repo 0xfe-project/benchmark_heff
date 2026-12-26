@@ -1,0 +1,178 @@
+-- parsing_dollars: a parser of lines of '$'s, reading characters made
+-- on demand by its handler, with three effects:
+--   read : Rune (the next character), emit : Int -> Unit, stop : never.
+--   parse a = c <- read; '$' -> parse (a + 1)
+--                        '\n' -> emit a; parse 0
+--                        else -> stop
+-- `feed n` handles read with an i and a j of its own: past i > n it
+-- stops; when j is 0 it takes i + 1 for both and gives '\n', else it
+-- counts j down and gives '$' -- for i in 1 .. n, a '\n' then i '$'s,
+-- then one more '\n'.  `catching` handles stop (it ends the parse), and
+-- `summing` emit (the counts added up).  Prints the sum.
+module main
+
+import co
+import std.io
+
+n : Int
+n = 30000
+
+-- the three effects
+data ReadF (m : Type -> Type) x = Read (Rune -> x)
+
+reader : HFunctor
+reader =
+  { f = ReadF
+  , hfmap = \m g p -> case p of
+      Read k -> Read (\c -> g (k c))
+  , hmap = \m n nt p -> case p of
+      Read k -> Read k
+  }
+
+data EmitF (m : Type -> Type) x = Emit Int x
+
+emitter : HFunctor
+emitter =
+  { f = EmitF
+  , hfmap = \m g p -> case p of
+      Emit v x -> Emit v (g x)
+  , hmap = \m n nt p -> case p of
+      Emit v x -> Emit v x
+  }
+
+data StopF (m : Type -> Type) x = Stop
+
+stopper : HFunctor
+stopper =
+  { f = StopF
+  , hfmap = \m g p -> case p of
+      Stop -> Stop
+  , hmap = \m n nt p -> case p of
+      Stop -> Stop
+  }
+
+read : {e : HFunctor} -> {{rd : reader <: e}} -> Co e Rune
+read = op (rd (Read (\c -> c))) val
+
+emit : {e : HFunctor} -> {{em : emitter <: e}} -> Int -> Co e Unit
+emit v = op (em (Emit v ())) val
+
+stop : {e : HFunctor} -> {a : Type} -> {{st : stopper <: e}} -> Co e a
+stop = \{e} {a} -> op (st ((Stop : StopF (Co e) a))) val
+
+parse : {e : HFunctor}
+      -> {{rd : reader <: e}}
+      -> {{em : emitter <: e}}
+      -> {{st : stopper <: e}}
+      -> Int
+      -> Co e Unit
+parse a = do
+  c <- read
+  case c of
+    '$' -> parse (a + 1)
+    '\n' -> do
+      emit a
+      parse 0
+    _ -> stop
+
+-- the rest of the world, below the reader: stop, then emit
+W1 : HFunctor
+W1 = stopper <+> emitter
+
+-- what the feeder's state-passing computations give back: the answer
+-- and its i, j
+data Fed a = MkFed a Int Int
+
+fedValue : {a : Type} -> Fed a -> a
+fedValue (MkFed x _ _) = x
+
+fedFunctor : RawFunctor
+fedFunctor =
+  { f = \a -> Int -> Int -> Co W1 (Fed a)
+  , fmap = \g m i j ->
+        bind (m i j) (\o -> case o of
+        MkFed x i2 j2 -> val (MkFed (g x) i2 j2))
+  }
+
+-- read handled from i, j, into Co W1: stop and emit done as they are
+feeding : Int -> Handler (reader <+> W1)
+feeding count =
+  { M = \a -> Int -> Int -> Co W1 (Fed a)
+  , ret = \x i j -> val (MkFed x i j)
+  , bind = \m k i j ->
+        bind (m i j) (\o -> case o of
+        MkFed x i2 j2 -> k x i2 j2)
+  , malg = \p i j -> case p of
+      InL (Read k) ->
+        if i > count
+          then stop (st := \q -> InL q)
+          else if j == 0
+            then val (MkFed (k '\n') (i + 1) (i + 1))
+            else val (MkFed (k '$') i (j - 1))
+      InR q ->
+        op
+          (W1.hmap fedFunctor (coFunctor W1) (\m -> bind (m i j) (\o -> val (fedValue o))) q)
+          (\x -> val (MkFed x i j))
+  }
+
+caughtFunctor : RawFunctor
+caughtFunctor =
+  { f = \a -> Co emitter (Maybe a)
+  , fmap = \g m ->
+        bind m (\r -> case r of
+        Just x -> val (Just (g x))
+        Nothing -> val Nothing)
+  }
+
+-- stop handled into Co emitter: Nothing, the rest abandoned
+catching : Handler W1
+catching =
+  { M = \a -> Co emitter (Maybe a)
+  , ret = \x -> val (Just x)
+  , bind = \m k ->
+        bind m (\r -> case r of
+        Just x -> k x
+        Nothing -> val Nothing)
+  , malg = \p -> case p of
+      InL Stop -> val Nothing
+      InR q ->
+        op
+          (emitter.hmap
+             caughtFunctor
+             (coFunctor emitter)
+             (\m -> bind m (\r -> case r of
+              Just x -> val x
+              Nothing -> abandon))
+             q)
+          (\x -> val (Just x))
+  }
+
+-- emit handled: the counts added up, the sum passed along
+summing : Handler emitter
+summing =
+  { M = \a -> Int -> Pair a Int
+  , ret = \x s -> (x, s)
+  , bind = \m k s -> case m s of
+      (x, s2) -> k x s2
+  , malg = \p s -> case p of
+      Emit v x -> (x, s + v)
+  }
+
+-- sum (catch (feed count (parse 0)))
+dollars : Int -> Int
+dollars count =
+  let parsed : Co (reader <+> W1) Unit =
+    parse
+      (rd := \p -> InL p)
+      (em := \p -> InR (InR p))
+      (st := \p -> InR (InL p))
+      0
+  in let fed : Co W1 (Fed Unit) = handle (feeding count) parsed 0 0
+  in let caught : Co emitter (Maybe (Fed Unit)) = handle catching fed
+  in snd (handle summing caught 0)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (show (dollars n))
+
+main : Co stdio Unit
+main = program (io := here stdio)

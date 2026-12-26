@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "a struct per node kind (the variable the symbol x), rewritten with racket/match / match*; shared subtrees left to Chez's GC."
+  }
+}

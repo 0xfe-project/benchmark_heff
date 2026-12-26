@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "every UInt64 an exact integer (bignum above 2^60), each left shift and product masked to 64 bits by bitwise-and: Racket has no fixed-width UInt64."
+  }
+}

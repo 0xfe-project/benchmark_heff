@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift ../.data/lines.txt",
+    "note": "a small line reader over FileHandle (64 KiB read(upToCount:), each line handed out as an UnsafeBufferPointer, like bufio's ReadSlice); words and \"heff\" by hand-written byte loops."
+  }
+}

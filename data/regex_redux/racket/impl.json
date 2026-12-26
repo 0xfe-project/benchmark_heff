@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "Racket's own regexp matcher (byte-regexp over byte strings): regexp-match-positions* to count, regexp-replace* to substitute."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "name": "rbtree_ck",
+  "category": "allocation",
+  "description": "the Perceus paper's rbtree-ck: rbtree's red-black tree, the 1,000,000 keys N-1 down to 0 inserted (value k % 10 == 0), every 10th version kept in a list (newest first), so old versions share nodes with new ones; prints the list's length and the true counts of its head and its last.",
+  "expect": "100000\n99999\n0",
+  "note": "heff-c: rbtree's data type and equations; reference counted, so the kept versions' shared paths are copied and a node held once is still rebuilt in place. c: path copying (every construction a new node, int keys, 24 bytes) from a bump arena never freed, as data/persistent_map's C: the versions share nodes. go: immutable GC'd pointer structs, a new node per construction; the kept versions a linked list. ocaml: an immutable variant, a new node per construction (GC'd); the kept versions a list. rust: Option<Rc<Node>>, path copying (the shared children cloned, i.e. counted up); the kept versions a Vec. haskell: rbtree's strict-field data type, a new node per construction (GC'd); the kept versions a list. python: immutable tuples, a new one per construction; the kept versions a cons list of pairs. node: immutable objects of one class, a new one per construction; the kept versions a cons list. java: immutable Node records, a new one per construction; the kept versions a cons list of records. koka: the paper's rbtree code with the kept versions in a list; Perceus copies a shared path and reuses a node held once. swift: an indirect enum (ARC), a new node per construction; the kept versions an indirect enum cons list. racket: immutable structs matched by racket/match, a new node per construction; the kept versions a list. erlang: tagged tuples matched by function clauses, a new one per construction; the kept versions a list.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "rbtree's data type and equations; reference counted, so the kept versions' shared paths are copied and a node held once is still rebuilt in place."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c -lm",
+      "run": "./build/c",
+      "note": "path copying (every construction a new node, int keys, 24 bytes) from a bump arena never freed, as data/persistent_map's C: the versions share nodes."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "immutable GC'd pointer structs, a new node per construction; the kept versions a linked list."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "an immutable variant, a new node per construction (GC'd); the kept versions a list."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "Option<Rc<Node>>, path copying (the shared children cloned, i.e. counted up); the kept versions a Vec."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "rbtree's strict-field data type and equations, a new node per construction (GC'd); the kept versions a list."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "immutable tuples, a new one per construction; the kept versions a cons list of pairs."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "immutable objects of one class, a new one per construction; the kept versions a cons list."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "immutable Node records, a new one per construction; the kept versions a cons list of records."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "the paper's rbtree code with the kept versions in a list; Perceus copies a shared path and reuses a node held once."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "an indirect enum (ARC), a new node per construction; the kept versions an indirect enum cons list."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "immutable structs matched by racket/match, a new node per construction; the kept versions a list."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "tagged tuples matched by function clauses, a new one per construction; the kept versions a list."
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "racket/vector's vector-sort! (stable merge sort) on vectors: fx< for the ints, string<? for the strings, a comparator for record structs."
+  }
+}

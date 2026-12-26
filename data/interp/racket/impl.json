@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "a struct per AST form matched with racket/match; values are fixnums or closure structs; environments linked cell structs searched by string=?; Chez's GC."
+  }
+}

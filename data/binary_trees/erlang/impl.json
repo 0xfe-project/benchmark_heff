@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "nil | {L, R} tuples, immutable, freed by the BEAM's per-process generational copying GC; one process."}}

@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "a byte loop over the file, subbytes per word, a mutable equal?-hash (make-hash) keyed by byte strings with hash-update!, then sort by bytes<?."
+  }
+}

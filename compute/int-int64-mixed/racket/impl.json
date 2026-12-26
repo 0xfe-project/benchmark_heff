@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "counter and sum are fixnums; the hash is an exact integer (bignum above 2^60) kept unsigned, each product masked to 64 bits by bitwise-and, printed signed: Racket has no fixed-width Int64."
+  }
+}

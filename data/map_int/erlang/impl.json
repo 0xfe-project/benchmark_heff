@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "OTP's gb_trees (persistent general balanced trees, Andersson's: rebalanced by rebuilding), gb_trees:enter / gb_trees:lookup, integer keys."}}

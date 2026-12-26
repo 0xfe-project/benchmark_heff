@@ -1,0 +1,43 @@
+{
+  "name": "exn_loop",
+  "category": "effects",
+  "description": "200M times catch (validate i) (\\e -> pure (-e)), validate throwing i%7 when i%3==0 else i%1000; the sum.",
+  "expect": "sum 66399999667",
+  "note": "heff: lib/exception.hf throw/recover (its catch until 2026-10-15), a pure handler into Ok/Failed. c: error code returned + out parameter (validate noinline). go: (int, error) with a custom error type and errors.As (noinline). rust: Result<i64,i64> (inline(never)). ocaml: native exceptions, raise / try-with (inline never). haskell: Control.Monad.Except (Except Int, throwError/catchError). python: an Exception subclass raised and caught. node: an Error subclass thrown and caught (a stack trace captured per throw). java: a checked Exception subclass thrown and caught (its stack trace filled in per throw).",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

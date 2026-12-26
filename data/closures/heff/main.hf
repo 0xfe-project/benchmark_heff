@@ -1,0 +1,52 @@
+-- closures: R rounds; each makes K fresh closures, a list of
+--   f_j = \v -> (v * (j % 7 + 1) + j + r) % 1000003,
+-- threads x through them (indirect calls), composes them into one
+--   g = f_{K-1} . ... . f_0  (closures capturing closures)
+-- and adds g(r) to the total.  Prints the final x and the total.
+module main
+
+import co
+import std.io
+
+k : Int
+k = 1000
+
+rounds : Int
+rounds = 20000
+
+modulus : Int
+modulus = 1000003
+
+-- one round from x: the x after the K closures, and g(r)
+round : Int -> Int -> Pair Int Int
+round r x =
+  let fs : List (Int -> Int) =
+    List.map (\j -> ((\v -> (v * (j % 7 + 1) + j + r) % modulus) : Int -> Int)) (List.range 0 (k - 1))
+  in let x2 = List.foldl (\acc (f : Int -> Int) -> f acc) x fs
+  in let g : Int -> Int =
+    List.foldl
+      (\(h : Int -> Int) (f : Int -> Int) -> ((\v -> f (h v)) : Int -> Int))
+      ((\v -> v) : Int -> Int)
+      fs
+  in (x2, g r)
+
+total : Int -> Pair Int Int
+total times = Id.run do
+  let mut x = 1
+  let mut acc = 0
+  for r in range 0 (times - 1) do
+    let (x2, y) = round r x
+    x := x2
+    acc := (acc + y) % modulus
+  (x, acc)
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> Pair Int Int -> Co e Unit
+report (x, acc) = do
+  print ("x " ^ show x)
+  print ("total " ^ show acc)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = report (total rounds)
+
+main : Co stdio Unit
+main = program (io := here stdio)

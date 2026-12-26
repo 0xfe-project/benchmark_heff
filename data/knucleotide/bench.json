@@ -1,0 +1,44 @@
+{
+  "name": "knucleotide",
+  "category": "hashmap",
+  "description": "the benchmarks game's k-nucleotide on a 20 MB FASTA (fasta 2000000): the >THREE sequence's k-mers counted for k = 1, 2, 3, 4, 6, 12, 18; prints the 1- and 2-mers by count and five sequences' counts (counts, not percentages).",
+  "expect": "A 3029357\nT 3015143\nC 1979922\nG 1975578\n\nAA 917609\nTA 913161\nAT 913065\nTT 909154\nCA 600117\nAC 600015\nAG 598668\nGA 598470\nCT 597182\nTC 597083\nTG 595745\nGT 595741\nCC 391720\nGC 391104\nCG 390903\nGG 390262\n\n117755\tGGT\n35733\tGGTA\n3789\tGGTATT\n72\tGGTATTTTAATT\n72\tGGTATTTTAATTTATAGT",
+  "note": "c: open addressing keyed by the k-mer packed 2 bits a base. Others: their hash maps keyed by substrings (go map[string]int, rust HashMap<&[u8]>, ocaml Hashtbl, python Counter, node Map, java HashMap); haskell Data.Map (no hash map in GHC's libraries). heff-c: std.hashtable (open addressing), each k-mer looked up by HashTable.updateBy with a HashMap.slice of the sequence (a view, hashed and compared in place, as rust's &[u8] keys are) and made a string only when first inserted; the >THREE sequence's line feeds dropped and a-z made A-Z a byte at a time (byteAt, fromByte). Until 2026-10-22: std.hashmap (a HAMT) keyed by a strSlice per k-mer, and the sequence upper-cased by runes/ofRunes (a List Rune of 10 million elements, about 350 MB).",
+  "setup": "python3 ../../inputs.py fasta input.txt 2000000",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c -lm",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

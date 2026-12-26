@@ -1,0 +1,11 @@
+-- map_str's kernel as a benchmark: N keys bound, then N looked up.
+module benchmarks
+
+import bench as Bench
+import main
+
+mapping : Bench.Bench
+mapping =
+  Bench.group
+    "map_str"
+    [Bench.bench "1M" (\runs -> Bench.times runs (\i -> tally (Bench.keep n)))]

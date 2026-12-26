@@ -1,0 +1,44 @@
+{
+  "name": "csv",
+  "category": "parse",
+  "description": "input.csv (41 MB, 1M rows id,name,city,amount,qty,note; quoted fields with commas and \"\" inside) parsed, and per city: rows, the sum of amounts in cents, the sum of quantities and the largest amount; cities in byte order.",
+  "expect": "rows 1000000\nCity0 25132 12509804857 644389 999999\nCity1 25068 12448880327 639995 999996\nCity10 25017 12614746320 641737 999889\nCity11 24917 12479568641 632008 999944\nCity12 25048 12551623634 633532 999971\nCity13 25155 12572357097 641452 999990\nCity14 25184 12586483363 641497 999906\nCity15 24895 12372139172 636017 999969\nCity16 24947 12530395229 636226 999975\nCity17 24828 12428384165 634043 999998\nCity18 24992 12487213463 638605 999970\nCity19 24874 12428831579 635003 999966\nCity2 24859 12374931866 636075 999961\nCity20 24862 12406574936 634348 999960\nCity21 25155 12538763966 644221 999951\nCity22 24941 12439588695 635186 999899\nCity23 25146 12550773758 643004 999927\nCity24 24817 12418371660 634027 999990\nCity25 25310 12645775908 645168 999868\nCity26 25094 12583496567 638311 999896\nCity27 24890 12421391006 636546 999979\nCity28 24892 12409440211 634003 999979\nCity29 24686 12390331339 631575 999977\nCity3 24994 12486509871 633815 999954\nCity30 25182 12616216532 640314 999965\nCity31 24993 12521879416 638309 999866\nCity32 24948 12493506068 637616 999997\nCity33 25013 12442157700 639963 999775\nCity34 25113 12580959829 639392 999989\nCity35 24913 12369806354 635267 999919\nCity36 24851 12437134400 636351 999979\nCity37 24782 12350488804 633086 999994\nCity38 24825 12409913749 631074 999981\nCity39 25171 12552755391 636462 999967\nCity4 25031 12540647219 637650 999937\nCity5 25219 12587642718 641037 999959\nCity6 25197 12620675303 638200 999991\nCity7 25198 12638684536 643234 999992\nCity8 24942 12426537284 635976 999994\nCity9 24919 12413612280 636699 999951",
+  "note": "go encoding/csv and python csv; everywhere else (no CSV in the standard library) a hand-written RFC 4180 scanner. Per-city table: c a linear array (40 cities), go map + sort, rust BTreeMap, ocaml Hashtbl + sort, java TreeMap, node Map + sort, haskell Data.Map, heff std.ordmap.",
+  "setup": "python3 ../../inputs.py csv input.csv 1000000",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c -lm",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

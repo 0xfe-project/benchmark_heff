@@ -1,0 +1,72 @@
+{
+  "name": "lru_cache",
+  "category": "object-graph",
+  "description": "An LRU cache of 200000 entries from Int keys to a use count, 10M accesses: MINSTD r (x * 48271 % 2147483647, from 7) picks key (r / 4) % 1000000 when r % 4 == 0, else (r / 4) % 100000. A hit bumps the count and makes the entry most recent; a miss evicts the least recent when full (evsum += key * count mod 1000000007) and inserts the key with count 1. Then check = sum over the entries, most recent first, of (rank + 1) * (key + count) mod 1000000007.",
+  "expect": "hits 7728621\nmisses 2271379\nevictions 2071379\nevsum 678435673\ncheck 480883948",
+  "note": "heff-c: as rust's: a std.hashtable (open addressing) from key to a slot, and four Array Int of slots (key, count, prev, next) linked as a doubly linked list, an evicted slot reused for the new key; mut locals in a run do loop, the arrays and the table changed in place where unshared. (Until 2026-10-21: a std.hashmap from key to stamp and count and a std.ordmap from stamp to key, as haskell's.) c: a chained hash table (Fibonacci-hashed, 2^18 buckets) of malloc'd nodes that are also an intrusive doubly linked list (head most recent, tail least); a node is freed when it is evicted. go: the stdlib idiom: map[int]*list.Element over a container/list of *entry, MoveToFront on a hit, Remove(Back()) to evict. ocaml: a Hashtbl from key to node over a doubly linked list of mutable records whose prev/next are node options. rust: no pointer-linked list, as a typical Rust programmer writes it: a HashMap<u64, usize> from key to an index into a Vec slab of nodes linked by prev/next indices, an evicted node's slot reused for the new key. haskell: pure: a Data.IntMap.Strict from key to a strict Entry stamp count and one from stamp to key (deleteFindMin is the least recently used), a foldl' over the accesses with a strict-field state record. python: collections.OrderedDict: move_to_end on a hit, popitem(last=False) to evict. node: a Map (insertion ordered): delete + set moves a key to the back, map.entries().next() is the least recently used; V8 leaves the deleted entries as holes at the front of its table until a rehash, so that next() walks over them, most of the time here. java: a HashMap<Integer, Node> over a doubly linked list of Node objects (head most recent, tail least). koka: std has no map (std/data/map, dict and imap are empty stubs), so the Haskell way over a persistent AVL written here (map_int's): key -> entry(stamp, count) and stamp -> key, the maps passed along uniquely so Perceus updates them in place. swift: a Dictionary<Int, Node> over a doubly linked list of final class Node { let key; var count; weak var prev: Node?; var next: Node? } (weak prev so the list holds no retain cycle; the weak references go through side tables), unlink/relink by reassigning references, all ARC traffic. racket: a mutable hasheqv from key to node over a doubly linked list of mutable structs, the counters threaded by for/fold. erlang: a map from key to {Stamp, Count} and a gb_trees from stamp to key (take_smallest is the least recently used), the state in a record.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "as rust's: a std.hashtable (open addressing) from key to a slot, and four Array Int of slots (key, count, prev, next) linked as a doubly linked list, an evicted slot reused for the new key; mut locals in a run do loop, the arrays and the table changed in place where unshared. (Until 2026-10-21: a std.hashmap from key to stamp and count and a std.ordmap from stamp to key, as haskell's.)"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "a chained hash table (Fibonacci-hashed, 2^18 buckets) of malloc'd nodes that are also an intrusive doubly linked list (head most recent, tail least); a node is freed when it is evicted."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "the stdlib idiom: map[int]*list.Element over a container/list of *entry, MoveToFront on a hit, Remove(Back()) to evict."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "a Hashtbl from key to node over a doubly linked list of mutable records whose prev/next are node options."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "no pointer-linked list, as a typical Rust programmer writes it: a HashMap<u64, usize> from key to an index into a Vec slab of nodes linked by prev/next indices, an evicted node's slot reused for the new key."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "pure: a Data.IntMap.Strict from key to a strict Entry stamp count and one from stamp to key (deleteFindMin is the least recently used), a foldl' over the accesses with a strict-field state record."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "collections.OrderedDict: move_to_end on a hit, popitem(last=False) to evict."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "a Map (insertion ordered): delete + set moves a key to the back, map.entries().next() is the least recently used; V8 leaves the deleted entries as holes at the front of its table until a rehash, so that next() walks over them, most of the time here."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "a HashMap<Integer, Node> over a doubly linked list of Node objects (head most recent, tail least)."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "std has no map (std/data/map, dict and imap are empty stubs), so the Haskell way over a persistent AVL written here (map_int's): key -> entry(stamp, count) and stamp -> key, the maps passed along uniquely so Perceus updates them in place."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "a Dictionary<Int, Node> over a doubly linked list of final class Node { let key; var count; weak var prev: Node?; var next: Node? } (weak prev so the list holds no retain cycle; the weak references go through side tables), unlink/relink by reassigning references, all ARC traffic."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "a mutable hasheqv from key to node over a doubly linked list of mutable structs, the counters threaded by for/fold."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "a map from key to {Stamp, Count} and a gb_trees from stamp to key (take_smallest is the least recently used), the state in a record."
+    }
+  }
+}

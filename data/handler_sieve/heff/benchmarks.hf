@@ -1,0 +1,15 @@
+-- handler_sieve's kernel as a benchmark: the primes below N summed, a
+-- handler per prime.
+module benchmarks
+
+import bench as Bench
+import main
+
+sieving : Bench.Bench
+sieving =
+  Bench.group
+    "handler_sieve"
+    [ Bench.bench
+      "40000"
+      (\runs -> Bench.times runs (\i -> sieve (Bench.keep n)))
+    ]

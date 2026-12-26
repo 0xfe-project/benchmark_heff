@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main",
+    "note": "The bodies are an immutable list of {X,Y,Z,Vx,Vy,Vz,Mass} tuples rebuilt each step (as heff and haskell-pure do), the pairs i<j visited in the same order."
+  }
+}

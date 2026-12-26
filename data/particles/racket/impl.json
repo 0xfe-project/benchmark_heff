@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "immutable structs of fixnums in a list, map each step, each change a new struct (every field restated, as OCaml's {p with ..} does)."
+  }
+}

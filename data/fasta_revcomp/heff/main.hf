@@ -1,0 +1,146 @@
+-- fasta_revcomp: the benchmarks game's fasta of N = 1M made in memory (the
+-- ALU repeated, IUB codes and Homo sapiens bases drawn by the game's LCG
+-- against cumulative probabilities, lines of 60, each appended to a string
+-- that grows in place), then its reverse-complement (each record's
+-- sequence reversed and complemented, lines of 60); prints each text's
+-- length and Adler-32 (written here).
+module main
+
+import co
+import std.io
+import array as Array
+import uint8 as UInt8
+import array.unsafe as Unsafe
+import string as String
+
+n : Int
+n = 1000000
+
+alu : String
+alu = "GGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGATCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACTAAAAATACAAAAATTAGCCGGGCGTGGTGGCGCGCGCCTGTAATCCCAGCTACTCGGGAGGCTGAGGCAGGAGAATCGCTTGAACCCGGGAGGCGGAGGTTGCAGTGAGCCGAGATCGCGCCACTGCACTCCAGCCTGGGCGACAGAGCGAGACTCCGTCTCAAAAA"
+
+iubCodes : String
+iubCodes = "acgtBDHKMNRSVWY"
+
+iubProbs : List Float64
+iubProbs = [0.27, 0.12, 0.12, 0.27, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02]
+
+homoCodes : String
+homoCodes = "acgt"
+
+homoProbs : List Float64
+homoProbs = [0.3029549426680, 0.1979883004921, 0.1975473066391, 0.3015094502008]
+
+-- (each byte's one-byte string, so that a byte appended is no new string)
+single : Array String
+single = Array.generate 256 (\c -> String.fromByte (UInt8.fromInt c))
+
+byteText : Int -> String
+byteText c = fromMaybe "" (Array.index c single)
+
+-- (the running sums of the probabilities)
+cumulative : List Float64 -> Array Float64
+cumulative ps = Array.fromList (List.reverse (List.foldl (\acc p -> Cons (p + fromMaybe 0.0 (List.head acc)) acc) Nil ps))
+
+-- (the first code whose sum is above `r`, else the last)
+pick : String -> Array Float64 -> Float64 -> Int
+pick codes cum r = Id.run do
+  let k = strLength codes
+  let mut j = 0
+  while j < k - 1 && not (r < fromMaybe 0.0 (Array.index j cum)) do
+    j := j + 1
+  String.byteAt j codes
+
+type Made = { text : String, last : Int }
+
+repeated : String -> String -> String -> Int -> String
+repeated text header src count = Id.run do
+  let len = strLength src
+  let mut out = text ^ header
+  let mut i = 0
+  while i < count do
+    let k = min 60 (count - i)
+    for j in range i (i + k - 1) do
+      out := out ^ byteText (String.byteAt (j % len) src)
+    out := out ^ "\n"
+    i := i + k
+  out
+
+randomly : Made -> String -> String -> List Float64 -> Int -> Made
+randomly made header codes probs count = Id.run do
+  let cum = cumulative probs
+  let mut out = made.text ^ header
+  let mut last = made.last
+  let mut i = 0
+  while i < count do
+    let k = min 60 (count - i)
+    for j in range 1 k do
+      last := (last * 3877 + 29573) % 139968
+      out := out ^ byteText (pick codes cum (toFloat last /. 139968.0))
+    out := out ^ "\n"
+    i := i + k
+  ({ text = out, last = last } : Made)
+
+fasta : Int -> String
+fasta size = Id.run do
+  let one = repeated "" ">ONE Homo sapiens alu\n" alu (2 * size)
+  let two = randomly { text = one, last = 42 } ">TWO IUB ambiguity codes\n" iubCodes iubProbs (3 * size)
+  let three = randomly two ">THREE Homo sapiens frequency\n" homoCodes homoProbs (5 * size)
+  three.text
+
+adler32 : String -> Int
+adler32 s = Id.run do
+  let mut a = 1
+  let mut b = 0
+  for i in range 0 (strLength s - 1) do
+    a := (a + String.byteAt i s) % 65521
+    b := (b + a) % 65521
+  b * 65536 + a
+
+complement : Array Int
+complement = Id.run do
+  let from = "ACBDGHKMNSRUTWVYacbdghkmnsrutwvy"
+  let to = "TGVHCDMKNSYAAWBRTGVHCDMKNSYAAWBR"
+  let mut t = Array.generate 256 (\c -> c)
+  for i in range 0 (strLength from - 1) do
+    t := Unsafe.set (String.byteAt i from) (String.byteAt i to) t
+  t
+
+-- (where the line from `i` ends: its line feed, or the end)
+lineEnd : String -> Int -> Int
+lineEnd s i = fromMaybe (strLength s) (String.indexOf "\n" i s)
+
+revcomp : String -> String
+revcomp s = Id.run do
+  let n = strLength s
+  let mut out = ""
+  let mut i = 0
+  while i < n do
+    let e = lineEnd s i
+    out := out ^ strSlice s i (e + 1)
+    i := e + 1
+    let mut seq = ""
+    while i < n && String.byteAt i s /= 62 do
+      let f = lineEnd s i
+      seq := seq ^ strSlice s i f
+      i := f + 1
+    let mut k = strLength seq
+    while k > 0 do
+      let m = min 60 k
+      for j in range 1 m do
+        k := k - 1
+        out := out ^ byteText (fromMaybe 0 (Array.index (String.byteAt k seq) complement))
+      out := out ^ "\n"
+  out
+
+summary : Int -> List String
+summary size = Id.run do
+  let f = fasta size
+  let r = revcomp f
+  ["fasta " ^ show (strLength f) ^ " " ^ show (adler32 f), "revcomp " ^ show (strLength r) ^ " " ^ show (adler32 r)]
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (String.join "\n" (summary n))
+
+main : Co stdio Unit
+main = program (io := here stdio)

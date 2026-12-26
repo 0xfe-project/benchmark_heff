@@ -1,0 +1,8 @@
+-- ackermann's kernel as a benchmark: A(3, 10).
+module benchmarks
+
+import bench as Bench
+import main
+
+acks : Bench.Bench
+acks = Bench.group "ackermann" [Bench.bench "3_10" (\runs -> Bench.times runs (\i -> ack 3 (Bench.keep 10)))]

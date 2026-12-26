@@ -1,0 +1,138 @@
+-- graphemes: read input.txt (UTF-8), split it into lines and words (bytes
+-- 10 and 32), each word into grapheme clusters by walking its runes
+-- (runeAt) with the restricted rule -- a mark of U+0300..036F, U+FE0F,
+-- U+20E3, a skin tone U+1F3FB..1F3FF or ZWJ extends the cluster, as does
+-- the rune after a ZWJ, and a regional indicator after a lone one -- each
+-- cluster counted in a std.hashtable (open addressing), looked up by a
+-- slice of the text (HashTable.updateBy, HashMap.slice) and made a string
+-- only the first time it is seen; each word's cluster starts kept last
+-- first, and its clusters (strSlice) written by them into a reversed text
+-- (a string grown in place), hashed rune by rune: h = (h * 31 + code
+-- point) mod 1000000007.
+module main
+
+import co
+import exception
+import std.io
+import std.filesystem
+import std.path
+import std.hashmap as HashMap
+import std.hashtable as HashTable
+import rune as Rune
+import string as String
+
+modulus : Int
+modulus = 1000000007
+
+extends : Int -> Bool
+extends c =
+  (768 <= c && c <= 879) || c == 65039 || c == 8419 || (127995 <= c && c <= 127999) || c == 8205
+
+regional : Int -> Bool
+regional c = 127462 <= c && c <= 127487
+
+-- (the cluster from `i` up to `j` of `s` counted once more)
+bump : String
+     -> Int
+     -> Int
+     -> HashTable.HashTable String Int
+     -> HashTable.HashTable String Int
+bump s i j m = HashTable.updateBy (HashMap.slice s i j) 1 (\new old -> new + old) m
+
+-- (a word of `s` ending at `e`, its clusters' starts last first, written
+-- after `out` cluster by cluster, the last first)
+reversed : String -> List Int -> Int -> String -> String
+reversed s Nil e out = out
+reversed s (Cons b bs) e out = reversed s bs b (out ^ strSlice s b e)
+
+data Tally = MkTally Int Int Int Int (HashTable.HashTable String Int) String
+
+-- (the lines, words, clusters and runes of `s`, each cluster's count, and
+-- the reversed text)
+scan : String -> Tally
+scan s = Id.run do
+  let len = strLength s
+  let mut lines = 0
+  let mut words = 0
+  let mut graphemes = 0
+  let mut scalars = 0
+  let mut m = HashTable.empty
+  let mut out = ""
+  let mut i = 0
+  while i < len do
+    -- (a word, from `w` to the next space or line break: its clusters'
+    -- starts, last first, the one being read starting at `start`)
+    let w = i
+    let mut starts = Nil
+    let mut start = i
+    let mut prev = 0
+    let mut lone = False
+    while i < len && String.byteAt i s /= 32 && String.byteAt i s /= 10 do
+      let r = String.runeAt i s
+      let c = Rune.toInt r.rune
+      scalars := scalars + 1
+      if i > w && (extends c || prev == 8205 || (lone && regional c))
+        then lone := False
+        else do
+          if i > w
+            then do
+              starts := Cons start starts
+              graphemes := graphemes + 1
+              m := bump s start i m
+          start := i
+          lone := regional c
+      prev := c
+      i := i + r.width
+    if i > w
+      then do
+        starts := Cons start starts
+        graphemes := graphemes + 1
+        m := bump s start i m
+    words := words + 1
+    out := reversed s starts i out
+    if i < len
+      then do
+        if String.byteAt i s == 10
+          then do
+            lines := lines + 1
+            out := out ^ "\n"
+          else out := out ^ " "
+        i := i + 1
+  MkTally lines words graphemes scalars m out
+
+-- (the text's runes hashed)
+hashed : String -> Int
+hashed t = Id.run do
+  let mut h = 0
+  let mut i = 0
+  while i < strLength t do
+    let r = String.runeAt i t
+    h := (h * 31 + Rune.toInt r.rune) % modulus
+    i := i + r.width
+  h
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> Tally -> Co e Unit
+report (MkTally lines words graphemes scalars m out) = do
+  print ("lines " ^ show lines)
+  print ("words " ^ show words)
+  print ("graphemes " ^ show graphemes)
+  print ("scalars " ^ show scalars)
+  print ("distinct " ^ show (HashTable.size m))
+  print ("maxcount " ^ show (HashTable.foldl (\b k v -> max b v) 0 m))
+  print ("hash " ^ show (hashed out))
+
+program : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{disk : filesystem <: e}}
+        -> {{ex : exception FileError <: e}}
+        -> Co e Unit
+program = do
+  text <- readFile "input.txt"
+  report (scan text)
+
+main : Co (stdio <+> filesystem) Unit
+main = do
+  r <- Either.run FileError (program (io := _) (disk := _) (ex := _))
+  case r of
+    Left err -> print (ev := _) (show err)
+    Right _ -> pure MkUnit

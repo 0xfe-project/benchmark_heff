@@ -1,0 +1,72 @@
+{
+  "name": "stats_stream",
+  "category": "records",
+  "description": "100M MINSTD samples folded into running statistics: a record of 8 counters (count, total, sum of squares mod P, min, max, rising run, longest run, last value) updated per sample, per-category records (16 categories) of count/sum/max, a 100-bucket histogram, and a sliding window of the last 1000 values whose sum is accumulated and maximized.",
+  "expect": "count 100000000\ntotal 499925737170\nsumsq 720819179\nmin 0\nmax 9999\nlongest 11\ncats 21518386\nhist 49757066\nwtotal 711403536\nwmax 5480443",
+  "note": "heff-c: a Stats record replaced each sample by record update ({ s | .. }), an Array of CatStats records updated by Array.modify, an Array histogram, and a ring buffer on an Array for the window, all `let mut` in a `for` loop (4 allocations per sample: the records and the closures passed to Array.modify). c: structs mutated in place through pointers, a CatStats array, an int64 histogram array, and a ring buffer for the window. go: structs mutated in place by pointer-receiver methods, a [16]CatStats array, a [100]int64 histogram, and a ring buffer array for the window. ocaml: an immutable stats record, a new one each sample (every field changes) threaded through a tail-recursive loop, immutable cat records in an array (each slot set to an updated copy), an int array histogram, and Stdlib's Queue for the window; Int.min/Int.max, not the polymorphic min/max. rust: structs mutated by &mut self methods, a Vec<CatStats>, a Vec<i64> histogram, and a VecDeque for the window. haskell: a Stats record of strict fields updated by record update syntax inside a strict state record, the samples a lazy list (take n (drop 1 (iterate next 3))) consumed by foldl', a Data.IntMap.Strict of CatStats (insertWith), an IntMap Int histogram (insertWith (+)), and a Data.Sequence window (|> and viewl); no leak, but about 1.3 KB allocated per sample. python: __slots__ classes with add methods updating attributes in place, a list of CatStats, a list histogram, and a collections.deque for the window. node: classes with add methods mutating fields in place, an array of CatStats objects, an array histogram, and a ring buffer array for the window (plain numbers, exact below 2^53). java: classes with long fields mutated by add methods, a CatStats[] array, a long[] histogram, and an ArrayDeque<Long> for the window (boxed values, as a typical Java programmer writes). koka: a struct in a local var replaced each sample by copy-update (s(count = ..)), reused in place by Perceus, vectors of catstats and of histogram counts set in place, and a ring buffer on a vector for the window (std has no deque). swift: structs with var fields mutated in place by mutating methods, a [CatStats] mutated through the subscript, an [Int] histogram, and an index-based ring buffer for the window (Array.removeFirst is O(n)); the loop in a function. racket: an immutable stats struct replaced each sample by struct-copy and threaded through a named let, a vector of immutable catstats structs (each slot a struct-copy), a vector histogram, and a ring buffer vector for the window; fixnum ops. erlang: a #stats{} record replaced each sample by record update (S#stats{..}), maps of #cat{} records and of histogram counts updated by maps:update_with, and the queue module for the window, threaded through a tail-recursive loop.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "a Stats record replaced each sample by record update ({ s | .. }), an Array of CatStats records updated by Array.modify, an Array histogram, and a ring buffer on an Array for the window, all `let mut` in a `for` loop (4 allocations per sample: the records and the closures passed to Array.modify)."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "structs mutated in place through pointers, a CatStats array, an int64 histogram array, and a ring buffer for the window."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "structs mutated in place by pointer-receiver methods, a [16]CatStats array, a [100]int64 histogram, and a ring buffer array for the window."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "an immutable stats record, a new one each sample (every field changes) threaded through a tail-recursive loop, immutable cat records in an array (each slot set to an updated copy), an int array histogram, and Stdlib's Queue for the window; Int.min/Int.max, not the polymorphic min/max."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "structs mutated by &mut self methods, a Vec<CatStats>, a Vec<i64> histogram, and a VecDeque for the window."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "a Stats record of strict fields updated by record update syntax inside a strict state record, the samples a lazy list (take n (drop 1 (iterate next 3))) consumed by foldl', a Data.IntMap.Strict of CatStats (insertWith), an IntMap Int histogram (insertWith (+)), and a Data.Sequence window (|> and viewl); no leak, but about 1.3 KB allocated per sample."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "__slots__ classes with add methods updating attributes in place, a list of CatStats, a list histogram, and a collections.deque for the window."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "classes with add methods mutating fields in place, an array of CatStats objects, an array histogram, and a ring buffer array for the window (plain numbers, exact below 2^53)."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "classes with long fields mutated by add methods, a CatStats[] array, a long[] histogram, and an ArrayDeque<Long> for the window (boxed values, as a typical Java programmer writes)."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "a struct in a local var replaced each sample by copy-update (s(count = ..)), reused in place by Perceus, vectors of catstats and of histogram counts set in place, and a ring buffer on a vector for the window (std has no deque)."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "structs with var fields mutated in place by mutating methods, a [CatStats] mutated through the subscript, an [Int] histogram, and an index-based ring buffer for the window (Array.removeFirst is O(n)); the loop in a function."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "an immutable stats struct replaced each sample by struct-copy and threaded through a named let, a vector of immutable catstats structs (each slot a struct-copy), a vector histogram, and a ring buffer vector for the window; fixnum ops."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "a #stats{} record replaced each sample by record update (S#stats{..}), maps of #cat{} records and of histogram counts updated by maps:update_with, and the queue module for the window, threaded through a tail-recursive loop."
+    }
+  }
+}

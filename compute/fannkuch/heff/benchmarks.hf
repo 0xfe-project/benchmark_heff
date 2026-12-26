@@ -1,0 +1,11 @@
+-- fannkuch's kernel as a benchmark: fannkuch-redux of 10.
+module benchmarks
+
+import bench as Bench
+import main
+
+fannkuchs : Bench.Bench
+fannkuchs =
+  Bench.group
+    "fannkuch"
+    [Bench.bench "10" (\runs -> Bench.times runs (\i -> (fannkuch (Bench.keep n)).checksum))]

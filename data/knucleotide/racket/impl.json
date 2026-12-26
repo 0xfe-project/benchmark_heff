@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "a mutable equal?-hash (make-hash) keyed by byte strings, a subbytes per k-mer, hash-update! add1; sort of the pairs for the 1- and 2-mers."
+  }
+}

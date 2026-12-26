@@ -1,0 +1,72 @@
+{
+  "name": "quicksort",
+  "category": "array",
+  "description": "5000000 Ints (MINSTD x = x * 48271 % 2147483647 from 5, each x % 1e9) sorted in place by one hand-written quicksort (median of three, Hoare partition, insertion sort below 16 elements; not the library sort): first, median and last, the number of distinct values, and the sum of (i + 1) * a[i] mod 1e9+7.",
+  "expect": "n 5000000\nfirst 72\nmedian 463268585\nlast 999999299\ndistinct 4993075\ncheck 771872627",
+  "note": "heff-c: an Array Int passed from each step to the next as its only reference, so Array.set and Array.swap write in place; reads by Array.index (a Maybe, fromMaybe 0); insertion and partition are while loops over let mut variables in run do, partition giving back a Pair of the split point and the array. c: a malloc'd int64_t array, the sort recursive functions over it with a swap helper. go: a []int, swaps by a[i], a[j] = a[j], a[i]. ocaml: an int array (the functions annotated int array, so < is a machine comparison rather than the polymorphic compare), refs and while loops; draws by Array.init, checks by Array.iteri. rust: a Vec<i64> sorted as a &mut [i64] with bounds-checked indexing and .swap (the Hoare indices shifted by one, as usize cannot be -1). haskell: an STUArray s Int Int built by newListArray, the sort recursive functions in ST with readArray / writeArray (bounds-checked), frozen by runSTUArray; distinct and check over elems (zipWith, foldl'). python: a list and plain functions, swaps by tuple assignment (recursion depth ~log n, no limit raised). node: a plain Array of numbers (new Array(n)), exact below 2^53. java: a long[] and static methods. koka: std has no mutable array (std/data/array is empty), so a vector in a local var, read by a[i] and assigned in place by a[i] := x (unique); the sort's loops recursive functions local to the var's scope (a for with a nested call there made koka 3.2.2 emit broken C or not terminate). swift: a var [Int] passed inout, a[i] and swapAt. racket: a mutable vector (vector-ref / vector-set!), fixnum ops, loops as named lets. erlang: no mutable arrays: the array module (a functional tree of tuples, O(log n) get and set, each set a new array) stands in, threaded through tail-recursive functions.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "an Array Int passed from each step to the next as its only reference, so Array.set and Array.swap write in place; reads by Array.index (a Maybe, fromMaybe 0); insertion and partition are while loops over let mut variables in run do, partition giving back a Pair of the split point and the array."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "a malloc'd int64_t array, the sort recursive functions over it with a swap helper."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "a []int, swaps by a[i], a[j] = a[j], a[i]."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "an int array (the functions annotated int array, so < is a machine comparison rather than the polymorphic compare), refs and while loops; draws by Array.init, checks by Array.iteri."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "a Vec<i64> sorted as a &mut [i64] with bounds-checked indexing and .swap (the Hoare indices shifted by one, as usize cannot be -1)."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "an STUArray s Int Int built by newListArray, the sort recursive functions in ST with readArray / writeArray (bounds-checked), frozen by runSTUArray; distinct and check over elems (zipWith, foldl')."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "a list and plain functions, swaps by tuple assignment (recursion depth ~log n, no limit raised)."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "a plain Array of numbers (new Array(n)), exact below 2^53."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "a long[] and static methods."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "std has no mutable array (std/data/array is empty), so a vector in a local var, read by a[i] and assigned in place by a[i] := x (unique); the sort's loops recursive functions local to the var's scope (a for with a nested call there made koka 3.2.2 emit broken C or not terminate)."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "a var [Int] passed inout, a[i] and swapAt."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "a mutable vector (vector-ref / vector-set!), fixnum ops, loops as named lets."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "no mutable arrays: the array module (a functional tree of tuples, O(log n) get and set, each set a new array) stands in, threaded through tail-recursive functions."
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "lists:sort/1 (merge sort, Erlang's term order: integers, binaries bytewise) and lists:sort/2 with a comparator fun for the {Key, Id} records; lists throughout."}}

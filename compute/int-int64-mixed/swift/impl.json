@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "Int counter and sum (overflow-checked), Int64 hash with &*; Int(...)/Int64(...) conversions each step."
+  }
+}

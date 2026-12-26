@@ -1,0 +1,7 @@
+{
+  "koka": {
+    "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+    "run": "./build/koka",
+    "note": "the AST, values and environments as data types (refcounted by Perceus), matched; environments linked cells searched by string equality; errors through the exn effect (throw)."
+  }
+}

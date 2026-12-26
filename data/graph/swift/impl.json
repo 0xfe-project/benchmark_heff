@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "adjacency as [[Edge]] (an array of struct arrays), BFS over an array queue with a head index, Dijkstra with a hand-written binary min-heap struct (Swift's standard library has no priority queue)."
+  }
+}

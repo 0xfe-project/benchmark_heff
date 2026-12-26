@@ -1,0 +1,61 @@
+-- bigrams' kernel as a benchmark: a generated text of 4 MiB, its lines
+-- split into words, each word and each pair of consecutive words counted
+-- in a hash map, and the pairs' keys sorted (input.txt cannot be read by a
+-- benchmark, which has no effects but checking's).
+module benchmarks
+
+import array as Array
+import bench as Bench
+import std.hashmap as HashMap
+import main
+import string as String
+
+-- (a text of about `size` bytes of input.txt's kind: 2000 words of 2 to 4
+-- syllables, drawn by MINSTD from 42, the smaller ones more often; a
+-- newline after every twelfth)
+text : Int -> String
+text size = Id.run do
+  let syllables =
+    Array.fromList
+      [ "ka", "ki", "ku", "ke", "ko", "ta", "ti", "tu", "te", "to"
+      , "na", "ni", "nu", "ne", "no", "ma", "mi", "mu", "me", "mo"
+      , "ra", "ri", "ru", "re", "ro", "sa", "si", "so", "la", "lo"
+      , "ban", "dor", "fel", "gim", "hul", "jas", "pek", "vin", "wex", "zum"
+      ]
+  let mut x = 42
+  let mut vocab : List String = Nil
+  for w in range 1 2000 do
+    let mut s = ""
+    for i in range 0 (1 + w % 3) do
+      x := (x * 48271) % 2147483647
+      s := s ^ fromMaybe "" (Array.index (x % 40) syllables)
+    vocab := Cons s vocab
+  let words = Array.fromList vocab
+  let mut k = 0
+  let mut out = ""
+  while strLength out < size do
+    x := (x * 48271) % 2147483647
+    let a = x % 2000
+    x := (x * 48271) % 2147483647
+    k := k + 1
+    out :=
+      out
+      ^ fromMaybe "" (Array.index (a * (x % 2000) / 2000) words)
+      ^ (if k % 12 == 0 then "\n" else " ")
+  out
+
+-- (the program's work: the words and pairs counted, the pairs sorted)
+kernel : String -> Int
+kernel s = Id.run do
+  let c = counted s
+  c.words + c.bigrams + checksum c.twos
+
+counting : Bench.Bench
+counting =
+  Bench.group
+    "bigrams"
+    [ Bench.bench
+      "4MiB"
+      (let t = text 4194304
+       in \runs -> Bench.times runs (\i -> kernel (Bench.keep t)))
+    ]

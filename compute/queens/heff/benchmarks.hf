@@ -1,0 +1,14 @@
+-- queens' kernel as a benchmark: the N queens' solutions counted.
+module benchmarks
+
+import bench as Bench
+import main
+
+solutions : Bench.Bench
+solutions =
+  Bench.group
+    "queens"
+    [ Bench.bench
+      "13"
+      (\runs -> Bench.times runs (\i -> place (Bench.keep n) 0 Nil))
+    ]

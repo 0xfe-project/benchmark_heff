@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "plain lists: racket/list's range, map, filter, foldl, length, each stage a fresh list (map and filter are not tail recursive: Racket CS grows the continuation as needed); fixnum arithmetic."
+  }
+}

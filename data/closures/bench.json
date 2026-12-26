@@ -1,0 +1,72 @@
+{
+  "name": "closures",
+  "category": "higher-order",
+  "description": "20000 rounds of 1000 fresh closures f_j(v) = (v*(j%7+1)+j+r) % 1000003: x threaded through them, and their composition g (closures capturing closures) applied to r and summed mod 1000003.",
+  "expect": "x 847963\ntotal 36032",
+  "note": "heff-c: a List of K lambdas (List.map over List.range), x threaded by List.foldl, g built by List.foldl of \\v -> f (h v) from the identity. c: a closure is a struct with a function pointer and its environment (j, r or f, g), each malloc'd and freed at the end of its round; calls go through the pointer. go: func literals capturing j and r in a slice; g built by func literals capturing f and the previous g. ocaml: List.init of fun v -> ..., List.iter to thread x, List.fold_left composing fun v -> f (g v). rust: Vec<Rc<dyn Fn(i64) -> i64>> of move closures; g a Box<dyn Fn> capturing the previous Box and an Rc clone of f. haskell: a list of lambdas (map over [0 .. k - 1]), x threaded by foldl', g built by foldl' of \\v -> f (h v) from id. python: a list of lambdas capturing j and r (via a maker function), g built by lambdas capturing f and the previous g; recursion limit raised for the K-deep chain. node: an array of arrow functions capturing j and r, g built by arrow functions capturing f and the previous g (plain numbers, exact below 2^53). java: a LongUnaryOperator[] of lambdas capturing j and r, g built by lambdas capturing f and the previous g. koka: a list of fn(v) (list(0, k-1).map), x threaded by foldl, g built by foldl of fn(v) f(g(v)); Perceus reference counting. swift: an Array of escaping closures capturing j and r, g built by closures capturing f and the previous g (ARC). racket: a list of lambdas (for/list), x threaded and g composed by for/fold. erlang: a list of funs (list comprehension), x threaded and g composed by lists:foldl.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "a List of K lambdas (List.map over List.range), x threaded by List.foldl, g built by List.foldl of \\v -> f (h v) from the identity."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "a closure is a struct with a function pointer and its environment (j, r or f, g), each malloc'd and freed at the end of its round; calls go through the pointer."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "func literals capturing j and r in a slice; g built by func literals capturing f and the previous g."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "List.init of fun v -> ..., List.iter to thread x, List.fold_left composing fun v -> f (g v)."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "Vec<Rc<dyn Fn(i64) -> i64>> of move closures; g a Box<dyn Fn> capturing the previous Box and an Rc clone of f."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "a list of lambdas (map over [0 .. k - 1]) capturing j and r, x threaded by foldl', g built by foldl' of \\v -> f (h v) from id."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "a list of lambdas capturing j and r (via a maker function), g built by lambdas capturing f and the previous g; recursion limit raised for the K-deep chain."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "an array of arrow functions capturing j and r, g built by arrow functions capturing f and the previous g (plain numbers, exact below 2^53)."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "a LongUnaryOperator[] of lambdas capturing j and r, g built by lambdas capturing f and the previous g."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "a list of fn(v) (list(0, k-1).map), x threaded by foldl, g built by foldl of fn(v) f(g(v)); Perceus reference counting."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "an Array of escaping closures capturing j and r, g built by closures capturing f and the previous g (ARC)."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "a list of lambdas (for/list), x threaded and g composed by for/fold."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "a list of funs (list comprehension), x threaded and g composed by lists:foldl."
+    }
+  }
+}

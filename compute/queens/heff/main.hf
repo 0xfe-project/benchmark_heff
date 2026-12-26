@@ -1,0 +1,29 @@
+-- queens: the N queens' solutions counted by backtracking, the queens
+-- placed so far a list (the latest first), each column of a row checked
+-- against all of them (test/programs/cpu-kernels.hf's `place`).
+module main
+
+import co
+import std.io
+
+n : Int
+n = 13
+
+safe : Int -> Int -> List Int -> Bool
+safe c d Nil = True
+safe c d (q :: qs) = c /= q && c - q /= d && q - c /= d && safe c (d + 1) qs
+
+place : Int -> Int -> List Int -> Int
+place size row qs =
+  if row == size then 1
+  else Id.run do
+    let mut acc = 0
+    for c in range 0 (size - 1) do
+      if safe c 1 qs then acc := acc + place size (row + 1) (c :: qs)
+    acc
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (show (place n 0 Nil))
+
+main : Co stdio Unit
+main = program (io := here stdio)

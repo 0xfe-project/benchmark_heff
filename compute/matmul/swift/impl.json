@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "flat row-major [Double] arrays, loops i, k, j; bounds-checked subscripts (no unsafe buffers)."
+  }
+}

@@ -1,0 +1,23 @@
+-- state_count's kernel as a benchmark: N steps of get and put, handled.
+module benchmarks
+
+import bench as Bench
+import co
+import state
+import main
+
+states : Bench.Bench
+states =
+  Bench.group
+    "state_count"
+    [ Bench.bench
+      "80M"
+      (\runs ->
+         Bench.times
+           runs
+           (\i ->
+              handle
+                passing
+                (counting (st := here (state Int)) (Bench.keep n))
+                1))
+    ]

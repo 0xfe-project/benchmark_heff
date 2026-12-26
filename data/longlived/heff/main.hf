@@ -1,0 +1,40 @@
+-- longlived: a heap of many small long-lived objects: 1M records (id, a
+-- name string of its own, a score) live for the whole run in an array,
+-- and 10 passes each replace every record by a new one ({ r | score = ..},
+-- the old one freed as its count drops to 0; the array, held once, set in
+-- place) -- 10M records made and dropped while the 1M others live.  Prints
+-- the count, the names' total length and the scores' sum.
+module main
+
+import co
+import std.io
+import array as Array
+import array.unsafe as Unsafe
+
+n : Int
+n = 1000000
+
+passes : Int
+passes = 10
+
+type Rec = { id : Int, name : String, score : Int }
+
+summary : Int -> Int -> String
+summary count rounds = Id.run do
+  let mut x = 42
+  let mut recs : Array Rec = Array.replicate count ({ id = 0, name = "", score = 0 } : Rec)
+  for i in range 0 (count - 1) do
+    x := (x * 48271) % 2147483647
+    recs := Unsafe.set i ({ id = i, name = "item" ^ show i, score = x % 1000 } : Rec) recs
+  for p in range 0 (rounds - 1) do
+    for i in range 0 (count - 1) do
+      recs := Unsafe.modify i (\(old : Rec) -> { old | score = (old.score * 31 + i + p) % 1000003 }) recs
+  let names = Array.foldl (\s (r : Rec) -> s + strLength r.name) 0 recs
+  let sum = Array.foldl (\s (r : Rec) -> s + r.score) 0 recs
+  "records " ^ show count ^ " names " ^ show names ^ " checksum " ^ show sum
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (summary n passes)
+
+main : Co stdio Unit
+main = program (io := here stdio)

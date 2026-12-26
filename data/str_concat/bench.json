@@ -1,0 +1,43 @@
+{
+  "name": "str_concat",
+  "category": "string",
+  "description": "Append decimal((i*7919)%1000003) and ',' for i < 10M into one string, cut it at commas into 10M field slices (hash over them, kept in a list last first), join them reversed with ';', sample every 1000th byte.",
+  "expect": "len_s 68888930\nfields 10000000\nhash 619411316\nlen_t 68888929\nsample 3687146",
+  "note": "heff: s ^ piece (grows in place when unique), strSlice per field (a copy), joinWith. c: realloc-doubling buffer, fields as offsets, one exact-size join. go: strconv.AppendInt into []byte, substrings, strings.Join. rust: write! into String, &str slices, join. ocaml: Buffer, String.sub, String.concat. haskell: ByteString Builder, B.split slices, B.intercalate. python: a list of pieces ''.join()ed, str.split, ';'.join(reversed(...)). node: += on a string (V8 ropes), split, reverse().join. java: StringBuilder, a substring per field, String.join.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

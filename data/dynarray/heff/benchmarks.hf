@@ -1,0 +1,12 @@
+-- dynarray's kernel as a benchmark: N pushes, a prefix sum in place, N
+-- reads, pops down to N/2.
+module benchmarks
+
+import bench as Bench
+import main
+
+growing : Bench.Bench
+growing =
+  Bench.group
+    "dynarray"
+    [Bench.bench "20M" (\runs -> Bench.times runs (\i -> tally (Bench.keep n)))]

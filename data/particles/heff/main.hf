@@ -1,0 +1,81 @@
+-- particles: P particles, each a record { x, y, vx, vy, hits } of
+-- integers (fixed point, a box 100000 wide), moved T steps:
+--   vy -= 1; x += vx; y += vy;
+--   x < 0: x = -x, vx = -vx, hits += 1;  x >= 100000: x = 199998 - x, vx = -vx, hits += 1
+--   y < 0: y = -y, vy = (-vy) * 9 / 10, hits += 1
+-- then the sum over the particles of x + 3y + 7hits + |vx| + |vy|.
+-- Particle k starts at x = k * 7919 % 100000, y = k * 104729 % 100000,
+-- vx = k % 201 - 100, vy = k % 151 - 75.
+module main
+
+import co
+import std.io
+
+type Particle = { x : Int, y : Int, vx : Int, vy : Int, hits : Int }
+
+count : Int
+count = 1000
+
+steps : Int
+steps = 400000
+
+start : Int -> Particle
+start k =
+  { x = (k * 7919) % 100000
+  , y = (k * 104729) % 100000
+  , vx = k % 201 - 100
+  , vy = k % 151 - 75
+  , hits = 0
+  }
+
+bounceY : Particle -> Particle
+bounceY p =
+  if p.y < 0
+  then { x = p.x
+       , y = 0 - p.y
+       , vx = p.vx
+       , vy = (0 - p.vy) * 9 / 10
+       , hits = p.hits + 1
+       }
+  else p
+
+bounceX : Particle -> Particle
+bounceX p =
+  if p.x < 0
+  then { x = 0 - p.x, y = p.y, vx = 0 - p.vx, vy = p.vy, hits = p.hits + 1 }
+  else if p.x >= 100000
+  then { x = 199998 - p.x
+       , y = p.y
+       , vx = 0 - p.vx
+       , vy = p.vy
+       , hits = p.hits + 1
+       }
+  else p
+
+move : Particle -> Particle
+move p =
+  let vy = p.vy - 1
+  in bounceY
+    (bounceX
+       { x = p.x + p.vx, y = p.y + vy, vx = p.vx, vy = vy, hits = p.hits })
+
+simulate : Int -> List Particle -> List Particle
+simulate count particles = Id.run do
+  let mut ps = particles
+  for t in range 0 (count - 1) do
+    ps := List.map move ps
+  ps
+
+abs : Int -> Int
+abs a = if a < 0 then 0 - a else a
+
+score : Int -> Particle -> Int
+score acc p = acc + p.x + 3 * p.y + 7 * p.hits + abs p.vx + abs p.vy
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program =
+  let ps = simulate steps (List.map start (List.range 0 (count - 1)))
+  in print ("check " ^ show (List.foldl score 0 ps))
+
+main : Co stdio Unit
+main = program (io := here stdio)

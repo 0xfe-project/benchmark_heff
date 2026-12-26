@@ -1,0 +1,24 @@
+-- particles' kernel as a benchmark: COUNT particles moved STEPS steps,
+-- and scored.
+module benchmarks
+
+import bench as Bench
+import main
+
+moving : Bench.Bench
+moving =
+  Bench.group
+    "particles"
+    [ Bench.bench
+      "1000x400k"
+      (\runs ->
+         Bench.times
+           runs
+           (\i ->
+              List.foldl
+                score
+                0
+                (simulate
+                   (Bench.keep steps)
+                   (List.map start (List.range 0 (count - 1))))))
+    ]

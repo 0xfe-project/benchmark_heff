@@ -1,0 +1,61 @@
+-- str_runes: read input.txt (UTF-8) and walk it rune by rune, PASSES
+-- times over: the number of runes, of non-ASCII runes (code point >=
+-- 128), and the sum of the non-ASCII runes' code points, all passes
+-- together.
+module main
+
+import co
+import exception
+import std.io
+import std.filesystem
+import std.path
+import rune as Rune
+import string as String
+
+passes : Int
+passes = 8
+
+data Acc = MkAcc Int Int Int
+
+tally : String -> Acc
+tally text = Id.run do
+  let mut n = 0
+  let mut k = 0
+  let mut sum = 0
+  for p in range 1 passes do
+    let mut i = 0
+    while i < strLength text do
+      let r = String.runeAt i text
+      i := i + r.width
+      let c = Rune.toInt r.rune
+      n := n + 1
+      if c >= 128
+        then do
+          k := k + 1
+          sum := sum + c
+  MkAcc n k sum
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> Acc -> Co e Unit
+report (MkAcc n k sum) = do
+  print ("runes " ^ show n)
+  print ("nonascii " ^ show k)
+  print ("cpsum " ^ show sum)
+
+counted : {e : HFunctor} -> {{io : stdio <: e}} -> String -> Co e Unit
+counted text = report (tally text)
+
+program : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{disk : filesystem <: e}}
+        -> {{ex : exception FileError <: e}}
+        -> Co e Unit
+program = do
+  t <- readFile "input.txt"
+  counted t
+
+main : Co (stdio <+> filesystem) Unit
+main = do
+  r <- Either.run FileError (program (io := _) (disk := _) (ex := _))
+  case r of
+    Left _ -> print (ev := _) "no input.txt"
+    Right _ -> pure MkUnit

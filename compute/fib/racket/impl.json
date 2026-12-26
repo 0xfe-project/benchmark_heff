@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "doubly recursive on fixnums (fx+ fx- fx<)."
+  }
+}

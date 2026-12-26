@@ -1,0 +1,104 @@
+-- stats_stream: N MINSTD samples (x = x * 48271 % 2147483647 from 3;
+-- v = x % 10000, category (x / 10000) % 16) folded into running
+-- statistics: a Stats record replaced each sample by record update
+-- ({ s | .. }, written in place as nothing else holds it), an Array of
+-- CatStats records (Array.modify), an Array histogram of v / 100, and a
+-- ring buffer on an Array for the sliding window of the last W values.
+-- Prints the count, total, sum of squares, min, max and longest rising
+-- run, checksums of the categories and the histogram, and the window
+-- sums' total and maximum.
+module main
+
+import co
+import std.io
+import array as Array
+import array.unsafe as Unsafe
+
+samples : Int
+samples = 100000000
+
+w : Int
+w = 1000
+
+p : Int
+p = 1000000007
+
+type Stats =
+  { count : Int
+  , total : Int
+  , sumsq : Int
+  , minv : Int
+  , maxv : Int
+  , run : Int
+  , longest : Int
+  , lastv : Int
+  }
+
+type CatStats = { n : Int, sum : Int, maxv : Int }
+
+add : Stats -> Int -> Stats
+add s v =
+  let r : Int = if v > s.lastv then s.run + 1 else 1
+  in { s
+     | count = s.count + 1
+     , total = s.total + v
+     , sumsq = (s.sumsq + v * v) % p
+     , minv = min s.minv v
+     , maxv = max s.maxv v
+     , run = r
+     , longest = max s.longest r
+     , lastv = v
+     }
+
+addCat : Int -> CatStats -> CatStats
+addCat v c = { c | n = c.n + 1, sum = c.sum + v, maxv = max c.maxv v }
+
+at : Array Int -> Int -> Int
+at a i = fromMaybe 0 (Array.index i a)
+
+summary : Int -> String
+summary count = Id.run do
+  let mut st : Stats =
+    { count = 0, total = 0, sumsq = 0, minv = 10000, maxv = 0 - 1
+    , run = 0, longest = 0, lastv = 0 - 1 }
+  let mut cats : Array CatStats = Array.replicate 16 ({ n = 0, sum = 0, maxv = 0 - 1 } : CatStats)
+  let mut hist : Array Int = Array.replicate 100 0
+  let mut ring : Array Int = Array.replicate w 0
+  let mut head = 0
+  let mut len = 0
+  let mut wsum = 0
+  let mut wtotal = 0
+  let mut wmax = 0
+  let mut x = 3
+  for i in range 1 count do
+    x := (x * 48271) % 2147483647
+    let v = x % 10000
+    let c = (x / 10000) % 16
+    st := add st v
+    cats := Unsafe.modify c (addCat v) cats
+    hist := Unsafe.modify (v / 100) (\h -> h + 1) hist
+    if len == w then wsum := wsum - at ring head else len := len + 1
+    ring := Unsafe.set head v ring
+    head := (head + 1) % w
+    wsum := wsum + v
+    if len == w
+      then do
+        wtotal := (wtotal + wsum) % p
+        wmax := max wmax wsum
+  let mut k = 0
+  for c in range 0 15 do
+    case Array.index c cats of
+      Just cs -> k := (k + (c + 1) * ((cs.n + cs.sum % p + cs.maxv) % p)) % p
+      Nothing -> k := k
+  let mut h = 0
+  for b in range 0 99 do
+    h := (h + (b + 1) * at hist b) % p
+  "count " ^ show st.count ^ "\ntotal " ^ show st.total ^ "\nsumsq " ^ show st.sumsq
+    ^ "\nmin " ^ show st.minv ^ "\nmax " ^ show st.maxv ^ "\nlongest " ^ show st.longest
+    ^ "\ncats " ^ show k ^ "\nhist " ^ show h ^ "\nwtotal " ^ show wtotal ^ "\nwmax " ^ show wmax
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (summary samples)
+
+main : Co stdio Unit
+main = program (io := here stdio)

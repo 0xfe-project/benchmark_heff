@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "1M #rec{} records (names as small heap binaries) in a list; each pass rebuilds the list by lists:mapfoldl with R#rec{score = ..} (immutable: the old records and cons cells dropped), collected by the per-process generational copying GC."}}

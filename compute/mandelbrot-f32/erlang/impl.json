@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main",
+    "note": "The BEAM has only doubles: each operation is done on doubles and rounded to single by a <<X:32/float>> binary round trip, which gives exactly the single-precision result (as ocaml's Bigarray float32 cell and node's Math.fround)."
+  }
+}

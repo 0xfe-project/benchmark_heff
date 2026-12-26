@@ -1,0 +1,66 @@
+-- json: input.json parsed by the library's json (parse, a parser in
+-- heff), the tree walked (how many objects, arrays, numbers and their sum,
+-- strings and their bytes, booleans and nulls), then written back minified
+-- by stringify, whose length is printed.
+module main
+
+import co
+import exception
+import std.io
+import std.filesystem
+import std.path as Path
+import json
+
+type Tally =
+  { objects : Int
+  , arrays : Int
+  , numbers : Int
+  , sum : Int
+  , strings : Int
+  , bytes : Int
+  , bools : Int
+  , nulls : Int
+  }
+
+walk : Tally -> Json -> Tally
+walk t JNull = { t | nulls = t.nulls + 1 }
+walk t (JBool b) = { t | bools = t.bools + 1 }
+walk t (JInt n) = { t | numbers = t.numbers + 1, sum = t.sum + n }
+walk t (JFloat f) = { t | numbers = t.numbers + 1, sum = t.sum + floor f }
+walk t (JString s) = { t | strings = t.strings + 1, bytes = t.bytes + strLength s }
+walk t (JArray xs) = List.foldl walk { t | arrays = t.arrays + 1 } xs
+walk t (JObject fs) = List.foldl (\u f -> walk u (snd f)) { t | objects = t.objects + 1 } fs
+
+zero : Tally
+zero = { objects = 0, arrays = 0, numbers = 0, sum = 0, strings = 0, bytes = 0, bools = 0, nulls = 0 }
+
+-- (the tally's line and the length written back)
+summary : Json -> Pair String Int
+summary root = Id.run do
+  let t = walk zero root
+  let line =
+    "objects " ^ show t.objects ^ " arrays " ^ show t.arrays ^ " numbers " ^ show t.numbers
+      ^ " sum " ^ show t.sum ^ " strings " ^ show t.strings ^ " bytes " ^ show t.bytes
+      ^ " bools " ^ show t.bools ^ " nulls " ^ show t.nulls
+  MkPair line (strLength (stringify root))
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> String -> Co e Unit
+report text =
+  case parse text of
+    Left err -> print (describe err)
+    Right root -> do
+      let s = summary root
+      print (fst s)
+      print ("length " ^ show (snd s))
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> {{disk : filesystem <: e}} -> {{ex : exception FileError <: e}} -> Co e Unit
+program = do
+  t <- readFile "input.json"
+  report t
+
+main : Co (stdio <+> filesystem) Unit
+main = do
+  r <- Either.run FileError (program (io := _) (disk := _) (ex := _))
+  case r of
+    Left _ -> print (ev := _) "no input.json"
+    Right _ -> pure MkUnit

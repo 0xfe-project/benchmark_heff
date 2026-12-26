@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "the file as one binary, walked by binary matching with the utf8 segment type (<<C/utf8, Rest/binary>>: the BEAM decodes and validates), 8 passes, counters as accumulators."}}

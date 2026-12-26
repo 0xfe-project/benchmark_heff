@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "a context struct (k, state, told) passed inout for reader/writer/state, the exception a typed throws(Guard) caught by do/catch in step (step and guarded @inline(never)), as in c/go/rust."
+  }
+}

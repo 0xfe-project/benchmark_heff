@@ -1,0 +1,27 @@
+-- int-int64-mixed: a loop counting with `Int` that hashes its counter into
+-- an `Int64` (FNV-1a style: h = (h xor i) * prime) and adds bits of the
+-- hash back to an `Int` sum, crossing between the two every step; STEPS
+-- steps.  Prints the sum and the final hash.
+module main
+
+import co
+import std.io
+import int64 as Int64
+
+steps : Int
+steps = 200000000
+
+mixed : Int -> String
+mixed n = Id.run do
+  let mut h : Int64 = -3750763034362895579
+  let mut acc = 0
+  for i in range 0 (n - 1) do
+    h := xor h (Int64.fromInt i) * 1099511628211
+    acc := acc + Int64.toInt (and (shiftR h 20) 1023) + i % 7
+  show acc ^ " " ^ show h
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (mixed steps)
+
+main : Co stdio Unit
+main = program (io := here stdio)

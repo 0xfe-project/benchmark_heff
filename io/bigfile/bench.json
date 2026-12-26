@@ -1,0 +1,48 @@
+{
+  "name": "bigfile",
+  "category": "file-io",
+  "expect": "bytes 268435456 lines 1048576 sum 34225520640 copy ok",
+  "note": "Read a 256 MiB file (.data/big.bin, made by setup) whole into memory, sum its bytes and count its newlines, write it whole to another file, read that back and compare, then remove the copy. heff: readFile/writeFile/remove of std.filesystem. heff-c-stream: std.filesystem's open files, 1 MiB per read (readChunk), summing and writing (writeBytes) as it goes, then comparing the two files chunk by chunk, with one chunk in memory. Python: open().read(), sum(), bytes.count; Node: readFileSync / writeFileSync / Buffer.equals; Java: Files.readAllBytes / Files.write / Arrays.equals.",
+  "setup": "python3 ../../inputs.py big ../.data/big.bin 268435456",
+  "teardown": "rm -f ../.data/big.bin ../.data/bigfile.*.out",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && heff compile heff/main.hf build/heff-c.c --backend=c --name main && zig cc -O2 -w build/heff-c.c -o build/heff-c -lm $(cat build/heff-c.link 2>/dev/null)",
+      "run": "./build/heff-c ../.data/big.bin ../.data/bigfile.heff-c.out"
+    },
+    "heff-c-stream": {
+      "build": "mkdir -p build && heff compile heff/streamed.hf build/heff-c-stream.c --backend=c --name main && zig cc -O2 -w build/heff-c-stream.c -o build/heff-c-stream -lm $(cat build/heff-c-stream.link 2>/dev/null)",
+      "run": "./build/heff-c-stream ../.data/big.bin ../.data/bigfile.heff-c-stream.out"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -o build/c c/main.c",
+      "run": "./build/c ../.data/big.bin ../.data/bigfile.c.out"
+    },
+    "go": {
+      "build": "mkdir -p build && cd go && go build -o ../build/go .",
+      "run": "./build/go ../.data/big.bin ../.data/bigfile.go.out"
+    },
+    "ocaml": {
+      "build": "mkdir -p build && cd ocaml && ocamlfind ocamlopt -o ../build/ocaml main.ml",
+      "run": "./build/ocaml ../.data/big.bin ../.data/bigfile.ocaml.out"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2021 -C opt-level=3 -o build/rust rust/main.rs",
+      "run": "./build/rust ../.data/big.bin ../.data/bigfile.rust.out"
+    },
+    "haskell": {
+      "build": "mkdir -p build/obj && ghc -O2 -outputdir build/obj -o build/haskell haskell/Main.hs",
+      "run": "./build/haskell ../.data/big.bin ../.data/bigfile.haskell.out"
+    },
+    "python": {
+      "run": "python3 python/main.py ../.data/big.bin ../.data/bigfile.python.out"
+    },
+    "node": {
+      "run": "node node/main.mjs ../.data/big.bin ../.data/bigfile.node.out"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main ../.data/big.bin ../.data/bigfile.java.out"
+    }
+  }
+}

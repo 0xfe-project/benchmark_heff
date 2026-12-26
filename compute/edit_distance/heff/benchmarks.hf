@@ -1,0 +1,14 @@
+-- edit_distance's kernel as a benchmark: two strings of 15000 letters.
+module benchmarks
+
+import bench as Bench
+import main
+
+distances : Bench.Bench
+distances =
+  Bench.group
+    "edit_distance"
+    [ Bench.bench
+      "15000"
+      (\runs -> Bench.times runs (\i -> distance (letters (Bench.keep l) 1) (letters l 2)))
+    ]

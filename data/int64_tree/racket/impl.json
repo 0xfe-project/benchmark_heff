@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "an immutable node struct, insert by path copying; keys are exact integers wrapped to signed 64 bits by bitwise-and/xor (nearly all of them bignums, as fixnums are 61-bit), compared with generic <."
+  }
+}

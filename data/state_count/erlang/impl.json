@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "the state threaded through a tail-recursive loop as an argument (what an Erlang programmer writes; the process dictionary's get/put would be the impure alternative)."}}

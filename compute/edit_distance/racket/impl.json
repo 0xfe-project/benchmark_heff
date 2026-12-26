@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "two fxvector rows swapped each row, the strings byte strings, fixnum ops."
+  }
+}

@@ -1,0 +1,12 @@
+-- fasta_revcomp's kernel as a benchmark: fasta of 10000, then its
+-- reverse-complement.
+module benchmarks
+
+import bench as Bench
+import main
+
+fastas : Bench.Bench
+fastas =
+  Bench.group
+    "fasta_revcomp"
+    [Bench.bench "10000" (\runs -> Bench.times runs (\i -> List.length (summary (Bench.keep 10000))))]

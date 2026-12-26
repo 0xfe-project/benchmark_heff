@@ -1,0 +1,96 @@
+-- rbtree_ck: the Perceus paper's rbtree-ck benchmark.  rbtree's red-black
+-- tree (Okasaki's insertion, as Koka's rbtree.kk writes it) from Int keys
+-- to Bools, the keys N-1, N-2, .., 0 inserted in that order (the value of
+-- key k is k % 10 == 0), but every FREQ-th tree made (the 0th, the
+-- FREQ-th, ..) kept in a list, newest first, so the old versions share
+-- nodes with the new ones and cannot be updated in place.  Prints the
+-- list's length, then the count of True values in its head (the newest
+-- kept) and in its last (the oldest).  Nodes a data type, matched by
+-- equations (reference counted: a shared path copied, a node held once
+-- rebuilt in place).
+module main
+
+import co
+import std.io
+
+data Color = Red | Black
+
+data Tree = Leaf | Node Color Tree Int Bool Tree
+
+n : Int
+n = 1000000
+
+freq : Int
+freq = 10
+
+isRed : Tree -> Bool
+isRed (Node Red _ _ _ _) = True
+isRed _ = False
+
+-- (a new left side `l` for the node of `k`, `v` and `r`)
+balanceLeft : Tree -> Int -> Bool -> Tree -> Tree
+balanceLeft (Node _ (Node Red lx kx vx rx) ky vy ry) k v r =
+  Node Red (Node Black lx kx vx rx) ky vy (Node Black ry k v r)
+balanceLeft (Node _ ly ky vy (Node Red lx kx vx rx)) k v r =
+  Node Red (Node Black ly ky vy lx) kx vx (Node Black rx k v r)
+balanceLeft (Node _ lx kx vx rx) k v r = Node Black (Node Red lx kx vx rx) k v r
+balanceLeft Leaf _ _ _ = Leaf
+
+-- (a new right side `r` for the node of `l`, `k` and `v`)
+balanceRight : Tree -> Int -> Bool -> Tree -> Tree
+balanceRight l k v (Node _ (Node Red lx kx vx rx) ky vy ry) =
+  Node Red (Node Black l k v lx) kx vx (Node Black rx ky vy ry)
+balanceRight l k v (Node _ lx kx vx (Node Red ly ky vy ry)) =
+  Node Red (Node Black l k v lx) kx vx (Node Black ly ky vy ry)
+balanceRight l k v (Node _ lx kx vx rx) = Node Black l k v (Node Red lx kx vx rx)
+balanceRight _ _ _ Leaf = Leaf
+
+ins : Tree -> Int -> Bool -> Tree
+ins (Node Red l kx vx r) k v =
+  if k < kx then Node Red (ins l k v) kx vx r
+  else if k == kx then Node Red l k v r
+  else Node Red l kx vx (ins r k v)
+ins (Node Black l kx vx r) k v =
+  if k < kx
+    then (if isRed l then balanceLeft (ins l k v) kx vx r else Node Black (ins l k v) kx vx r)
+  else if k == kx then Node Black l k v r
+  else if isRed r then balanceRight l kx vx (ins r k v)
+  else Node Black l kx vx (ins r k v)
+ins Leaf k v = Node Red Leaf k v Leaf
+
+setBlack : Tree -> Tree
+setBlack (Node _ l k v r) = Node Black l k v r
+setBlack t = t
+
+insert : Tree -> Int -> Bool -> Tree
+insert t k v = if isRed t then setBlack (ins t k v) else ins t k v
+
+fold : {b : Type} -> Tree -> b -> (Int -> Bool -> b -> b) -> b
+fold (Node _ l k v r) acc f = fold r (f k v (fold l acc f)) f
+fold Leaf acc _ = acc
+
+-- (tree i made: key k = n-1-i inserted into t; every freq-th kept)
+makeAux : Int -> Tree -> List Tree -> List Tree
+makeAux i t kept =
+  if i >= n then kept
+  else
+    let k = n - 1 - i in
+    let t1 = insert t k (k % 10 == 0) in
+    makeAux (i + 1) t1 (if i % freq == 0 then t1 :: kept else kept)
+
+count : Tree -> Int
+count t = fold t 0 (\k v r -> if v then r + 1 else r)
+
+countOf : Maybe Tree -> Int
+countOf (Just t) = count t
+countOf Nothing = -1
+
+summary : List Tree -> String
+summary kept =
+  show (List.length kept) ^ "\n" ^ show (countOf (List.head kept)) ^ "\n" ^ show (countOf (List.last kept))
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (summary (makeAux 0 Leaf []))
+
+main : Co stdio Unit
+main = program (io := here stdio)

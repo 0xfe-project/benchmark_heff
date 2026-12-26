@@ -1,0 +1,45 @@
+-- http_seq: N GETs of BASE/item/I, one after another (std.http's
+-- `get`): the bodies' bytes added up.  `main BASE N`.
+module main
+
+import bytes as Bytes
+import co
+import std.http as Http
+import std.io
+import std.process as Process
+
+-- (a response's body's bytes; 0 where no response came)
+bodyLen : Either Http.HttpError Http.Response -> Int
+bodyLen (Right r) = Bytes.length r.body
+bodyLen (Left _) = 0
+
+run : {e : HFunctor}
+    -> {{io : stdio <: e}}
+    -> {{web : Http.http <: e}}
+    -> String
+    -> Int
+    -> Co e Unit
+run base n = do
+  let mut bytes = 0
+  for i in range 0 (n - 1) do
+    r <- Http.get (base ^ "/item/" ^ show i)
+    bytes := bytes + bodyLen r
+  print ("requests " ^ show n ^ " bytes " ^ show bytes)
+
+program : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{web : Http.http <: e}}
+        -> {{pr : Process.process <: e}}
+        -> Co e Unit
+program = do
+  argv <- Process.args
+  case argv of
+    (b :: n :: _) -> run b (fromMaybe 0 (parseInt n))
+    _ -> print "main BASE N"
+
+main : Co (stdio <+> (Http.http <+> Process.process)) Unit
+main =
+  program
+    (io := \p -> InL p)
+    (web := \p -> InR (InL p))
+    (pr := \p -> InR (InR p))

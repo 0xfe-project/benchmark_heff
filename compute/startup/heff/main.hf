@@ -1,0 +1,11 @@
+-- startup: hello world: what starting the program and printing a line cost.
+module main
+
+import co
+import std.io
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print "hello, world"
+
+main : Co stdio Unit
+main = program (io := here stdio)

@@ -1,0 +1,19 @@
+-- regex_redux's kernel as a benchmark: a FASTA text of 30 lines of the ALU
+-- and of IUB codes, made here, through the same steps.
+module benchmarks
+
+import bench as Bench
+import main
+import string as String
+
+alu : String
+alu = "GGCCGGGCGCGGTGGCTCACGCCTGTAATCCCAGCACTTTGGGAGGCCGAGGCGGGCGGATCACCTGAGGTCAGGAGTTCGAGACCAGCCTGGCCAACATGGTGAAACCCCGTCTCTACTAAAAATACAAAAATTAGCCGGGCGTGGTGG"
+
+text : String
+text = ">ONE test\n" ^ String.join "\n" (List.map (\i -> alu) (List.range 1 30)) ^ "\n>TWO test\n" ^ String.join "\n" (List.map (\i -> "agggtaaatHaNtaNDcaNBYtttacccaWaSHaDS<x>agggtaaa") (List.range 1 30)) ^ "\n"
+
+reduxes : Bench.Bench
+reduxes =
+  Bench.group
+    "regex_redux"
+    [Bench.bench "60_lines" (\runs -> Bench.times runs (\i -> List.length (redux (Bench.keep text))))]

@@ -1,0 +1,46 @@
+-- map_int: an ordered map from Int to Int.  x runs through MINSTD
+-- (x = x * 48271 % 2147483647, from 42); N times the key x % (2N) is
+-- bound to i (the i-th step), then N more steps look the key x % (2N) up:
+-- the map's size, how many were found, and the sum of their values.
+module main
+
+import co
+import std.io
+import std.ordmap as OrdMap
+
+n : Int
+n = 1000000
+
+next : Int -> Int
+next x = (x * 48271) % 2147483647
+
+type Tally = { size : Int, hits : Int, sum : Int }
+
+-- (`count` keys bound, then `count` looked up)
+tally : Int -> Tally
+tally count = Id.run do
+  let mut x = 42
+  let mut m : OrdMap.OrdMap Int Int = OrdMap.empty
+  for i in range 0 (count - 1) do
+    x := next x
+    m := OrdMap.insert (x % (2 * count)) i m
+  let mut hits = 0
+  let mut sum = 0
+  for i in range 0 (count - 1) do
+    x := next x
+    case OrdMap.lookup (x % (2 * count)) m of
+      Nothing -> continue
+      Just v -> do
+        hits := hits + 1
+        sum := sum + v
+  ({ size = OrdMap.size m, hits = hits, sum = sum } : Tally)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = do
+  let t = tally n
+  print ("size " ^ show t.size)
+  print ("hits " ^ show t.hits)
+  print ("sum " ^ show t.sum)
+
+main : Co stdio Unit
+main = program (io := here stdio)

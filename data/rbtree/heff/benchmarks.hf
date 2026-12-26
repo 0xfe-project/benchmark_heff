@@ -1,0 +1,9 @@
+-- rbtree's kernel as a benchmark: N keys inserted into a red-black tree,
+-- the True values counted.
+module benchmarks
+
+import bench as Bench
+import main
+
+trees : Bench.Bench
+trees = Bench.group "rbtree" [Bench.bench "4.2M" (\runs -> Bench.times runs (\i -> count (makeAux (Bench.keep n) Leaf)))]

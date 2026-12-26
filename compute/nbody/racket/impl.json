@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "each body an flvector (x y z vx vy vz mass) mutated in place, pairs i < j, fl ops."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "koka": {
+    "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+    "run": "./build/koka",
+    "note": "std/text/regex (PCRE2, shipped with Koka): replace-all and exec-all. Slow (about 2 minutes): Koka compiles patterns in UTF mode and calls pcre2_match once per match without PCRE2_NO_UTF_CHECK, so every match re-validates the rest of the 2.5 MB subject (quadratic in the number of matches)."
+  }
+}

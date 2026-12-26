@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "typed throws (throws(Invalid)) with an Error struct, caught by do/catch; validate is @inline(never). Swift's errors are an extra return value, not stack unwinding."
+  }
+}

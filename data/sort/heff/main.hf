@@ -1,0 +1,66 @@
+-- sort: the library's sorts (Array.sort, Array.sortOn: stable merge
+-- sorts) of 1M ints, 300k strings ("s" and a number, by bytes) and 500k
+-- records (by key, then id descending), all drawn from one MINSTD stream
+-- (x = x * 48271 % 2147483647, from 42).  Each sorted sequence's checksum:
+-- the sum of (rank + 1) * value mod 1e9+7 (a string's value its number, a
+-- record's its id).
+module main
+
+import co
+import std.io
+import array as Array
+import array.unsafe as Unsafe
+
+m : Int
+m = 1000000007
+
+next : Int -> Int
+next x = (x * 48271) % 2147483647
+
+type Rec = { key : Int, id : Int }
+
+-- (the order of records: by key, then id descending -- an id is under
+-- 1000000)
+rank : Rec -> Int
+rank r = r.key * 1000000 - r.id
+
+checksum : {a : Type} -> (a -> Int) -> Array a -> Int
+checksum value xs = Id.run do
+  let mut c = 0
+  let mut i = 0
+  for v in xs do
+    i := i + 1
+    c := (c + i * value v) % m
+  c
+
+type Result = { ints : Int, strs : Int, recs : Int }
+
+sorted : Int -> Int -> Int -> Result
+sorted ni ns nr = Id.run do
+  let mut x = 42
+  let mut ints = Array.replicate ni 0
+  for i in range 0 (ni - 1) do
+    x := next x
+    ints := Unsafe.set i x ints
+  let mut strs = Array.replicate ns ""
+  for i in range 0 (ns - 1) do
+    x := next x
+    strs := Unsafe.set i ("s" ^ show x) strs
+  let mut recs = Array.replicate nr ({ key = 0, id = 0 } : Rec)
+  for i in range 0 (nr - 1) do
+    x := next x
+    recs := Unsafe.set i ({ key = x % 1000, id = i } : Rec) recs
+  let ci = checksum (\v -> v) (Array.sort ints)
+  let cs = checksum (\s -> fromMaybe 0 (parseInt (strSlice s 1 (strLength s)))) (Array.sort strs)
+  let cr = checksum (\(r : Rec) -> r.id) (Array.sortOn rank recs)
+  ({ ints = ci, strs = cs, recs = cr } : Result)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = do
+  let r = sorted 1000000 300000 500000
+  print ("ints " ^ show r.ints)
+  print ("strings " ^ show r.strs)
+  print ("records " ^ show r.recs)
+
+main : Co stdio Unit
+main = program (io := here stdio)

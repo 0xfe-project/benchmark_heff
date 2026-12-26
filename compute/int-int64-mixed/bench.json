@@ -1,0 +1,45 @@
+{
+  "name": "int-int64-mixed",
+  "category": "int64",
+  "description": "Int counter i in [0, 200,000,000) hashed into an Int64 (h = (h xor i) * 1099511628211, FNV-1a style, from -3750763034362895579), then (h >> 20) & 1023 converted back to Int and added with i % 7 to an Int sum: an Int<->Int64 crossing in both directions each step. Prints the sum and h.",
+  "expect": "102899085244 3123384896216268069",
+  "impls": {
+    "heff-c": {
+      "build": "cd heff && ${HEFF:-$HOME/.heff/bin/heff} compile main.hf main.c --backend=c --name main >/dev/null && zig cc -O2 -w main.c -o main -lm",
+      "run": "./heff/main"
+    },
+    "c": {
+      "build": "zig cc -O2 -ffp-contract=off c/main.c -o c/main -lm",
+      "run": "./c/main"
+    },
+    "go": {
+      "build": "cd go && go build -o main main.go",
+      "run": "./go/main"
+    },
+    "ocaml": {
+      "build": "cd ocaml && ocamlopt -o main main.ml",
+      "run": "./ocaml/main",
+      "note": "acc and i are OCaml's 63-bit int (never overflows here)"
+    },
+    "rust": {
+      "build": "rustc -C opt-level=3 -o rust/main rust/main.rs",
+      "run": "./rust/main"
+    },
+    "haskell": {
+      "build": "cd haskell && ghc -O2 -outputdir build -o main Main.hs >/dev/null",
+      "run": "./haskell/main"
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "int masked to 64 bits"
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "BigInt (BigInt.asUintN), the int sum a Number"
+    },
+    "java": {
+      "build": "mkdir -p java/classes && javac -d java/classes java/Main.java",
+      "run": "java -cp java/classes Main"
+    }
+  }
+}

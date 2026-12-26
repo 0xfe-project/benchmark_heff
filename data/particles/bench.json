@@ -1,0 +1,43 @@
+{
+  "name": "particles",
+  "category": "data-structure",
+  "description": "1000 particles, records {x,y,vx,vy,hits} of fixed-point Ints, moved 400000 steps with gravity and bouncing walls; checksum of x+3y+7hits+|vx|+|vy|.",
+  "expect": "check 217867577",
+  "note": "heff: immutable records in a List, List.map each step, each change a new record (no record-update syntax: every field restated). c: array of structs, in place. go: slice of structs, in place. rust: Vec of structs, iter_mut. ocaml: immutable records ({p with ..}) in a list, List.map each step. haskell: strict-field records with update syntax in a list, map + forced each step. python: __slots__ objects in a list, in place. node: objects in an array, in place. java: objects in an array, in place.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

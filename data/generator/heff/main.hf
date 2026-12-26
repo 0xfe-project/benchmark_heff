@@ -1,0 +1,88 @@
+-- generator: two generators, each a computation that yields Ints
+-- (a Yield effect), handled into a lazy stream and pulled side by side:
+--   squares yields (i * i) % 1000 for i in 0 .. N-1;
+--   randoms yields x % 1000 for x the MINSTD sequence from 42
+--   (x = x * 48271 % 2147483647), N of them;
+-- the consumer sums a * b over the pairs and counts those with a > b.
+module main
+
+import co
+import std.io
+
+n : Int
+n = 80000000
+
+data YieldF (m : Type -> Type) x = Yield Int x
+
+yielder : HFunctor
+yielder =
+  { f = YieldF
+  , hfmap = \m g p -> case p of
+      Yield v x -> Yield v (g x)
+  , hmap = \m n nt p -> case p of
+      Yield v x -> Yield v x
+  }
+
+yield : Int -> Co yielder Unit
+yield v = op (Yield v MkUnit) val
+
+squares : Int -> Co yielder Unit
+squares count = do
+  for i in range 0 (count - 1) do
+    yield ((i * i) % 1000)
+
+randoms : Int -> Co yielder Unit
+randoms count = do
+  let mut x = 42
+  for i in range 0 (count - 1) do
+    x := (x * 48271) % 2147483647
+    yield (x % 1000)
+
+-- what the rest of a stream is asked with.  (Not `Unit`: on the JS
+-- backend a `Unit -> a` is a thunk, its value memoized when forced, so a
+-- stream of `Unit -> Gen a` keeps every element it has given while its
+-- head is reachable -- 1.6 GB for 1M pairs, out of memory at 3M.)
+data Pull = Next
+
+-- a stream: done, or a value and the rest, computed when asked
+data Gen a = Done a | More Int (Pull -> Gen a)
+
+genBind : {a b : Type} -> Gen a -> (a -> Gen b) -> Gen b
+genBind (Done x) k = k x
+genBind (More v rest) k = More v (\u -> genBind (rest u) k)
+
+streaming : Handler yielder
+streaming =
+  { M = \a -> Gen a
+  , ret = \x -> Done x
+  , bind = \m k -> genBind m k
+  , malg = \p -> case p of
+      Yield v x -> More v (\u -> Done x)
+  }
+
+data Acc = MkAcc Int Int
+
+zipSum : {a b : Type} -> Gen a -> Gen b -> Int -> Int -> Acc
+zipSum (More x xs) (More y ys) sum above =
+  zipSum (xs Next) (ys Next) (sum + x * y) (if x > y then above + 1 else above)
+zipSum _ _ sum above = MkAcc sum above
+
+-- (the two generators of `count` each, pulled side by side)
+pulled : Int -> Acc
+pulled count =
+  zipSum
+    (handle streaming (squares count))
+    (handle streaming (randoms count))
+    0
+    0
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> Acc -> Co e Unit
+report (MkAcc sum above) = do
+  print ("sum " ^ show sum)
+  print ("above " ^ show above)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = report (pulled n)
+
+main : Co stdio Unit
+main = program (io := here stdio)

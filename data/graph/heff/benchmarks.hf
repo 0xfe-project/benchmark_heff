@@ -1,0 +1,8 @@
+-- graph's kernel as a benchmark: 20000 nodes, 100000 edges.
+module benchmarks
+
+import bench as Bench
+import main
+
+graphs : Bench.Bench
+graphs = Bench.group "graph" [Bench.bench "20k_100k" (\runs -> Bench.times runs (\i -> List.length (summary (Bench.keep 20000) 100000)))]

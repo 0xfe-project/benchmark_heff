@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "library codec and digest: net/base64 (base64-encode with no line breaks, base64-decode) and racket/base's sha256-bytes, hex by file/sha1's bytes->hex-string."
+  }
+}

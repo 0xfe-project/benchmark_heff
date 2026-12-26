@@ -1,0 +1,63 @@
+-- lines, streamed: its kernel as a benchmark, each line of a generated
+-- text of 8 MiB counted as the program counts a line it has read.
+module benchmarks_stream
+
+import array as Array
+import bench as Bench
+import streamed
+import string as String
+
+-- (a text of about `size` bytes, not input.txt but of its kinds of words
+-- -- ASCII, accented, Greek, CJK, emoji -- picked by MINSTD from 42, a
+-- newline after every twelfth)
+text : Int -> String
+text size = Id.run do
+  let words =
+    Array.fromList
+      [ "co"
+      , "wonegoba"
+      , "soweh"
+      , "saga"
+      , "makor"
+      , "🚀ov"
+      , "βδωπδδαα"
+      , "moc"
+      , "書語語書水字書"
+      , "γγσω"
+      , "ññcñr"
+      , "zajujufu"
+      , "水風字火"
+      , "dabi"
+      , "p😀😀ozuki"
+      , "heff"
+      , "δλαλλβ"
+      , "gibozif"
+      ]
+  let mut x = 42
+  let mut k = 0
+  let mut out = ""
+  while strLength out < size do
+    x := (x * 48271) % 2147483647
+    k := k + 1
+    out :=
+      out
+      ^ fromMaybe "" (Array.index (x % Array.length words) words)
+      ^ (if k % 12 == 0 then "\n" else " ")
+  out
+
+counting : Bench.Bench
+counting =
+  Bench.group
+    "lines-stream"
+    [ Bench.bench
+      "8MiB"
+      (let ls = String.lines (text 8388608)
+       in \runs ->
+         Bench.times
+           runs
+           (\i ->
+              List.foldl
+                (\c l -> scan l c)
+                { lines = 0, words = 0, matches = 0 }
+                (Bench.keep ls)))
+    ]

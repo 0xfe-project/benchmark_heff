@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "a hand-written RFC 4180 scanner over the file's bytes (subbytes per field, a byte-string port for quoted ones; Racket ships no CSV reader), per city a mutable struct in an equal?-hash keyed by byte strings, then sort by bytes<?."
+  }
+}

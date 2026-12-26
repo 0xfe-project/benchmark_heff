@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "a hand-written RFC 4180 scanner over the file as one binary (binary:match finds the end of an unquoted field, a sub-binary; quoted fields matched byte by byte); per-city tuples in a map, sorted at the end."}}

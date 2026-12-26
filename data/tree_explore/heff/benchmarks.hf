@@ -1,0 +1,15 @@
+-- tree_explore's kernel as a benchmark: 10 rounds of every path of the
+-- depth-N tree, choose and state handled.
+module benchmarks
+
+import bench as Bench
+import main
+
+explored : Bench.Bench
+explored =
+  Bench.group
+    "tree_explore"
+    [ Bench.bench
+      "21"
+      (\runs -> Bench.times runs (\i -> rounds (Bench.keep n)))
+    ]

@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "one String appended to: String(Int) for the integers, Foundation's String(format: \"%.6f\") for the floats (Swift's standard library prints only shortest round-trip floats)."
+  }
+}

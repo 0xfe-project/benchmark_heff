@@ -1,0 +1,73 @@
+-- handler_sieve: the sum of the primes below N, a handler per prime.
+-- `primes i n a` asks the effect `Prime i` whether i is prime; when it
+-- is, it adds i and goes on under one more handler, whose arm answers
+-- False for a multiple of i and otherwise hands the query, with its own
+-- continuation, to the handler outside it.  The outermost handler
+-- answers True.  Each prime's handler answers in the monad of the
+-- handler outside it (co.within), so there is no Co layer per handler.
+module main
+
+import co
+import std.io
+
+n : Int
+n = 40000
+
+data PrimeF (m : Type -> Type) x = Prime Int (Bool -> x)
+
+primeEffect : HFunctor
+primeEffect =
+  { f = PrimeF
+  , hfmap = \m g p -> case p of
+      Prime v k -> Prime v (\b -> g (k b))
+  , hmap = \m n nt p -> case p of
+      Prime v k -> Prime v k
+  }
+
+isPrime : {e : HFunctor} -> {{ev : primeEffect <: e}} -> Int -> Co e Bool
+isPrime v = op (ev (Prime v (\b -> b))) val
+
+-- the handler of prime p: a multiple of p is not prime; anything else
+-- is asked of the handlers outside, the same continuation
+sieving : (e : HFunctor)
+        -> {{ev : primeEffect <: e}}
+        -> Int
+        -> {a : Type}
+        -> (hd : Handler e)
+        -> PrimeF hd.M a
+        -> hd.M a
+sieving e p hd t = case t of
+  Prime v k ->
+    if v % p == 0 then hd.ret (k False) else hd.malg (ev t)
+
+primes : {e : HFunctor} -> {{ev : primeEffect <: e}} -> Int -> Int -> Int -> Co e Int
+primes i count a =
+  if i >= count then pure a
+  else do
+    b <- isPrime i
+    if b then
+        within
+          primeEffect
+          e
+          (sieving e i)
+          (primes (ev := inl primeEffect e) (i + 1) count (a + i))
+      else primes (i + 1) count a
+
+-- the outermost handler: everything is prime
+believing : Handler primeEffect
+believing =
+  { M = \a -> a
+  , ret = \x -> x
+  , bind = \m k -> k m
+  , malg = \p -> case p of
+      Prime v k -> k True
+  }
+
+sieve : Int -> Int
+sieve count = handle believing (primes (ev := here primeEffect) 2 count 0)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (show (sieve n))
+
+main : Co stdio Unit
+main = program (io := here stdio)

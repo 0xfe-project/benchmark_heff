@@ -1,0 +1,14 @@
+-- base64_sha256's kernel as a benchmark: 64 KiB of bytes (made here)
+-- through the same steps.
+module benchmarks
+
+import bench as Bench
+import main
+import string as String
+
+bytes64k : String
+bytes64k = encode (String.join "" (List.map (\i -> byteText ((i * 37 + 11) % 256)) (List.range 0 49151)))
+
+hashes : Bench.Bench
+hashes =
+  Bench.group "base64_sha256" [Bench.bench "64KiB" (\runs -> Bench.times runs (\i -> List.length (summary (Bench.keep bytes64k))))]

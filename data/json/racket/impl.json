@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "the json library that ships with Racket: read-json into a jsexpr (hasheq tables keyed by symbols, lists, numbers, strings), a recursive walk, write-json (minified, non-ASCII as UTF-8) into a byte-string port."
+  }
+}

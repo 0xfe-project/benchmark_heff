@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt http://127.0.0.1:18089 32 8388608",
+    "note": "net/http-client: one http-conn kept alive, each 8 MiB body read whole by port->bytes."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "fxvectors changed in place, fixnum ops, named-let loops."
+  }
+}

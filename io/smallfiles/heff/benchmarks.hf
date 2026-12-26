@@ -1,0 +1,24 @@
+-- smallfiles' kernel as a benchmark: the contents of its 5000 files made
+-- (the files cannot be written by a benchmark, which has no effects but
+-- checking's).
+module benchmarks
+
+import bench as Bench
+import main
+
+-- (the contents of files 0 to n - 1: their bytes)
+contents : Int -> Int
+contents n = Id.run do
+  let mut bytes = 0
+  for i in range 0 (n - 1) do
+    bytes := bytes + strLength (contentOf i)
+  bytes
+
+making : Bench.Bench
+making =
+  Bench.group
+    "smallfiles"
+    [ Bench.bench
+      "5000"
+      (\runs -> Bench.times runs (\i -> contents (Bench.keep 5000)))
+    ]

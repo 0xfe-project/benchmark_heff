@@ -1,0 +1,13 @@
+-- interp's kernel as a benchmark: fib 20 and tak 18 12 6 interpreted.
+module benchmarks
+
+import bench as Bench
+import main
+
+interps : Bench.Bench
+interps =
+  Bench.group
+    "interp"
+    [ Bench.bench "fib_20" (\runs -> Bench.times runs (\i -> num (eval (fibProgram (Bench.keep 20)) Nil)))
+    , Bench.bench "tak_18_12_6" (\runs -> Bench.times runs (\i -> num (eval (takProgram (Bench.keep 18) 12 6) Nil)))
+    ]

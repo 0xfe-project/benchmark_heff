@@ -1,0 +1,11 @@
+-- spectral_norm's kernel as a benchmark: N = 2500, 10 rounds.
+module benchmarks
+
+import bench as Bench
+import main
+
+spectrals : Bench.Bench
+spectrals =
+  Bench.group
+    "spectral_norm"
+    [Bench.bench "2500" (\runs -> Bench.times runs (\i -> spectral (Bench.keep n)))]

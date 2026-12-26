@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "texts written a byte at a time to byte-string output ports (write-byte), the LCG on fixnums and the cumulative table an flvector; reverse-complement through a 256-byte table; adler32 written by hand (Racket ships none)."
+  }
+}

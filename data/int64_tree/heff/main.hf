@@ -1,0 +1,69 @@
+-- int64_tree: an unbalanced binary search tree of `Int64` keys, COUNT
+-- keys inserted, each the next of an LCG (wrapping, all 64 bits used, so
+-- nearly every key is over 62 bits):
+--   x = x * 6364136223846793005 + 1442695040888963407
+-- from x = 1 (the keys) and from x = 2 (keys looked for, nearly none
+-- there).  Then each of the COUNT keys of either sequence looked for, the
+-- ones found counted, and the keys summed (wrapping), in order.  Prints
+-- the count and the sum.  Inserting a key there already leaves the tree
+-- as it is.
+module main
+
+import co
+import std.io
+import int64 as Int64
+
+data Tree = Leaf | Node Tree Int64 Tree
+
+count : Int
+count = 1000000
+
+next : Int64 -> Int64
+next x = x * 6364136223846793005 + 1442695040888963407
+
+insert : Int64 -> Tree -> Tree
+insert k Leaf = Node Leaf k Leaf
+insert k (Node l m r) =
+  if k < m then Node (insert k l) m r
+  else if m < k then Node l m (insert k r)
+  else Node l m r
+
+member : Int64 -> Tree -> Bool
+member k Leaf = False
+member k (Node l m r) =
+  if k < m then member k l
+  else if m < k then member k r
+  else True
+
+sum : Int64 -> Tree -> Int64
+sum acc Leaf = acc
+sum acc (Node l k r) = sum (sum acc l + k) r
+
+-- (`keys` keys from 1 inserted)
+build : Int -> Tree
+build keys = Id.run do
+  let mut x : Int64 = 1
+  let mut t = Leaf
+  for i in range 1 keys do
+    x := next x
+    t := insert x t
+  t
+
+-- (`keys` keys from `seed` looked for in `t`: how many are there)
+found : Tree -> Int -> Int64 -> Int
+found t keys seed = Id.run do
+  let mut x = seed
+  let mut hits = 0
+  for i in range 1 keys do
+    x := next x
+    if member x t then hits := hits + 1
+  hits
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = do
+  let t = build count
+  let hits = found t count 1 + found t count 2
+  print ("check " ^ show hits ^ " " ^ show (sum 0 t))
+
+main : Co stdio Unit
+main = program (io := here stdio)

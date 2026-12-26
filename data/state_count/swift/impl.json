@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "a local mutable variable, as c/go/rust (Swift has no effect handlers)."
+  }
+}

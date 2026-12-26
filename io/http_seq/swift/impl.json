@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift http://127.0.0.1:18089 2000",
+    "note": "Foundation's URLSession (ephemeral configuration, async data(from:)), one session whose HTTP/1.1 connection is kept alive."
+  }
+}

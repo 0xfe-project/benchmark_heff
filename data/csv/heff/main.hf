@@ -1,0 +1,103 @@
+-- csv: input.csv (a header, then rows id,name,city,amount,qty,note; fields
+-- may be quoted, "" a quote inside) parsed by a hand-written RFC 4180
+-- scanner over the text's bytes, and per city (std.map: byte order): rows,
+-- the sum of the amounts (in cents), the sum of the quantities and the
+-- largest amount.
+module main
+
+import co
+import exception
+import std.io
+import std.filesystem
+import std.path
+import std.ordmap as OrdMap
+import string as String
+
+type City = { rows : Int, cents : Int, qty : Int, max : Int }
+
+-- (a field's digits as a number, its `.` skipped)
+number : String -> Int
+number s = Id.run do
+  let mut v = 0
+  for i in range 0 (strLength s - 1) do
+    let c = String.byteAt i s
+    if c /= 46 then v := v * 10 + c - 48
+  v
+
+-- (a quoted field from `i`, just after its opening quote: its text and
+-- where it ends, after its closing quote)
+quoted : String -> Int -> Pair String Int
+quoted s i0 = Id.run do
+  let mut v = ""
+  let mut i = i0
+  while True do
+    let q = fromMaybe (strLength s) (String.indexOf "\"" i s)
+    v := v ^ strSlice s i q
+    if String.byteAt (q + 1) s == 34
+      then do
+        v := v ^ "\""
+        i := q + 2
+      else return (MkPair v (q + 1))
+  MkPair v i
+
+-- (an unquoted field from `i` up to its comma or line feed)
+plainEnd : String -> Int -> Int
+plainEnd s i = if i >= strLength s || String.byteAt i s == 44 || String.byteAt i s == 10 then i else plainEnd s (i + 1)
+
+add : City -> City -> City
+add new old = { rows = old.rows + 1, cents = old.cents + new.cents, qty = old.qty + new.qty, max = max old.max new.cents }
+
+type Tally = { rows : Int, cities : OrdMap.OrdMap String City }
+
+tally : String -> Tally
+tally s = Id.run do
+  let n = strLength s
+  let mut i = fromMaybe n (String.indexOf "\n" 0 s) + 1
+  let mut rows = 0
+  let mut cities : OrdMap.OrdMap String City = OrdMap.empty
+  while i < n do
+    let mut k = 0
+    let mut city = ""
+    let mut cents = 0
+    let mut qty = 0
+    let mut going : Bool = True
+    while going do
+      let mut v = ""
+      if String.byteAt i s == 34
+        then do
+          let q = quoted s (i + 1)
+          v := fst q
+          i := snd q
+        else do
+          let e = plainEnd s i
+          v := strSlice s i e
+          i := e
+      if k == 2 then city := v
+      if k == 3 then cents := number v
+      if k == 4 then qty := number v
+      k := k + 1
+      if i >= n || String.byteAt i s == 10 then going := False
+      i := i + 1
+    rows := rows + 1
+    cities := OrdMap.update city ({ rows = 1, cents = cents, qty = qty, max = cents } : City) add cities
+  ({ rows = rows, cities = cities } : Tally)
+
+summaryLines : Tally -> List String
+summaryLines t =
+  Cons
+    ("rows " ^ show t.rows)
+    (List.map
+      (\(p : Pair String City) -> fst p ^ " " ^ show (snd p).rows ^ " " ^ show (snd p).cents ^ " " ^ show (snd p).qty ^ " " ^ show (snd p).max)
+      (OrdMap.toList t.cities))
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> {{disk : filesystem <: e}} -> {{ex : exception FileError <: e}} -> Co e Unit
+program = do
+  text <- readFile "input.csv"
+  print (String.join "\n" (summaryLines (tally text)))
+
+main : Co (stdio <+> filesystem) Unit
+main = do
+  r <- Either.run FileError (program (io := _) (disk := _) (ex := _))
+  case r of
+    Left _ -> print (ev := _) "no input.csv"
+    Right _ -> pure MkUnit

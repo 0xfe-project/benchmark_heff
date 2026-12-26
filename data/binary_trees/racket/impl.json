@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "a two-field struct per node, #f for a leaf, fixnum arithmetic; the garbage left to Chez Scheme's generational GC."
+  }
+}

@@ -1,0 +1,78 @@
+-- fannkuch: the benchmarks game's fannkuch-redux, sequential: every
+-- permutation of 0..N-1 (in the game's order), each one's flips (the
+-- prefix up to the first element reversed until it is 0) counted; the
+-- checksum (flips added for even permutations, subtracted for odd) and the
+-- most flips.  The arrays are variables of the loops, so each `set` and
+-- `swap` writes in place; a permutation's flips work on its copy (the
+-- first swap copies it, as perm1 still holds it).
+module main
+
+import co
+import std.io
+import array as Array
+import array.unsafe as Unsafe
+
+n : Int
+n = 10
+
+at : Array Int -> Int -> Int
+at a i = fromMaybe 0 (Array.index i a)
+
+-- (the prefix up to `k` reversed)
+reversed : Array Int -> Int -> Array Int
+reversed p k = Id.run do
+  let mut a = p
+  let mut i = 0
+  let mut j = k
+  while i < j do
+    a := Unsafe.swap i j a
+    i := i + 1
+    j := j - 1
+  a
+
+flipsOf : Array Int -> Int
+flipsOf p0 = Id.run do
+  let mut p = p0
+  let mut flips = 0
+  while at p 0 /= 0 do
+    p := reversed p (at p 0)
+    flips := flips + 1
+  flips
+
+type Result = { checksum : Int, maxflips : Int }
+
+fannkuch : Int -> Result
+fannkuch size = Id.run do
+  let mut perm1 = Array.generate size (\i -> i)
+  let mut count = Array.replicate size 0
+  let mut maxflips = 0
+  let mut checksum = 0
+  let mut permcount = 0
+  let mut r = size
+  while True do
+    while r /= 1 do
+      count := Unsafe.set (r - 1) r count
+      r := r - 1
+    let flips = flipsOf perm1
+    maxflips := max maxflips flips
+    checksum := if permcount % 2 == 0 then checksum + flips else checksum - flips
+    while True do
+      if r == size then return ({ checksum = checksum, maxflips = maxflips } : Result)
+      let perm0 = at perm1 0
+      for i in range 0 (r - 1) do
+        perm1 := Unsafe.set i (at perm1 (i + 1)) perm1
+      perm1 := Unsafe.set r perm0 perm1
+      count := Unsafe.set r (at count r - 1) count
+      if at count r > 0 then break
+      r := r + 1
+    permcount := permcount + 1
+  ({ checksum = checksum, maxflips = maxflips } : Result)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = do
+  let res = fannkuch n
+  print (show res.checksum)
+  print ("Pfannkuchen(" ^ show n ^ ") = " ^ show res.maxflips)
+
+main : Co stdio Unit
+main = program (io := here stdio)

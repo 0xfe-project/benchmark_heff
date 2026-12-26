@@ -1,0 +1,158 @@
+-- regex_redux: the benchmarks game's regex-redux on input.txt (FASTA): the
+-- headers and line feeds removed (">[^\n]*\n|\n"), the nine variants'
+-- matches counted, then the five IUB substitutions made one after another;
+-- prints the counts and the three lengths.  The library's regex says only
+-- whether a string matches, so a small backtracking matcher of the syntax
+-- these patterns use is written here (bytes, classes, \x, `*`, | between
+-- whole alternatives), leftmost-first, over the string's bytes.
+module main
+
+import co
+import exception
+import std.io
+import std.filesystem
+import std.path
+import string as String
+
+data Atom = Byte Int | Class Bool (List Int)
+
+data Piece = MkPiece Atom Bool
+
+atomOk : Atom -> Int -> Bool
+atomOk (Byte b) c = b == c
+atomOk (Class neg cs) c = List.any (\d -> d == c) cs /= neg
+
+-- (the bytes of a class from `i` up to its `]`, and where it ends)
+classFrom : String -> Int -> List Int -> Pair (List Int) Int
+classFrom p i acc =
+  if String.byteAt i p == 93 then MkPair acc (i + 1) else classFrom p (i + 1) (Cons (String.byteAt i p) acc)
+
+-- (the atom at `i` and where it ends)
+atomAt : String -> Int -> Pair Atom Int
+atomAt p i =
+  if String.byteAt i p == 92 then MkPair (Byte (String.byteAt (i + 1) p)) (i + 2)
+  else if String.byteAt i p == 91 then
+    (if String.byteAt (i + 1) p == 94
+      then (case classFrom p (i + 2) Nil of MkPair cs j -> MkPair (Class True cs) j)
+      else (case classFrom p (i + 1) Nil of MkPair cs j -> MkPair (Class False cs) j))
+  else MkPair (Byte (String.byteAt i p)) (i + 1)
+
+compileFrom : String -> Int -> List Piece -> List (List Piece) -> List (List Piece)
+compileFrom p i cur acc =
+  if i >= strLength p then List.reverse (Cons (List.reverse cur) acc)
+  else if String.byteAt i p == 124 then compileFrom p (i + 1) Nil (Cons (List.reverse cur) acc)
+  else
+    case atomAt p i of
+      MkPair a j ->
+        if String.byteAt j p == 42
+          then compileFrom p (j + 1) (Cons (MkPiece a True) cur) acc
+          else compileFrom p j (Cons (MkPiece a False) cur) acc
+
+compile : String -> List (List Piece)
+compile p = compileFrom p 0 Nil Nil
+
+-- (how many bytes from `i` the atom matches, one after another)
+runOf : String -> Atom -> Int -> Int -> Int
+runOf s a i n = if i + n < strLength s && atomOk a (String.byteAt (i + n) s) then runOf s a i (n + 1) else n
+
+matchSeq : String -> List Piece -> Int -> Maybe Int
+matchSeq s Nil i = Just i
+matchSeq s (Cons (MkPiece a star) ps) i =
+  if star then backOff (runOf s a i 0)
+  else if i < strLength s && atomOk a (String.byteAt i s) then matchSeq s ps (i + 1)
+  else Nothing
+  where
+    -- (the rest matched after `k` bytes of the starred atom, the most first)
+    backOff : Int -> Maybe Int
+    backOff k =
+      if k < 0 then Nothing
+      else case (matchSeq s ps (i + k) : Maybe Int) of
+        Just e -> Just e
+        Nothing -> backOff (k - 1)
+
+-- (where a match from `i` ends: the first alternative that matches)
+matchAt : List (List Piece) -> String -> Int -> Maybe Int
+matchAt Nil s i = Nothing
+matchAt (Cons b bs) s i =
+  case matchSeq s b i of
+    Just e -> Just e
+    Nothing -> matchAt bs s i
+
+count : List (List Piece) -> String -> Int
+count re s = Id.run do
+  let n = strLength s
+  let mut i = 0
+  let mut c = 0
+  while i < n do
+    case matchAt re s i of
+      Just e -> do
+        if e > i
+          then do
+            c := c + 1
+            i := e
+          else i := i + 1
+      Nothing -> i := i + 1
+  c
+
+replace : List (List Piece) -> String -> String -> String
+replace re by s = Id.run do
+  let n = strLength s
+  let mut out = ""
+  let mut from = 0
+  let mut i = 0
+  while i < n do
+    case matchAt re s i of
+      Just e -> do
+        if e > i
+          then do
+            out := out ^ strSlice s from i ^ by
+            from := e
+            i := e
+          else i := i + 1
+      Nothing -> i := i + 1
+  out ^ strSlice s from n
+
+variants : List String
+variants =
+  [ "agggtaaa|tttaccct"
+  , "[cgt]gggtaaa|tttaccc[acg]"
+  , "a[act]ggtaaa|tttacc[agt]t"
+  , "ag[act]gtaaa|tttac[agt]ct"
+  , "agg[act]taaa|ttta[agt]cct"
+  , "aggg[acg]aaa|ttt[cgt]ccct"
+  , "agggt[cgt]aa|tt[acg]accct"
+  , "agggta[cgt]a|t[acg]taccct"
+  , "agggtaa[cgt]|[acg]ttaccct"
+  ]
+
+substitutions : List (Pair String String)
+substitutions =
+  [ MkPair "tHa[Nt]" "<4>"
+  , MkPair "aND|caN|Ha[DS]|WaS" "<3>"
+  , MkPair "a[NSt]|BY" "<2>"
+  , MkPair "<[^>]*>" "|"
+  , MkPair "\\|[^|][^|]*\\|" "-"
+  ]
+
+-- (the report's lines)
+redux : String -> List String
+redux text = Id.run do
+  let sq = replace (compile ">[^\n]*\n|\n") "" text
+  let counted = List.map (\v -> v ^ " " ^ show (count (compile v) sq)) variants
+  let s = List.foldl (\acc p -> replace (compile (fst p)) (snd p) acc) sq substitutions
+  counted ++ ["", show (strLength text), show (strLength sq), show (strLength s)]
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> String -> Co e Unit
+report text = print (String.join "\n" (redux text))
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> {{disk : filesystem <: e}} -> {{ex : exception FileError <: e}} -> Co e Unit
+program = do
+  t <- readFile "input.txt"
+  report t
+
+main : Co (stdio <+> filesystem) Unit
+main = do
+  r <- Either.run FileError (program (io := _) (disk := _) (ex := _))
+  case r of
+    Left _ -> print (ev := _) "no input.txt"
+    Right _ -> pure MkUnit

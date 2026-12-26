@@ -1,0 +1,12 @@
+-- knucleotide's kernel as a benchmark: a >THREE of 60 lines (made here).
+module benchmarks
+
+import bench as Bench
+import main
+import string as String
+
+text : String
+text = ">THREE test\n" ^ String.join "\n" (List.map (\i -> "ggtattttaatttatagtacgtaacgggtattaccattgcaatgcgatcagatcgatgc") (List.range 1 60)) ^ "\n"
+
+counts : Bench.Bench
+counts = Bench.group "knucleotide" [Bench.bench "60_lines" (\runs -> Bench.times runs (\i -> List.length (summary (Bench.keep text))))]

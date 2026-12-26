@@ -1,0 +1,15 @@
+-- primes' kernel as a benchmark: the sieve of the numbers below LIMIT,
+-- and its primes counted.
+module benchmarks
+
+import bench as Bench
+import main
+
+sieve : Bench.Bench
+sieve =
+  Bench.group
+    "primes"
+    [ Bench.bench
+      "5M"
+      (\runs -> Bench.times runs (\i -> primes (Bench.keep limit)))
+    ]

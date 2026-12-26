@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "+= on a String (grown in place, unique), String(Int) per piece; fields as Substrings of s (no copy), cut by walking its UTF-8 view; t by reversed fields joined(separator:)."
+  }
+}

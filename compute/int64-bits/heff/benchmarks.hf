@@ -1,0 +1,14 @@
+-- int64-bits' kernel as a benchmark: STEPS values counted and reversed.
+module benchmarks
+
+import bench as Bench
+import main
+
+counting : Bench.Bench
+counting =
+  Bench.group
+    "int64-bits"
+    [ Bench.bench
+      "125M"
+      (\runs -> Bench.times runs (\i -> bits (Bench.keep steps)))
+    ]

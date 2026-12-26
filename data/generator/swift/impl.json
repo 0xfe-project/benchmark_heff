@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "each generator a sequence(state:next:) unfold (a closure over its state, nil when done), the two pulled side by side by zip; no coroutines in Swift outside async."
+  }
+}

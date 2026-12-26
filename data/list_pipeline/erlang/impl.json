@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "lists:seq / lists:map / lists:filter / lists:foldl and length, each stage a fresh list (lists:map body-recursive, as OTP writes it), collected by the per-process GC."}}

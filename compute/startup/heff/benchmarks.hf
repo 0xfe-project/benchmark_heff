@@ -1,0 +1,8 @@
+-- startup's kernel as a benchmark: the greeting made (there is nothing
+-- else to it; the program's start is what the workload measures).
+module benchmarks
+
+import bench as Bench
+
+greetings : Bench.Bench
+greetings = Bench.group "startup" [Bench.bench "hello" (\runs -> Bench.times runs (\i -> "hello, world"))]

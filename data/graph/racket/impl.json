@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "adjacency lists of (v . w) pairs in a vector, depths and distances in fxvectors, the BFS queue an fxvector; Dijkstra with data/heap's binary heap of (distance . node) pairs, stale entries skipped."
+  }
+}

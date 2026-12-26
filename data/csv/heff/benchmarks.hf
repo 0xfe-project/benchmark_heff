@@ -1,0 +1,19 @@
+-- csv's kernel as a benchmark: 20000 rows (input.csv's shape, made here)
+-- parsed and tallied.
+module benchmarks
+
+import bench as Bench
+import main
+import string as String
+
+row : Int -> String
+row i =
+  show i ^ (if i % 5 == 0 then ",\"Last1, First2\"," else ",Name7,") ^ "City" ^ show (i % 40) ^ ","
+    ^ show (i % 9000) ^ ".25," ^ show (i % 50 + 1) ^ (if i % 7 == 0 then ",\"He said \"\"hi\"\", ok\"" else ",n1")
+
+text : String
+text = "id,name,city,amount,qty,note\n" ^ String.join "\n" (List.map row (List.range 0 19999)) ^ "\n"
+
+tallies : Bench.Bench
+tallies =
+  Bench.group "csv" [Bench.bench "20000_rows" (\runs -> Bench.times runs (\i -> (tally (Bench.keep text)).rows))]

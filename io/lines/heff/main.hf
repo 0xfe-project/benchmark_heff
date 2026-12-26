@@ -1,0 +1,91 @@
+-- lines: wc and grep at once.  The file read whole (std.filesystem has
+-- no streams), then each line: its words (runs of bytes other than space
+-- and tab) counted, and whether "heff" is in it.  `main FILE`.
+module main
+
+import co
+import exception
+import std.io
+import std.filesystem
+import std.path
+import std.process as Process
+import string as String
+
+type Count = { lines : Int, words : Int, matches : Int }
+
+-- (how far into "heff" the line has come, after the byte `b`: 4 found)
+heffStep : Int -> Int -> Int
+heffStep 4 b = 4
+heffStep 0 104 = 1
+heffStep 1 101 = 2
+heffStep 2 102 = 3
+heffStep 3 102 = 4
+heffStep k 104 = 1
+heffStep k b = 0
+
+-- (each byte: a line ended, a word's end, or in a word; how far into
+-- "heff" the line has come)
+scan : String -> Count
+scan s = Id.run do
+  let mut ls = 0
+  let mut ws = 0
+  let mut ms = 0
+  let mut inw = False
+  let mut k = 0
+  for i in range 0 (strLength s - 1) do
+    let b = String.byteAt i s
+    if b == 10
+      then do
+        ls := ls + 1
+        if k == 4 then ms := ms + 1
+        inw := False
+        k := 0
+      else if b == 32 || b == 9
+      then do
+        inw := False
+        k := heffStep k b
+      else do
+        if not inw then ws := ws + 1
+        inw := True
+        k := heffStep k b
+  ({ lines = ls, words = ws, matches = ms } : Count)
+
+report : String -> Count -> String
+report s c =
+  "lines "
+  ^ show c.lines
+  ^ " words "
+  ^ show c.words
+  ^ " bytes "
+  ^ show (strLength s)
+  ^ " match "
+  ^ show c.matches
+
+count : {e : HFunctor}
+      -> {{io : stdio <: e}}
+      -> {{disk : filesystem <: e}}
+      -> {{ex : exception FileError <: e}}
+      -> String
+      -> Co e Unit
+count path = do
+  s <- readFile path
+  print (report s (scan s))
+
+program : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{disk : filesystem <: e}}
+        -> {{pr : Process.process <: e}}
+        -> {{ex : exception FileError <: e}}
+        -> Co e Unit
+program = do
+  argv <- Process.args
+  case argv of
+    (p :: _) -> count p
+    _ -> print "main FILE"
+
+main : Co (stdio <+> (filesystem <+> Process.process)) Unit
+main = do
+  r <- Either.run FileError (program (io := _) (disk := _) (pr := _) (ex := _))
+  case r of
+    Left err -> print (ev := _) (show err)
+    Right _ -> pure MkUnit

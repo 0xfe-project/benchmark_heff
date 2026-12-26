@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "fl ops on flonums in a named-let loop (Chez unboxes the locals), fixnum count."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "name": "tree_explore",
+  "category": "effects",
+  "description": "Every root-to-leaf path of a depth-21 tree (subtrees shared, make n = Node t n t), a choose effect resumed twice per node (multi-shot) under a state outside it (not restored between branches): s := operator(s, v) at each node, operator(v, sub) on the way back, the 2^21 results listed; 10 rounds, each from the last one's maximum; the final state. operator(x, y) = abs(x - 503y + 37) % 1009.",
+  "expect": "1007",
+  "note": "heff-c: a choose effect and lib/state.hf get/put; choose handled by a continuation monad into Co (state Int) (List Int) that resumes with True then False and appends (multi-shot), re-performing the state's operations out to a state-passing handler outside it. c: the direct depth-first walk, a global state not restored on backtracking, the results in one realloc-doubled array, each node mapping its subtree's range in place. go: the direct depth-first walk, a package-level state, the results in one slice grown by append, each node mapping its subtree's range in place. ocaml: the direct depth-first walk (OCaml 5's continuations are one-shot), the state a ref, each node's results its branches' int lists mapped by List.map and appended by @. rust: the direct depth-first walk, the state a &mut i64, the results in one Vec, each node mapping its subtree's range in place; the tree's shared subtrees are Rc. haskell: Control.Monad.Cont over Control.Monad.State.Strict (mtl), ContT [Int] (State Int): choose runs the captured rest with True then False and appends the lists (multi-shot), the State under the ContT so not restored between the branches. python: the direct depth-first walk, a global state, the results in one list, each node mapping its subtree's slice in place. node: the direct depth-first walk, a module-level state, the results in one array grown by push, each node mapping its subtree's range in place. java: the direct depth-first walk, a static state, the results in one long[] doubled when full, each node mapping its subtree's range in place. koka: a choose effect (ctl, resumed with True then False, the lists appended: multi-shot resume) under a get/put effect handled outside it by a local var. swift: the direct depth-first walk, a global state, the results in one Array, each node mapping its subtree's range in place; the tree an indirect enum. racket: racket/control shift/reset: choose captures the rest of the walk up to the reset and calls it with #t then #f, appending (multi-shot composable continuations); the state a mutable variable outside the reset. erlang: the direct depth-first walk, the state threaded through (passed in and returned), each node's results its branches' lists mapped by comprehensions and appended by ++.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "a choose effect and lib/state.hf get/put; choose handled by a continuation monad into Co (state Int) (List Int) that resumes with True then False and appends (multi-shot), re-performing the state's operations out to a state-passing handler outside it."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "the direct depth-first walk, a global state not restored on backtracking, the results in one realloc-doubled array, each node mapping its subtree's range in place."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "the direct depth-first walk, a package-level state, the results in one slice grown by append, each node mapping its subtree's range in place."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "the direct depth-first walk (OCaml 5's continuations are one-shot), the state a ref, each node's results its branches' int lists mapped by List.map and appended by @."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "the direct depth-first walk, the state a &mut i64, the results in one Vec, each node mapping its subtree's range in place; the tree's shared subtrees are Rc."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "Control.Monad.Cont over Control.Monad.State.Strict (mtl), ContT [Int] (State Int): choose runs the captured rest with True then False and appends the lists (multi-shot), the State under the ContT so not restored between the branches."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "the direct depth-first walk, a global state, the results in one list, each node mapping its subtree's slice in place."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "the direct depth-first walk, a module-level state, the results in one array grown by push, each node mapping its subtree's range in place."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "the direct depth-first walk, a static state, the results in one long[] doubled when full, each node mapping its subtree's range in place."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "a choose effect (ctl, resumed with True then False, the lists appended: multi-shot resume) under a get/put effect handled outside it by a local var."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "the direct depth-first walk, a global state, the results in one Array, each node mapping its subtree's range in place; the tree an indirect enum."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "racket/control shift/reset: choose captures the rest of the walk up to the reset and calls it with #t then #f, appending (multi-shot composable continuations); the state a mutable variable outside the reset."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "the direct depth-first walk, the state threaded through (passed in and returned), each node's results its branches' lists mapped by comprehensions and appended by ++."
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "Erlang's own arbitrary-precision integers (immutable bignums, a new one per operation), acc/den/num threaded through a tail-recursive loop; div and rem for the digit."}}

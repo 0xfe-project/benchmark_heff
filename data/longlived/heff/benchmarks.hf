@@ -1,0 +1,8 @@
+-- longlived's kernel as a benchmark: 100k records, 10 passes.
+module benchmarks
+
+import bench as Bench
+import main
+
+heaps : Bench.Bench
+heaps = Bench.group "longlived" [Bench.bench "100k" (\runs -> Bench.times runs (\i -> strLength (summary (Bench.keep 100000) passes)))]

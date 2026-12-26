@@ -1,0 +1,44 @@
+{
+  "name": "mandelbrot",
+  "category": "float",
+  "description": "escape-time mandelbrot on a 1600x1600 grid over [-1.5,0.5]x[-1,1], max 200 iterations, Float/double; prints the sum of iteration counts.",
+  "expect": "210613858",
+  "impls": {
+    "heff-c": {
+      "build": "cd heff && ${HEFF:-$HOME/.heff/bin/heff} compile main.hf main.c --backend=c --name main >/dev/null && zig cc -O2 -w main.c -o main -lm",
+      "run": "./heff/main"
+    },
+    "c": {
+      "build": "zig cc -O2 -ffp-contract=off c/main.c -o c/main -lm",
+      "run": "./c/main",
+      "note": "-ffp-contract=off"
+    },
+    "go": {
+      "build": "cd go && go build -o main main.go",
+      "run": "./go/main",
+      "note": "float64(...) around 2*zr*zi to stop fused multiply-add"
+    },
+    "ocaml": {
+      "build": "cd ocaml && ocamlopt -o main main.ml",
+      "run": "./ocaml/main"
+    },
+    "rust": {
+      "build": "rustc -C opt-level=3 -o rust/main rust/main.rs",
+      "run": "./rust/main"
+    },
+    "haskell": {
+      "build": "cd haskell && ghc -O2 -outputdir build -o main Main.hs >/dev/null",
+      "run": "./haskell/main"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p java/classes && javac -d java/classes java/Main.java",
+      "run": "java -cp java/classes Main"
+    }
+  }
+}

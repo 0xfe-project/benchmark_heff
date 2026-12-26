@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "cons cells as an indirect enum List (reference-counted heap boxes, ARC retain/release on every step of the walk)."
+  }
+}

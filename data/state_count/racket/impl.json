@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "a deep state handler built from delimited continuations: get/put do call-with-composable-continuation + abort-current-continuation to a prompt tag, the handler resumes under a fresh call-with-continuation-prompt and passes the state as a function argument (like OCaml's continue k s s)."
+  }
+}

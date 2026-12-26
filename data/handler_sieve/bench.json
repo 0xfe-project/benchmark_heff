@@ -1,0 +1,72 @@
+{
+  "name": "handler_sieve",
+  "category": "effects",
+  "description": "The sum of the primes below N = 40000 with a handler per prime: primes(i) asks prime(i); a prime adds itself and the rest runs under one more handler answering false for its multiples and forwarding the rest outward (pi(N) = 4203 handlers deep), the outermost answering true.",
+  "expect": "79170666",
+  "note": "heff-c: a Prime effect; each prime's handler extends the handler outside it (co.within): its arm answers False for a multiple, else hands the query on to the outer handler with its own continuation; primes recursing at the bigger world; the outermost a pure handler answering True. (Until 2026-10-21 each was a `through`, a handler into Co of the rest, re-performing Prime outward.) c: a chain of closures (function pointer + environment struct, malloc'd), newest first, test(e) = e % p != 0 && old->fn(old, e). go: a chain of closures, newest first, func(e) = e%p != 0 && old(e). ocaml: OCaml 5 effects: a deep handler per prime (match_with), its arm continue k false or continue k (perform (Prime e)) to the handlers outside. rust: a chain of Box<dyn Fn(i64) -> bool>, each owning the one before, newest first. haskell: a small free monad written in the file (Prime Int (Bool -> k)), an interpreter per prime answering False for a multiple or asking Prime of the interpreters outside and resuming under itself (deep), the outermost answering True. python: a chain of closures, newest first, e % p != 0 and old(e) (the recursion limit raised). node: a chain of arrow functions, newest first, e % p !== 0 && old(e). java: a chain of LongPredicate lambdas, newest first, e % p != 0 && old.test(e). koka: Koka effect handlers: a handler per prime, its tail-resumptive `fun prime(e)` clause answering False or asking prime(e) of the handlers outside. swift: a chain of escaping closures, newest first, e % p != 0 && old(e). racket: delimited continuations: a prompt per prime; prime(e) captures the composable continuation and aborts to the nearest prompt, whose handler answers or asks (prime e) of the prompts outside, then resumes under its prompt again. erlang: a chain of funs, newest first, E rem P =/= 0 andalso Old(E).",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "a Prime effect; each prime's handler extends the handler outside it (co.within): its arm answers False for a multiple, else hands the query on to the outer handler with its own continuation; primes recursing at the bigger world; the outermost a pure handler answering True. (Until 2026-10-21 each was a `through`, a handler into Co of the rest, re-performing Prime outward.)"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "a chain of closures (function pointer + environment struct, malloc'd), newest first, test(e) = e % p != 0 && old->fn(old, e)."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "a chain of closures, newest first, func(e) = e%p != 0 && old(e)."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "OCaml 5 effects: a deep handler per prime (match_with), its arm continue k false or continue k (perform (Prime e)) to the handlers outside."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "a chain of Box<dyn Fn(i64) -> bool>, each owning the one before, newest first."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "a small free monad written in the file (Prime Int (Bool -> k)), an interpreter per prime answering False for a multiple or asking Prime of the interpreters outside and resuming under itself (deep), the outermost answering True."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "a chain of closures, newest first, e % p != 0 and old(e) (the recursion limit raised)."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "a chain of arrow functions, newest first, e % p !== 0 && old(e)."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "a chain of LongPredicate lambdas, newest first, e % p != 0 && old.test(e)."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "Koka effect handlers: a handler per prime, its tail-resumptive `fun prime(e)` clause answering False or asking prime(e) of the handlers outside."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "a chain of escaping closures, newest first, e % p != 0 && old(e)."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "delimited continuations: a prompt per prime; prime(e) captures the composable continuation and aborts to the nearest prompt, whose handler answers or asks (prime e) of the prompts outside, then resumes under its prompt again."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "a chain of funs, newest first, E rem P =/= 0 andalso Old(E)."
+    }
+  }
+}

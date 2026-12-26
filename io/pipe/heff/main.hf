@@ -1,0 +1,63 @@
+-- pipe: stdin to stdout, a line at a time: each line as "N\tLINE\n", N
+-- its number from 1, LINE with a-z made A-Z.  stdin is read a line at a
+-- time (std.file's foldStdinLines, the standard input a port of its
+-- own, a chunk of 64 KiB and a line held), and what is written is
+-- gathered into pieces of 64 KiB, each one `write`.
+module main
+
+import co
+import custodian
+import exception
+import std.file as File
+import std.io
+import std.filesystem
+import uint8 as UInt8
+import string as String
+
+-- (bytes `i` to `j` of `s`, a-z made A-Z, after `acc`)
+upper : String -> Int -> Int -> String -> String
+upper s i j acc = Id.run do
+  let mut out = acc
+  for k in range i (j - 1) do
+    let b = String.byteAt k s
+    out :=
+      out ^ String.fromByte (UInt8.fromInt (if b >= 97 && b <= 122 then b - 32 else b))
+  out
+
+-- (the lines so far: the next one's number, and what is gathered to write)
+data Gathered = MkGathered Int String
+
+-- (a line numbered and gathered, what is gathered written once it grows
+-- past 64 KiB)
+pump : {e : HFunctor} -> {{io : stdio <: e}} -> Gathered -> String -> Co e Gathered
+pump (MkGathered no acc) line = do
+  let out = upper line 0 (strLength line) (acc ^ show no ^ "\t") ^ "\n"
+  if strLength out >= 65536
+    then do
+      write out
+      pure (MkGathered (no + 1) "")
+    else pure (MkGathered (no + 1) out)
+
+-- (what is gathered at the end written)
+flushed : {e : HFunctor} -> {{io : stdio <: e}} -> Gathered -> Co e Unit
+flushed (MkGathered no acc) = write acc
+
+program : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{disk : filesystem <: e}}
+        -> {{ex : exception FileError <: e}}
+        -> {{cu : custodian <: e}}
+        -> Co e Unit
+program = do
+  g <- File.foldStdinLines (MkGathered 1 "") pump
+  flushed g
+
+-- (a failure to read said)
+said : {e : HFunctor} -> {{io : stdio <: e}} -> Either FileError Unit -> Co e Unit
+said (Right u) = pure u
+said (Left err) = printErr (show err)
+
+main : Co (stdio <+> filesystem <+> custodian) Unit
+main = do
+  r <- Either.run FileError program
+  said r

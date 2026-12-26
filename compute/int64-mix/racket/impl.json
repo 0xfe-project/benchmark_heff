@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "exact integers (bignums past 2^60): each product computed exactly, masked to 64 bits and made signed again so arithmetic-shift is Int64's shift right: Racket has no fixed-width Int64."
+  }
+}

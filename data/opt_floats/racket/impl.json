@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "the maybe is #f or a flonum (Racket's idiom), the either left/right structs; the Int64 LCG on exact integers wrapped by bitwise-and/xor (bignums: fixnums are 61-bit), the floats flonum ops."
+  }
+}

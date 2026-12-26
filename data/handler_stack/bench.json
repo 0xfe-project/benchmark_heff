@@ -1,0 +1,43 @@
+{
+  "name": "handler_stack",
+  "category": "effects",
+  "description": "30M steps with four effects stacked: reader (ask 7), writer (tell, summed), state (Int), exceptions (throw/catch); acc, final state, sum told.",
+  "expect": "acc 23076372\nstate 712934\ntold 1499271941910",
+  "note": "heff: four handlers stacked: reader peeled by co.through, writer and state each by a hand-written state-passing layer into Co of the rest (re-performing the others' operations), exception last by a pure handler. c/go/rust: a context struct (k, state, told) passed by pointer + error code / error / Result (step and guard noinline). ocaml: OCaml 5 effects, three deep handlers stacked (Ask, Tell, Get/Put; writer and state passing their value as functions) + native exceptions. haskell: mtl ReaderT Int (WriterT(CPS) (Sum Int) (StateT Int (Except Int))). python/node/java: a context object passed along + an exception class thrown by guarded and caught in step.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

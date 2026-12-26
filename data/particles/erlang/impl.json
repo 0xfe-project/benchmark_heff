@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "immutable #p{} records in a list, lists:map each step, each change a record update P#p{..} (a new tuple); GC'd."}}

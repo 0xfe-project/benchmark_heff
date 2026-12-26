@@ -1,0 +1,43 @@
+{
+  "name": "int64_tree",
+  "category": "allocation",
+  "description": "data Tree = Leaf | Node Tree Int64 Tree, an unbalanced binary search tree: 1,000,000 keys inserted, each the next of a wrapping 64-bit LCG (x*6364136223846793005 + 1442695040888963407) from x = 1, so nearly every key is over 62 bits; then the 1,000,000 keys of that sequence and of the one from x = 2 looked for, the found ones counted; and the keys summed (wrapping). Prints the count and the sum.",
+  "expect": "check 1000000 -8431099974678950880",
+  "note": "heff: a data type with an Int64 field, insert by path copying (cells reused in place where unshared). c: malloc'd nodes, inserted in place. go: GC'd pointer nodes, in place. rust: Option<Box<Node>>, in place. ocaml: immutable variant, path copying, each Int64 key boxed. haskell: strict fields with the Int64 key unpacked, path copying. python: __slots__ nodes in place, keys masked to signed 64 bits. node: object nodes in place, BigInt keys (BigInt.asIntN). java: Node objects in place, long keys.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c -lm",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

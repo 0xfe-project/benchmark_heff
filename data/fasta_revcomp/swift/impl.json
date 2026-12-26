@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "[UInt8] buffers appended to, a struct LCG (UInt32), the reverse-complement through a 256-entry table walking each record's sequence backwards in lines of 60; Adler-32 written by hand."
+  }
+}

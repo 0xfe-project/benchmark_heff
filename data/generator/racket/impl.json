@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "delimited continuations: yield captures the composable continuation up to a prompt tag and aborts to it with the value, the prompt's handler builds a lazy stream (value . resume), resume reinstating the continuation under a fresh prompt (like OCaml's Yield handled into Seq.t); racket/generator was about 4x slower here."
+  }
+}

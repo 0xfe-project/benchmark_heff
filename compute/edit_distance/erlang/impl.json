@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main",
+    "note": "Two rows as lists: each row is a new list built from the previous one by body recursion (like haskell's scanl), the strings are lists of characters."
+  }
+}

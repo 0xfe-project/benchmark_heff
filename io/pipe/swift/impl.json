@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift < ../.data/pipe.txt | cksum",
+    "note": "the same line reader over FileHandle.standardInput (64 KiB reads); output gathered in a [UInt8] and written to FileHandle.standardOutput every 64 KiB."
+  }
+}

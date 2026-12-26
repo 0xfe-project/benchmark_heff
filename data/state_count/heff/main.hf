@@ -1,0 +1,40 @@
+-- state_count: a loop of N steps in the State effect (lib/state.hf), each
+-- step `s <- get; put ((s * 31 + i) % 1000003)`, from state 1; the final
+-- state.  Handled by a state-passing handler (Int -> Pair a Int).
+module main
+
+import co
+import state
+import std.io
+
+n : Int
+n = 80000000
+
+counting : {e : HFunctor} -> {{st : state Int <: e}} -> Int -> Co e Int
+counting count = do
+  for i in range 0 (count - 1) do
+    s <- get
+    put ((s * 31 + i) % 1000003)
+  get
+
+data Out a = MkOut a Int
+
+passing : Handler (state Int)
+passing =
+  { M = \a -> Int -> Out a
+  , ret = \x s -> MkOut x s
+  , bind = \m k s -> case m s of
+      MkOut x s2 -> k x s2
+  , malg = \p s -> case p of
+      Get k -> MkOut (k s) s
+      Put st x -> MkOut x st
+  }
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> Out Int -> Co e Unit
+report (MkOut x s) = print ("state " ^ show x)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = report (handle passing (counting (st := here (state Int)) n) 1)
+
+main : Co stdio Unit
+main = program (io := here stdio)

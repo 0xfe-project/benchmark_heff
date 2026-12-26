@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "three deep handlers stacked, built from delimited continuations (a prompt tag per effect: call-with-composable-continuation + abort-current-continuation to perform, call-with-continuation-prompt to handle and resume): reader, writer and state, the last two passing their value as a function like OCaml's; exceptions are Racket's raise / with-handlers."
+  }
+}

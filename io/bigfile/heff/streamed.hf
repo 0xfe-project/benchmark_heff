@@ -1,0 +1,135 @@
+-- bigfile, streamed: a 256 MiB file read a mebibyte at a time
+-- (std.file's open files), its bytes summed and its newlines
+-- counted, each chunk written to another file as it is read; that read
+-- back beside the first, chunk by chunk, and compared; the copy
+-- removed.  `main IN OUT`.
+module streamed
+
+import bytes as Bytes
+import co
+import custodian
+import exception
+import resource
+import std.file as File
+import std.io
+import std.filesystem
+import std.path
+import std.process as Process
+import uint8 as UInt8
+import string as String
+
+type Tally = { size : Int, sum : Int, lines : Int }
+
+-- (how much is read at a time)
+chunk : Int
+chunk = 1048576
+
+-- (the bytes of `b` added to the tally)
+scan : Bytes -> Tally -> Tally
+scan b t = Id.run do
+  let n = Bytes.length b
+  let mut acc = t.sum
+  let mut nl = t.lines
+  for i in range 0 (n - 1) do
+    let x = UInt8.toInt (Bytes.bytesAt b i)
+    acc := acc + x
+    if x == 10 then nl := nl + 1
+  ({ size = t.size + n, sum = acc, lines = nl } : Tally)
+
+-- (`from` tallied and written to `to`)
+tallyCopy : {e : HFunctor}
+          -> {{disk : filesystem <: e}}
+          -> {{ex : exception FileError <: e}}
+          -> File
+          -> File
+          -> Co e Tally
+tallyCopy from to = do
+  let mut t : Tally = { size = 0, sum = 0, lines = 0 }
+  while True do
+    b <- File.readChunk from chunk
+    if Bytes.length b == 0 then break
+    File.writeBytes to b
+    t := scan b t
+  pure t
+
+-- (two chunks read: whether the two are the same, or nothing yet, the
+-- chunks the same and more to come)
+compared : Bytes -> Bytes -> Maybe Bool
+compared p q =
+  if not (p == q) then Just False
+  else if Bytes.length p == 0 then Just True
+  else Nothing
+
+-- (what is left of the two the same, chunk by chunk)
+same : {e : HFunctor}
+     -> {{disk : filesystem <: e}}
+     -> {{ex : exception FileError <: e}}
+     -> File
+     -> File
+     -> Co e Bool
+same a b = do
+  while True do
+    x <- File.readChunk a chunk
+    y <- File.readChunk b chunk
+    case compared x y of
+      Just verdict -> return verdict
+      Nothing -> continue
+  pure False
+
+report : Tally -> Bool -> String
+report t ok =
+  "bytes "
+  ^ show t.size
+  ^ " lines "
+  ^ show t.lines
+  ^ " sum "
+  ^ show t.sum
+  ^ " copy "
+  ^ (if ok then "ok" else "differs")
+
+-- (each file held by a `with`, closed as it ends; one that does not open
+-- or close is thrown)
+copyCheck : {e : HFunctor}
+          -> {{io : stdio <: e}}
+          -> {{disk : filesystem <: e}}
+          -> {{ex : exception FileError <: e}}
+          -> {{cu : custodian <: e}}
+          -> String
+          -> String
+          -> Co e Unit
+copyCheck input output = do
+  said <-
+    with from := File.open (parse input) do
+      t <-
+        with to := File.open (access := Write { exists = Truncate }) (parse output) do
+          tallyCopy from to
+      back <- File.seek from FromStart 0
+      ok <-
+        with again := File.open (parse output) do
+          same from again
+      pure (report t ok)
+  remove (parse output)
+  print said
+
+program : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{disk : filesystem <: e}}
+        -> {{ex : exception FileError <: e}}
+        -> {{pr : Process.process <: e}}
+        -> {{cu : custodian <: e}}
+        -> Co e Unit
+program = do
+  argv <- Process.args
+  case argv of
+    (i :: o :: _) -> copyCheck i o
+    _ -> print "main IN OUT"
+
+-- (a file that did not open or close: the program abandoned)
+must : Either FileError Unit -> Co (stdio <+> filesystem <+> Process.process <+> custodian) Unit
+must (Right u) = pure u
+must (Left err) = abandon
+
+main : Co (stdio <+> filesystem <+> Process.process <+> custodian) Unit
+main = do
+  r <- Either.run FileError program
+  must r

@@ -1,0 +1,63 @@
+-- spectral_norm: the benchmarks game's spectral-norm, N = 2500: 10 rounds
+-- of u <- AtA v, v <- AtA u from u = 1, A(i,j) = 1 / ((i+j)(i+j+1)/2 + i + 1),
+-- each sum over j in order; prints round(sqrt(u.v / v.v) * 1e9).  The
+-- vectors are flat arrays of Float64, each product a new one, filled in
+-- place.
+module main
+
+import co
+import std.io
+import array as Array
+import array.unsafe as Unsafe
+
+n : Int
+n = 2500
+
+a : Int -> Int -> Float64
+a i j = 1.0 /. toFloat ((i + j) * (i + j + 1) / 2 + i + 1)
+
+at : Array Float64 -> Int -> Float64
+at v i = fromMaybe 0.0 (Array.index i v)
+
+av : Array Float64 -> Array Float64
+av v = Id.run do
+  let mut out = Array.replicate n 0.0
+  for i in range 0 (n - 1) do
+    let mut s = 0.0
+    for j in range 0 (n - 1) do
+      s := s + a i j * at v j
+    out := Unsafe.set i s out
+  out
+
+atv : Array Float64 -> Array Float64
+atv v = Id.run do
+  let mut out = Array.replicate n 0.0
+  for i in range 0 (n - 1) do
+    let mut s = 0.0
+    for j in range 0 (n - 1) do
+      s := s + a j i * at v j
+    out := Unsafe.set i s out
+  out
+
+atav : Array Float64 -> Array Float64
+atav v = atv (av v)
+
+spectral : Int -> Int
+spectral size = Id.run do
+  let mut u = Array.replicate size 1.0
+  let mut v = Array.replicate size 0.0
+  for k in range 1 10 do
+    v := atav u
+    u := atav v
+  let mut vbv = 0.0
+  let mut vv = 0.0
+  for i in range 0 (size - 1) do
+    vbv := vbv + at u i * at v i
+    vv := vv + at v i * at v i
+  floor (sqrt (vbv /. vv) * 1000000000.0 + 0.5)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (show (spectral n))
+
+main : Co stdio Unit
+main = program (io := here stdio)

@@ -1,0 +1,73 @@
+{
+  "name": "graphemes",
+  "category": "string",
+  "description": "Read a 32 MiB generated UTF-8 text (input.txt: ASCII, precomposed and decomposed Latin, Greek, Cyrillic, Hangul, CJK, emoji with skin tones, ZWJ sequences, keycaps and flags), split it into lines and words, each word into its grapheme clusters (UAX #29 where the standard library has it, else a rule equal to it on this text), count the clusters, scalars and each distinct cluster (a map keyed by the cluster's string), reverse each word by clusters, and hash the reversed text's scalars ((h*31+cp) mod 1e9+7).",
+  "expect": "lines 232562\nwords 3639514\ngraphemes 18268347\nscalars 19802479\ndistinct 79\nmaxcount 1215852\nhash 422486334",
+  "note": "heff-c: a byte loop over the text finding words, runeAt over each word with the restricted rule, each cluster counted in std.hashtable (open addressing) by HashTable.updateBy with a HashMap.slice of the text (a view, hashed and compared in place, as rust's &str keys are), made a string only when first inserted; the word's cluster starts consed last first and its clusters (strSlice) appended by them to a reversed text grown in place by ^, then hashed by runeAt. Until 2026-10-22: each cluster a strSlice counted in std.hashmap's HashMap String Int (a HAMT), the word's cluster strings consed and joined (joinWith) into the reversed text. c: a hand-written UTF-8 decoder and the restricted rule over the bytes, clusters counted in an open-addressing FNV hash table keyed by slices of the input, each word's clusters memcpy'd in reverse order into an output buffer, hashed by decoding it. go: strings.Split into lines and words, range over each word's runes with the restricted rule, clusters as substrings counted in a map[string]int, written in reverse into a strings.Builder, the result ranged over by rune for the hash. ocaml: String.split_on_char into lines and words, String.get_utf_8_uchar over each word with the restricted rule, clusters (String.sub) counted in a Hashtbl, each word's clusters List.rev'd into a Buffer, the result decoded again for the hash. rust: str::lines and split(' '), char_indices() over each word with the restricted rule, clusters as &str slices counted in a HashMap<&str, u64>, pushed in reverse into a String, hashed over its chars(). haskell: the file read as UTF-8 (hSetEncoding h utf8, lazy hGetContents), lines and words into Strings, a recursive grouping function over each word's [Char] (the restricted rule), the cluster Strings counted in a Data.Map.Strict by insertWith; one foldl' over the lines, each line reversed (concat . reverse per word, unwords) and hashed as it is made, so the text streams. python: str.split into lines and words, a loop over each word's characters with the restricted rule building cluster strs, counted in a dict, ''.join(reversed(g)) per word, the reversed text joined and hashed over ord() of its characters. node: String split into lines and words, Intl.Segmenter(undefined, {granularity: 'grapheme'}) (ICU's UAX #29) per word, clusters counted in a Map keyed by the cluster strings, reversed and joined into the reversed text, hashed over codePointAt of its for-of code points. java: String.split into lines and words, java.text.BreakIterator.getCharacterInstance() per word (UAX #29 extended clusters since JDK 20; chosen over Pattern \\X), clusters (substring) counted in a HashMap<String, Integer> by merge, appended in reverse to a StringBuilder, hashed over its code points. koka: std split into lines and words, each word's chars (s.list) grouped by a recursive function (the restricted rule: std/text/unicode's graphemes joins only combining marks), the cluster strings counted in a persistent AVL map written here (std has none), reversed and joined per word, the lines joined and hashed over the chars. swift: split(separator:) into lines and words (Substrings), each word's Characters (Swift's own UAX #29 clusters) counted in a Dictionary<Character, Int> and its scalars by ch.unicodeScalars.count, String(word.reversed()) appended to the reversed text, hashed over its unicodeScalars; Character hashing and equality are by canonical equivalence (normalized), which the vocabulary is chosen not to exercise. racket: file->string, string-split into lines and words, string-grapheme-span (Racket's UAX #29) per word, clusters (substring) counted in a mutable equal?-hash by hash-update!, written in reverse to a string port, hashed over in-string of the result. erlang: the file as one binary, binary:split into lines and words, string:to_graphemes/1 per word (UAX #29; a cluster is a code point or a list of them), counted in a map by maps:update_with, lists:reverse per word into an iolist made a binary by unicode:characters_to_binary, hashed by a <<C/utf8>> match loop.",
+  "setup": "python3 ../../inputs.py graphemes input.txt 33554432",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "a byte loop over the text finding words, runeAt over each word with the restricted rule, each cluster counted in std.hashtable (open addressing) by HashTable.updateBy with a HashMap.slice of the text (a view, hashed and compared in place, as rust's &str keys are), made a string only when first inserted; the word's cluster starts consed last first and its clusters (strSlice) appended by them to a reversed text grown in place by ^, then hashed by runeAt. Until 2026-10-22: each cluster a strSlice counted in std.hashmap's HashMap String Int (a HAMT), the word's cluster strings consed and joined (joinWith) into the reversed text."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "a hand-written UTF-8 decoder and the restricted rule over the bytes, clusters counted in an open-addressing FNV hash table keyed by slices of the input, each word's clusters memcpy'd in reverse order into an output buffer, hashed by decoding it."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "strings.Split into lines and words, range over each word's runes with the restricted rule, clusters as substrings counted in a map[string]int, written in reverse into a strings.Builder, the result ranged over by rune for the hash."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "String.split_on_char into lines and words, String.get_utf_8_uchar over each word with the restricted rule, clusters (String.sub) counted in a Hashtbl, each word's clusters List.rev'd into a Buffer, the result decoded again for the hash."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "str::lines and split(' '), char_indices() over each word with the restricted rule, clusters as &str slices counted in a HashMap<&str, u64>, pushed in reverse into a String, hashed over its chars()."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "the file read as UTF-8 (hSetEncoding h utf8, lazy hGetContents), lines and words into Strings, a recursive grouping function over each word's [Char] (the restricted rule), the cluster Strings counted in a Data.Map.Strict by insertWith; one foldl' over the lines, each line reversed (concat . reverse per word, unwords) and hashed as it is made, so the text streams."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "str.split into lines and words, a loop over each word's characters with the restricted rule building cluster strs, counted in a dict, ''.join(reversed(g)) per word, the reversed text joined and hashed over ord() of its characters."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "String split into lines and words, Intl.Segmenter(undefined, {granularity: 'grapheme'}) (ICU's UAX #29) per word, clusters counted in a Map keyed by the cluster strings, reversed and joined into the reversed text, hashed over codePointAt of its for-of code points."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "String.split into lines and words, java.text.BreakIterator.getCharacterInstance() per word (UAX #29 extended clusters since JDK 20; chosen over Pattern \\X), clusters (substring) counted in a HashMap<String, Integer> by merge, appended in reverse to a StringBuilder, hashed over its code points."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "std split into lines and words, each word's chars (s.list) grouped by a recursive function (the restricted rule: std/text/unicode's graphemes joins only combining marks), the cluster strings counted in a persistent AVL map written here (std has none), reversed and joined per word, the lines joined and hashed over the chars."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "split(separator:) into lines and words (Substrings), each word's Characters (Swift's own UAX #29 clusters) counted in a Dictionary<Character, Int> and its scalars by ch.unicodeScalars.count, String(word.reversed()) appended to the reversed text, hashed over its unicodeScalars; Character hashing and equality are by canonical equivalence (normalized), which the vocabulary is chosen not to exercise."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "file->string, string-split into lines and words, string-grapheme-span (Racket's UAX #29) per word, clusters (substring) counted in a mutable equal?-hash by hash-update!, written in reverse to a string port, hashed over in-string of the result."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "the file as one binary, binary:split into lines and words, string:to_graphemes/1 per word (UAX #29; a cluster is a code point or a list of them), counted in a map by maps:update_with, lists:reverse per word into an iolist made a binary by unicode:characters_to_binary, hashed by a <<C/utf8>> match loop."
+    }
+  }
+}

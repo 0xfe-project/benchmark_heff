@@ -1,0 +1,8 @@
+-- simplify's kernel as a benchmark: 300 trees of depth 14.
+module benchmarks
+
+import bench as Bench
+import main
+
+simplifies : Bench.Bench
+simplifies = Bench.group "simplify" [Bench.bench "300" (\runs -> Bench.times runs (\i -> strLength (summary (Bench.keep 300) depth)))]

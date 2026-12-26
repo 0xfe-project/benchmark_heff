@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "String(decoding:as: UTF8.self) once (validated), then a for-in over its unicodeScalars view (the code points; Swift's Characters would be grapheme clusters)."
+  }
+}

@@ -1,0 +1,50 @@
+-- mandelbrot-f32: mandelbrot's escape times in single precision -- every
+-- operation of `Float32`, rounded to it -- over a SIZE x SIZE grid of
+-- [-1.5, 0.5] x [-1, 1], at most MAXITER iterations; prints the sum of
+-- the iteration counts.
+module main
+
+import co
+import std.io
+import float32 as Float32
+
+size : Int
+size = 1600
+
+maxIter : Int
+maxIter = 200
+
+escape : Float32 -> Float32 -> Int
+escape cr ci = Id.run do
+  let mut zr : Float32 = 0.0
+  let mut zi : Float32 = 0.0
+  let mut tr : Float32 = 0.0
+  let mut ti : Float32 = 0.0
+  let mut i = 0
+  while i < maxIter && tr + ti <= 4.0 do
+    zi := 2.0 * zr * zi + ci
+    zr := tr - ti + cr
+    tr := zr * zr
+    ti := zi * zi
+    i := i + 1
+  i
+
+-- (2 * k / side - off, each step a Float32's)
+coord : Int -> Int -> Float32 -> Float32
+coord side k off = 2.0 * Float32.fromInt k /. Float32.fromInt side - off
+
+-- (the escape times of a `side` x `side` grid, added up)
+total : Int -> Int
+total side = Id.run do
+  let mut acc = 0
+  for y in range 0 (side - 1) do
+    let ci = coord side y 1.0
+    for x in range 0 (side - 1) do
+      acc := acc + escape (coord side x 1.5) ci
+  acc
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (show (total size))
+
+main : Co stdio Unit
+main = program (io := here stdio)

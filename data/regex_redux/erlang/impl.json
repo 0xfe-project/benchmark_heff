@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "OTP's re module (PCRE) on binaries: re:compile once per pattern, re:run with global to count, re:replace with global and {return, binary} for the substitutions."}}

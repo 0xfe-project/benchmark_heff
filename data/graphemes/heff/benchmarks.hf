@@ -1,0 +1,66 @@
+-- graphemes' kernel as a benchmark: a generated text of 4 MiB split into
+-- words and grapheme clusters, the clusters counted, each word reversed by
+-- clusters and the reversed text hashed (input.txt is 32 MiB: it cannot
+-- be read by a benchmark, which has no effects but checking's).
+module benchmarks
+
+import array as Array
+import bench as Bench
+import std.hashtable as HashTable
+import main
+import string as String
+
+-- (a text of about `size` bytes, not input.txt but of its kinds of
+-- clusters -- ASCII, precomposed and decomposed Latin, Greek, Cyrillic,
+-- Hangul, CJK, emoji with skin tones, ZWJ sequences, keycaps, flags --
+-- picked by MINSTD from 42, a newline after every twelfth)
+text : Int -> String
+text size = Id.run do
+  let words =
+    Array.fromList
+      [ "co"
+      , "wonegoba"
+      , "soweh"
+      , "çøbåzo"
+      , "koe\u{301}ona\u{308}lu\u{301}"
+      , "🚀ov"
+      , "βδωπδδαα"
+      , "мяя"
+      , "한국어"
+      , "書語語書水字書"
+      , "👍🏽i"
+      , "h👨\u{200D}👩\u{200D}👧fi🇫🇷i"
+      , "🇯🇵🇹🇼e"
+      , "vo\u{302}\u{323}la"
+      , "❤\u{FE0F}o👩\u{200D}💻"
+      , "p1\u{FE0F}\u{20E3}l"
+      , "buf🏳\u{FE0F}\u{200D}🌈ah"
+      , "gibozif"
+      ]
+  let mut x = 42
+  let mut k = 0
+  let mut out = ""
+  while strLength out < size do
+    x := (x * 48271) % 2147483647
+    k := k + 1
+    out :=
+      out
+      ^ fromMaybe "" (Array.index (x % Array.length words) words)
+      ^ (if k % 12 == 0 then "\n" else " ")
+  out ^ "\n"
+
+-- (the program's work: the clusters counted, the reversed text hashed)
+kernel : String -> Int
+kernel s = case scan s of
+  MkTally lines words graphemes scalars m out ->
+    graphemes + HashTable.size m + hashed out
+
+segmenting : Bench.Bench
+segmenting =
+  Bench.group
+    "graphemes"
+    [ Bench.bench
+      "4MiB"
+      (let t = text 4194304
+       in \runs -> Bench.times runs (\i -> kernel (Bench.keep t)))
+    ]

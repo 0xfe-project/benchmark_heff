@@ -1,0 +1,15 @@
+-- opt_floats' kernel as a benchmark: STEPS steps, each a `Maybe` and an
+-- `Either` made and taken apart.
+module benchmarks
+
+import bench as Bench
+import main
+
+options : Bench.Bench
+options =
+  Bench.group
+    "opt_floats"
+    [ Bench.bench
+      "50M"
+      (\runs -> Bench.times runs (\i -> totals (Bench.keep steps)))
+    ]

@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main",
+    "note": "Erlang integers are unbounded: x is wrapped by band 2^64-1 after each multiply-add (a bignum above 2^59) and read as signed for the arithmetic bsr; acc stays a signed 64-bit value."
+  }
+}

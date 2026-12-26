@@ -1,0 +1,3854 @@
+{
+  "meta": {
+    "started": "2026-10-12T09:16:29.020Z",
+    "load_start": "{ 8.42 8.76 9.79 }",
+    "heff": "~/heff/.heff/out/heff",
+    "cap_secs": 20,
+    "timeout_secs": 180,
+    "method": "1 warm-up (discarded) + 3 timed runs, median; warm-up > cap: 1 timed run. cpu = user+sys of /usr/bin/time -p (children included).",
+    "finished": "2026-10-12T09:30:27.862Z",
+    "load_end": "{ 15.77 18.62 14.36 }",
+    "heff_commit": "0ff34b09",
+    "heffc_rerun": {
+      "commit": "2bdd2352",
+      "file": "warm-2026-10-12-heffc-2bdd2352.json",
+      "started": "2026-10-12T09:31:36.275Z",
+      "load_start": "{ 17.72 18.40 14.57 }",
+      "load_end": "{ 19.20 20.78 16.75 }"
+    }
+  },
+  "results": [
+    {
+      "bench": "fib",
+      "impl": "heff-c",
+      "wall_median": 0.637,
+      "cpu_median": 0.36,
+      "walls": [
+        0.484,
+        0.656,
+        0.637
+      ],
+      "cpus": [
+        0.33,
+        0.36,
+        0.4
+      ],
+      "warmup_wall": 0.974,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "fib",
+      "impl": "c",
+      "wall_median": 0.401,
+      "cpu_median": 0.21,
+      "walls": [
+        0.223,
+        0.498,
+        0.401
+      ],
+      "cpus": [
+        0.2,
+        0.23,
+        0.21
+      ],
+      "warmup_wall": 0.291,
+      "status": "PASS"
+    },
+    {
+      "bench": "fib",
+      "impl": "go",
+      "wall_median": 0.347,
+      "cpu_median": 0.29,
+      "walls": [
+        0.386,
+        0.303,
+        0.347
+      ],
+      "cpus": [
+        0.29,
+        0.28,
+        0.29
+      ],
+      "warmup_wall": 0.328,
+      "status": "PASS"
+    },
+    {
+      "bench": "fib",
+      "impl": "ocaml",
+      "wall_median": 0.333,
+      "cpu_median": 0.31,
+      "walls": [
+        0.333,
+        0.308,
+        0.346
+      ],
+      "cpus": [
+        0.31,
+        0.29,
+        0.32
+      ],
+      "warmup_wall": 0.365,
+      "status": "PASS"
+    },
+    {
+      "bench": "fib",
+      "impl": "rust",
+      "wall_median": 0.243,
+      "cpu_median": 0.22,
+      "walls": [
+        0.228,
+        0.243,
+        0.271
+      ],
+      "cpus": [
+        0.22,
+        0.22,
+        0.25
+      ],
+      "warmup_wall": 0.275,
+      "status": "PASS"
+    },
+    {
+      "bench": "fib",
+      "impl": "haskell",
+      "wall_median": 0.308,
+      "cpu_median": 0.29,
+      "walls": [
+        0.308,
+        0.308,
+        0.436
+      ],
+      "cpus": [
+        0.29,
+        0.29,
+        0.37
+      ],
+      "warmup_wall": 0.335,
+      "status": "PASS"
+    },
+    {
+      "bench": "int-int64-mixed",
+      "impl": "heff-c",
+      "wall_median": 0.418,
+      "cpu_median": 0.4,
+      "walls": [
+        0.355,
+        0.418,
+        0.577
+      ],
+      "cpus": [
+        0.34,
+        0.4,
+        0.49
+      ],
+      "warmup_wall": 0.576,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "int-int64-mixed",
+      "impl": "c",
+      "wall_median": 0.27,
+      "cpu_median": 0.25,
+      "walls": [
+        0.256,
+        0.358,
+        0.27
+      ],
+      "cpus": [
+        0.24,
+        0.27,
+        0.25
+      ],
+      "warmup_wall": 0.478,
+      "status": "PASS"
+    },
+    {
+      "bench": "int-int64-mixed",
+      "impl": "go",
+      "wall_median": 0.299,
+      "cpu_median": 0.25,
+      "walls": [
+        0.247,
+        0.299,
+        0.318
+      ],
+      "cpus": [
+        0.23,
+        0.25,
+        0.28
+      ],
+      "warmup_wall": 0.502,
+      "status": "PASS"
+    },
+    {
+      "bench": "int-int64-mixed",
+      "impl": "ocaml",
+      "wall_median": 0.344,
+      "cpu_median": 0.32,
+      "walls": [
+        0.335,
+        0.395,
+        0.344
+      ],
+      "cpus": [
+        0.31,
+        0.32,
+        0.32
+      ],
+      "warmup_wall": 0.552,
+      "status": "PASS"
+    },
+    {
+      "bench": "int-int64-mixed",
+      "impl": "rust",
+      "wall_median": 0.269,
+      "cpu_median": 0.25,
+      "walls": [
+        0.282,
+        0.269,
+        0.259
+      ],
+      "cpus": [
+        0.26,
+        0.25,
+        0.24
+      ],
+      "warmup_wall": 0.466,
+      "status": "PASS"
+    },
+    {
+      "bench": "int-int64-mixed",
+      "impl": "haskell",
+      "wall_median": 0.291,
+      "cpu_median": 0.27,
+      "walls": [
+        0.291,
+        0.284,
+        0.381
+      ],
+      "cpus": [
+        0.27,
+        0.25,
+        0.32
+      ],
+      "warmup_wall": 0.361,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-bits",
+      "impl": "heff-c",
+      "wall_median": 0.256,
+      "cpu_median": 0.23,
+      "walls": [
+        0.212,
+        0.268,
+        0.256
+      ],
+      "cpus": [
+        0.2,
+        0.24,
+        0.23
+      ],
+      "warmup_wall": 0.417,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "int64-bits",
+      "impl": "c",
+      "wall_median": 0.219,
+      "cpu_median": 0.21,
+      "walls": [
+        0.223,
+        0.219,
+        0.208
+      ],
+      "cpus": [
+        0.21,
+        0.21,
+        0.2
+      ],
+      "warmup_wall": 0.443,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-bits",
+      "impl": "go",
+      "wall_median": 0.367,
+      "cpu_median": 0.35,
+      "walls": [
+        0.322,
+        0.367,
+        0.437
+      ],
+      "cpus": [
+        0.31,
+        0.35,
+        0.41
+      ],
+      "warmup_wall": 0.578,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-bits",
+      "impl": "ocaml",
+      "wall_median": 0.534,
+      "cpu_median": 0.5,
+      "walls": [
+        0.551,
+        0.534,
+        0.454
+      ],
+      "cpus": [
+        0.52,
+        0.5,
+        0.44
+      ],
+      "warmup_wall": 0.668,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-bits",
+      "impl": "rust",
+      "wall_median": 0.21,
+      "cpu_median": 0.2,
+      "walls": [
+        0.212,
+        0.21,
+        0.207
+      ],
+      "cpus": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "warmup_wall": 0.43,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-bits",
+      "impl": "haskell",
+      "wall_median": 0.451,
+      "cpu_median": 0.43,
+      "walls": [
+        0.451,
+        0.507,
+        0.443
+      ],
+      "cpus": [
+        0.43,
+        0.47,
+        0.43
+      ],
+      "warmup_wall": 0.531,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-mix",
+      "impl": "heff-c",
+      "wall_median": 0.25,
+      "cpu_median": 0.23,
+      "walls": [
+        0.244,
+        0.253,
+        0.25
+      ],
+      "cpus": [
+        0.23,
+        0.23,
+        0.23
+      ],
+      "warmup_wall": 0.465,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "int64-mix",
+      "impl": "c",
+      "wall_median": 0.214,
+      "cpu_median": 0.2,
+      "walls": [
+        0.212,
+        0.214,
+        0.232
+      ],
+      "cpus": [
+        0.2,
+        0.2,
+        0.21
+      ],
+      "warmup_wall": 0.42,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-mix",
+      "impl": "go",
+      "wall_median": 0.231,
+      "cpu_median": 0.22,
+      "walls": [
+        0.241,
+        0.231,
+        0.221
+      ],
+      "cpus": [
+        0.23,
+        0.22,
+        0.21
+      ],
+      "warmup_wall": 0.48,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-mix",
+      "impl": "ocaml",
+      "wall_median": 0.392,
+      "cpu_median": 0.38,
+      "walls": [
+        0.445,
+        0.392,
+        0.385
+      ],
+      "cpus": [
+        0.41,
+        0.38,
+        0.37
+      ],
+      "warmup_wall": 0.616,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-mix",
+      "impl": "rust",
+      "wall_median": 0.255,
+      "cpu_median": 0.23,
+      "walls": [
+        0.257,
+        0.24,
+        0.255
+      ],
+      "cpus": [
+        0.24,
+        0.23,
+        0.23
+      ],
+      "warmup_wall": 0.472,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-mix",
+      "impl": "haskell",
+      "wall_median": 0.24,
+      "cpu_median": 0.21,
+      "walls": [
+        0.246,
+        0.235,
+        0.24
+      ],
+      "cpus": [
+        0.23,
+        0.21,
+        0.21
+      ],
+      "warmup_wall": 0.274,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot-f32",
+      "impl": "heff-c",
+      "wall_median": 0.486,
+      "cpu_median": 0.47,
+      "walls": [
+        0.44,
+        0.486,
+        0.532
+      ],
+      "cpus": [
+        0.43,
+        0.47,
+        0.51
+      ],
+      "warmup_wall": 0.662,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "mandelbrot-f32",
+      "impl": "c",
+      "wall_median": 0.513,
+      "cpu_median": 0.49,
+      "walls": [
+        0.546,
+        0.513,
+        0.435
+      ],
+      "cpus": [
+        0.51,
+        0.49,
+        0.42
+      ],
+      "warmup_wall": 0.684,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot-f32",
+      "impl": "go",
+      "wall_median": 0.506,
+      "cpu_median": 0.49,
+      "walls": [
+        0.549,
+        0.506,
+        0.459
+      ],
+      "cpus": [
+        0.51,
+        0.49,
+        0.45
+      ],
+      "warmup_wall": 0.741,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot-f32",
+      "impl": "ocaml",
+      "wall_median": 2.995,
+      "cpu_median": 2.98,
+      "walls": [
+        3.001,
+        2.995,
+        2.979
+      ],
+      "cpus": [
+        2.99,
+        2.98,
+        2.97
+      ],
+      "warmup_wall": 3.712,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot-f32",
+      "impl": "rust",
+      "wall_median": 0.424,
+      "cpu_median": 0.41,
+      "walls": [
+        0.423,
+        0.426,
+        0.424
+      ],
+      "cpus": [
+        0.41,
+        0.41,
+        0.41
+      ],
+      "warmup_wall": 0.631,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot-f32",
+      "impl": "haskell",
+      "wall_median": 0.752,
+      "cpu_median": 0.72,
+      "walls": [
+        0.752,
+        0.753,
+        0.752
+      ],
+      "cpus": [
+        0.73,
+        0.72,
+        0.72
+      ],
+      "warmup_wall": 0.772,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot",
+      "impl": "heff-c",
+      "wall_median": 0.425,
+      "cpu_median": 0.41,
+      "walls": [
+        0.425,
+        0.427,
+        0.423
+      ],
+      "cpus": [
+        0.41,
+        0.41,
+        0.41
+      ],
+      "warmup_wall": 0.627,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "mandelbrot",
+      "impl": "c",
+      "wall_median": 0.417,
+      "cpu_median": 0.41,
+      "walls": [
+        0.417,
+        0.417,
+        0.417
+      ],
+      "cpus": [
+        0.41,
+        0.41,
+        0.41
+      ],
+      "warmup_wall": 0.624,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot",
+      "impl": "go",
+      "wall_median": 0.427,
+      "cpu_median": 0.41,
+      "walls": [
+        0.427,
+        0.426,
+        0.428
+      ],
+      "cpus": [
+        0.41,
+        0.41,
+        0.41
+      ],
+      "warmup_wall": 0.655,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot",
+      "impl": "ocaml",
+      "wall_median": 0.553,
+      "cpu_median": 0.54,
+      "walls": [
+        0.553,
+        0.551,
+        0.553
+      ],
+      "cpus": [
+        0.54,
+        0.54,
+        0.54
+      ],
+      "warmup_wall": 0.766,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot",
+      "impl": "rust",
+      "wall_median": 0.418,
+      "cpu_median": 0.41,
+      "walls": [
+        0.418,
+        0.418,
+        0.418
+      ],
+      "cpus": [
+        0.41,
+        0.41,
+        0.41
+      ],
+      "warmup_wall": 0.63,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot",
+      "impl": "haskell",
+      "wall_median": 0.714,
+      "cpu_median": 0.68,
+      "walls": [
+        0.712,
+        0.717,
+        0.714
+      ],
+      "cpus": [
+        0.68,
+        0.69,
+        0.68
+      ],
+      "warmup_wall": 0.724,
+      "status": "PASS"
+    },
+    {
+      "bench": "nbody",
+      "impl": "heff-c",
+      "wall_median": 1.518,
+      "cpu_median": 1.5,
+      "walls": [
+        1.514,
+        1.519,
+        1.518
+      ],
+      "cpus": [
+        1.5,
+        1.5,
+        1.5
+      ],
+      "warmup_wall": 1.723,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "nbody",
+      "impl": "c",
+      "wall_median": 0.329,
+      "cpu_median": 0.32,
+      "walls": [
+        0.329,
+        0.329,
+        0.328
+      ],
+      "cpus": [
+        0.32,
+        0.32,
+        0.32
+      ],
+      "warmup_wall": 0.526,
+      "status": "PASS"
+    },
+    {
+      "bench": "nbody",
+      "impl": "go",
+      "wall_median": 0.353,
+      "cpu_median": 0.34,
+      "walls": [
+        0.354,
+        0.353,
+        0.352
+      ],
+      "cpus": [
+        0.34,
+        0.34,
+        0.34
+      ],
+      "warmup_wall": 0.585,
+      "status": "PASS"
+    },
+    {
+      "bench": "nbody",
+      "impl": "ocaml",
+      "wall_median": 0.347,
+      "cpu_median": 0.34,
+      "walls": [
+        0.347,
+        0.346,
+        0.347
+      ],
+      "cpus": [
+        0.33,
+        0.34,
+        0.34
+      ],
+      "warmup_wall": 0.564,
+      "status": "PASS"
+    },
+    {
+      "bench": "nbody",
+      "impl": "rust",
+      "wall_median": 0.223,
+      "cpu_median": 0.21,
+      "walls": [
+        0.227,
+        0.223,
+        0.221
+      ],
+      "cpus": [
+        0.21,
+        0.21,
+        0.21
+      ],
+      "warmup_wall": 0.44,
+      "status": "PASS"
+    },
+    {
+      "bench": "nbody",
+      "impl": "haskell",
+      "wall_median": 0.62,
+      "cpu_median": 0.59,
+      "walls": [
+        0.624,
+        0.62,
+        0.62
+      ],
+      "cpus": [
+        0.6,
+        0.59,
+        0.59
+      ],
+      "warmup_wall": 0.631,
+      "status": "PASS"
+    },
+    {
+      "bench": "primes",
+      "impl": "heff-c",
+      "wall_median": 1.017,
+      "cpu_median": 1,
+      "walls": [
+        1.182,
+        1.001,
+        1.017
+      ],
+      "cpus": [
+        1.06,
+        0.99,
+        1
+      ],
+      "warmup_wall": 1.259,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "primes",
+      "impl": "c",
+      "wall_median": 0.444,
+      "cpu_median": 0.43,
+      "walls": [
+        0.444,
+        0.443,
+        0.444
+      ],
+      "cpus": [
+        0.43,
+        0.43,
+        0.43
+      ],
+      "warmup_wall": 0.647,
+      "status": "PASS"
+    },
+    {
+      "bench": "primes",
+      "impl": "go",
+      "wall_median": 0.359,
+      "cpu_median": 0.35,
+      "walls": [
+        0.358,
+        0.359,
+        0.361
+      ],
+      "cpus": [
+        0.35,
+        0.35,
+        0.35
+      ],
+      "warmup_wall": 0.589,
+      "status": "PASS"
+    },
+    {
+      "bench": "primes",
+      "impl": "ocaml",
+      "wall_median": 0.53,
+      "cpu_median": 0.52,
+      "walls": [
+        0.529,
+        0.53,
+        0.537
+      ],
+      "cpus": [
+        0.52,
+        0.52,
+        0.52
+      ],
+      "warmup_wall": 0.747,
+      "status": "PASS"
+    },
+    {
+      "bench": "primes",
+      "impl": "rust",
+      "wall_median": 0.436,
+      "cpu_median": 0.42,
+      "walls": [
+        0.434,
+        0.436,
+        0.437
+      ],
+      "cpus": [
+        0.42,
+        0.42,
+        0.43
+      ],
+      "warmup_wall": 0.64,
+      "status": "PASS"
+    },
+    {
+      "bench": "primes",
+      "impl": "haskell",
+      "wall_median": 0.539,
+      "cpu_median": 0.51,
+      "walls": [
+        0.539,
+        0.54,
+        0.539
+      ],
+      "cpus": [
+        0.51,
+        0.51,
+        0.51
+      ],
+      "warmup_wall": 0.554,
+      "status": "PASS"
+    },
+    {
+      "bench": "queens",
+      "impl": "heff-c",
+      "wall_median": 1.177,
+      "cpu_median": 1.16,
+      "walls": [
+        1.177,
+        1.138,
+        1.199
+      ],
+      "cpus": [
+        1.16,
+        1.12,
+        1.18
+      ],
+      "warmup_wall": 1.387,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "queens",
+      "impl": "c",
+      "wall_median": 0.389,
+      "cpu_median": 0.38,
+      "walls": [
+        0.389,
+        0.388,
+        0.389
+      ],
+      "cpus": [
+        0.38,
+        0.38,
+        0.38
+      ],
+      "warmup_wall": 0.589,
+      "status": "PASS"
+    },
+    {
+      "bench": "queens",
+      "impl": "go",
+      "wall_median": 0.42,
+      "cpu_median": 0.41,
+      "walls": [
+        0.424,
+        0.42,
+        0.42
+      ],
+      "cpus": [
+        0.41,
+        0.41,
+        0.41
+      ],
+      "warmup_wall": 0.647,
+      "status": "PASS"
+    },
+    {
+      "bench": "queens",
+      "impl": "ocaml",
+      "wall_median": 0.483,
+      "cpu_median": 0.47,
+      "walls": [
+        0.482,
+        0.483,
+        0.483
+      ],
+      "cpus": [
+        0.47,
+        0.47,
+        0.47
+      ],
+      "warmup_wall": 0.699,
+      "status": "PASS"
+    },
+    {
+      "bench": "queens",
+      "impl": "rust",
+      "wall_median": 0.384,
+      "cpu_median": 0.37,
+      "walls": [
+        0.384,
+        0.384,
+        0.386
+      ],
+      "cpus": [
+        0.37,
+        0.37,
+        0.37
+      ],
+      "warmup_wall": 0.593,
+      "status": "PASS"
+    },
+    {
+      "bench": "queens",
+      "impl": "haskell",
+      "wall_median": 0.688,
+      "cpu_median": 0.66,
+      "walls": [
+        0.694,
+        0.675,
+        0.688
+      ],
+      "cpus": [
+        0.67,
+        0.66,
+        0.66
+      ],
+      "warmup_wall": 0.711,
+      "status": "PASS"
+    },
+    {
+      "bench": "binary_trees",
+      "impl": "heff-c",
+      "wall_median": 0.512,
+      "cpu_median": 0.5,
+      "walls": [
+        0.517,
+        0.512,
+        0.507
+      ],
+      "cpus": [
+        0.5,
+        0.5,
+        0.49
+      ],
+      "warmup_wall": 0.766,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "binary_trees",
+      "impl": "c",
+      "wall_median": 0.973,
+      "cpu_median": 0.95,
+      "walls": [
+        0.956,
+        0.973,
+        0.983
+      ],
+      "cpus": [
+        0.94,
+        0.95,
+        0.97
+      ],
+      "warmup_wall": 1.177,
+      "status": "PASS"
+    },
+    {
+      "bench": "binary_trees",
+      "impl": "go",
+      "wall_median": 0.527,
+      "cpu_median": 1.35,
+      "walls": [
+        0.529,
+        0.524,
+        0.527
+      ],
+      "cpus": [
+        1.36,
+        1.35,
+        1.35
+      ],
+      "warmup_wall": 0.768,
+      "status": "PASS"
+    },
+    {
+      "bench": "binary_trees",
+      "impl": "ocaml",
+      "wall_median": 0.31,
+      "cpu_median": 0.3,
+      "walls": [
+        0.31,
+        0.31,
+        0.308
+      ],
+      "cpus": [
+        0.3,
+        0.3,
+        0.29
+      ],
+      "warmup_wall": 0.551,
+      "status": "PASS"
+    },
+    {
+      "bench": "binary_trees",
+      "impl": "rust",
+      "wall_median": 1.078,
+      "cpu_median": 1.07,
+      "walls": [
+        1.078,
+        1.078,
+        1.082
+      ],
+      "cpus": [
+        1.07,
+        1.07,
+        1.07
+      ],
+      "warmup_wall": 1.309,
+      "status": "PASS"
+    },
+    {
+      "bench": "binary_trees",
+      "impl": "haskell",
+      "wall_median": 0.371,
+      "cpu_median": 0.34,
+      "walls": [
+        0.371,
+        0.371,
+        0.37
+      ],
+      "cpus": [
+        0.34,
+        0.34,
+        0.34
+      ],
+      "warmup_wall": 0.389,
+      "status": "PASS"
+    },
+    {
+      "bench": "exn_loop",
+      "impl": "heff-c",
+      "wall_median": 0.463,
+      "cpu_median": 0.45,
+      "walls": [
+        0.463,
+        0.424,
+        0.49
+      ],
+      "cpus": [
+        0.45,
+        0.41,
+        0.48
+      ],
+      "warmup_wall": 0.694,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "exn_loop",
+      "impl": "c",
+      "wall_median": 0.245,
+      "cpu_median": 0.23,
+      "walls": [
+        0.245,
+        0.245,
+        0.246
+      ],
+      "cpus": [
+        0.23,
+        0.23,
+        0.23
+      ],
+      "warmup_wall": 0.467,
+      "status": "PASS"
+    },
+    {
+      "bench": "exn_loop",
+      "impl": "go",
+      "wall_median": 2.607,
+      "cpu_median": 2.67,
+      "walls": [
+        2.567,
+        2.607,
+        3.232
+      ],
+      "cpus": [
+        2.62,
+        2.67,
+        3.27
+      ],
+      "warmup_wall": 2.825,
+      "status": "PASS"
+    },
+    {
+      "bench": "exn_loop",
+      "impl": "ocaml",
+      "wall_median": 0.409,
+      "cpu_median": 0.4,
+      "walls": [
+        0.429,
+        0.409,
+        0.396
+      ],
+      "cpus": [
+        0.41,
+        0.4,
+        0.38
+      ],
+      "warmup_wall": 0.657,
+      "status": "PASS"
+    },
+    {
+      "bench": "exn_loop",
+      "impl": "rust",
+      "wall_median": 0.321,
+      "cpu_median": 0.3,
+      "walls": [
+        0.327,
+        0.297,
+        0.321
+      ],
+      "cpus": [
+        0.31,
+        0.29,
+        0.3
+      ],
+      "warmup_wall": 0.531,
+      "status": "PASS"
+    },
+    {
+      "bench": "exn_loop",
+      "impl": "haskell",
+      "wall_median": 1.054,
+      "cpu_median": 1.02,
+      "walls": [
+        1.054,
+        1.021,
+        1.108
+      ],
+      "cpus": [
+        1.02,
+        0.99,
+        1.08
+      ],
+      "warmup_wall": 1.095,
+      "status": "PASS"
+    },
+    {
+      "bench": "generator",
+      "impl": "heff-c",
+      "wall_median": 3.012,
+      "cpu_median": 2.99,
+      "walls": [
+        3.599,
+        3.012,
+        2.593
+      ],
+      "cpus": [
+        3.52,
+        2.99,
+        2.58
+      ],
+      "warmup_wall": 3.209,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "generator",
+      "impl": "c",
+      "wall_median": 0.263,
+      "cpu_median": 0.25,
+      "walls": [
+        0.278,
+        0.262,
+        0.263
+      ],
+      "cpus": [
+        0.27,
+        0.25,
+        0.25
+      ],
+      "warmup_wall": 0.49,
+      "status": "PASS"
+    },
+    {
+      "bench": "generator",
+      "impl": "go",
+      "wall_median": 6.33,
+      "cpu_median": 6.32,
+      "walls": [
+        6.33,
+        6.33,
+        6.504
+      ],
+      "cpus": [
+        6.32,
+        6.27,
+        6.45
+      ],
+      "warmup_wall": 6.45,
+      "status": "PASS"
+    },
+    {
+      "bench": "generator",
+      "impl": "ocaml",
+      "wall_median": 5.528,
+      "cpu_median": 5.51,
+      "walls": [
+        5.74,
+        5.528,
+        5.501
+      ],
+      "cpus": [
+        5.62,
+        5.51,
+        5.49
+      ],
+      "warmup_wall": 6.143,
+      "status": "PASS"
+    },
+    {
+      "bench": "generator",
+      "impl": "rust",
+      "wall_median": 0.28,
+      "cpu_median": 0.27,
+      "walls": [
+        0.28,
+        0.28,
+        0.279
+      ],
+      "cpus": [
+        0.27,
+        0.27,
+        0.27
+      ],
+      "warmup_wall": 0.515,
+      "status": "PASS"
+    },
+    {
+      "bench": "generator",
+      "impl": "haskell",
+      "wall_median": 1.109,
+      "cpu_median": 1.09,
+      "walls": [
+        1.109,
+        1.111,
+        1.106
+      ],
+      "cpus": [
+        1.09,
+        1.1,
+        1.09
+      ],
+      "warmup_wall": 1.128,
+      "status": "PASS"
+    },
+    {
+      "bench": "handler_stack",
+      "impl": "heff-c",
+      "wall_median": 22.923,
+      "cpu_median": 22.9,
+      "walls": [
+        22.923
+      ],
+      "cpus": [
+        22.9
+      ],
+      "warmup_wall": 23.18,
+      "status": "PASS (capped: 1 warm-up + 1 run)",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "handler_stack",
+      "impl": "c",
+      "wall_median": 0.199,
+      "cpu_median": 0.19,
+      "walls": [
+        0.198,
+        0.2,
+        0.199
+      ],
+      "cpus": [
+        0.19,
+        0.19,
+        0.19
+      ],
+      "warmup_wall": 0.411,
+      "status": "PASS"
+    },
+    {
+      "bench": "handler_stack",
+      "impl": "go",
+      "wall_median": 0.211,
+      "cpu_median": 0.2,
+      "walls": [
+        0.214,
+        0.211,
+        0.211
+      ],
+      "cpus": [
+        0.2,
+        0.2,
+        0.2
+      ],
+      "warmup_wall": 0.436,
+      "status": "PASS"
+    },
+    {
+      "bench": "handler_stack",
+      "impl": "ocaml",
+      "wall_median": 3.518,
+      "cpu_median": 3.51,
+      "walls": [
+        3.579,
+        3.518,
+        3.508
+      ],
+      "cpus": [
+        3.56,
+        3.51,
+        3.49
+      ],
+      "warmup_wall": 3.74,
+      "status": "PASS"
+    },
+    {
+      "bench": "handler_stack",
+      "impl": "rust",
+      "wall_median": 0.197,
+      "cpu_median": 0.19,
+      "walls": [
+        0.197,
+        0.197,
+        0.196
+      ],
+      "cpus": [
+        0.19,
+        0.19,
+        0.18
+      ],
+      "warmup_wall": 0.442,
+      "status": "PASS"
+    },
+    {
+      "bench": "handler_stack",
+      "impl": "haskell",
+      "wall_median": 0.217,
+      "cpu_median": 0.19,
+      "walls": [
+        0.217,
+        0.208,
+        0.218
+      ],
+      "cpus": [
+        0.19,
+        0.19,
+        0.19
+      ],
+      "warmup_wall": 0.234,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64_tree",
+      "impl": "heff-c",
+      "wall_median": 1.716,
+      "cpu_median": 1.7,
+      "walls": [
+        1.692,
+        1.716,
+        2.021
+      ],
+      "cpus": [
+        1.68,
+        1.7,
+        2.01
+      ],
+      "warmup_wall": 1.958,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "int64_tree",
+      "impl": "c",
+      "wall_median": 0.838,
+      "cpu_median": 0.82,
+      "walls": [
+        0.838,
+        0.932,
+        0.812
+      ],
+      "cpus": [
+        0.82,
+        0.91,
+        0.79
+      ],
+      "warmup_wall": 1.129,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64_tree",
+      "impl": "go",
+      "wall_median": 0.693,
+      "cpu_median": 0.74,
+      "walls": [
+        0.723,
+        0.693,
+        0.688
+      ],
+      "cpus": [
+        0.77,
+        0.74,
+        0.74
+      ],
+      "warmup_wall": 0.729,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64_tree",
+      "impl": "ocaml",
+      "wall_median": 1.934,
+      "cpu_median": 1.92,
+      "walls": [
+        1.89,
+        2.011,
+        1.934
+      ],
+      "cpus": [
+        1.88,
+        1.99,
+        1.92
+      ],
+      "warmup_wall": 2.144,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64_tree",
+      "impl": "rust",
+      "wall_median": 0.854,
+      "cpu_median": 0.84,
+      "walls": [
+        0.852,
+        0.856,
+        0.854
+      ],
+      "cpus": [
+        0.83,
+        0.84,
+        0.84
+      ],
+      "warmup_wall": 1.105,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64_tree",
+      "impl": "haskell",
+      "wall_median": 1.523,
+      "cpu_median": 1.51,
+      "walls": [
+        1.523,
+        1.777,
+        1.508
+      ],
+      "cpus": [
+        1.51,
+        1.76,
+        1.49
+      ],
+      "warmup_wall": 1.515,
+      "status": "PASS"
+    },
+    {
+      "bench": "list_pipeline",
+      "impl": "heff-c",
+      "wall_median": 0.681,
+      "cpu_median": 0.67,
+      "walls": [
+        0.655,
+        0.681,
+        0.698
+      ],
+      "cpus": [
+        0.64,
+        0.67,
+        0.68
+      ],
+      "warmup_wall": 0.879,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "list_pipeline",
+      "impl": "c",
+      "wall_median": 0.119,
+      "cpu_median": 0.11,
+      "walls": [
+        0.119,
+        0.119,
+        0.119
+      ],
+      "cpus": [
+        0.11,
+        0.11,
+        0.11
+      ],
+      "warmup_wall": 0.318,
+      "status": "PASS"
+    },
+    {
+      "bench": "list_pipeline",
+      "impl": "go",
+      "wall_median": 0.401,
+      "cpu_median": 0.46,
+      "walls": [
+        0.411,
+        0.395,
+        0.401
+      ],
+      "cpus": [
+        0.48,
+        0.45,
+        0.46
+      ],
+      "warmup_wall": 0.635,
+      "status": "PASS"
+    },
+    {
+      "bench": "list_pipeline",
+      "impl": "ocaml",
+      "wall_median": 6.313,
+      "cpu_median": 6.29,
+      "walls": [
+        6.296,
+        6.35,
+        6.313
+      ],
+      "cpus": [
+        6.28,
+        6.33,
+        6.29
+      ],
+      "warmup_wall": 6.473,
+      "status": "PASS"
+    },
+    {
+      "bench": "list_pipeline",
+      "impl": "rust",
+      "wall_median": 0.123,
+      "cpu_median": 0.11,
+      "walls": [
+        0.124,
+        0.123,
+        0.123
+      ],
+      "cpus": [
+        0.11,
+        0.11,
+        0.11
+      ],
+      "warmup_wall": 0.357,
+      "status": "PASS"
+    },
+    {
+      "bench": "list_pipeline",
+      "impl": "haskell",
+      "wall_median": 1.86,
+      "cpu_median": 1.83,
+      "walls": [
+        1.861,
+        1.831,
+        1.86
+      ],
+      "cpus": [
+        1.84,
+        1.81,
+        1.83
+      ],
+      "warmup_wall": 1.871,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_int",
+      "impl": "heff-c",
+      "wall_median": 1.011,
+      "cpu_median": 1,
+      "walls": [
+        1.011,
+        1.01,
+        1.071
+      ],
+      "cpus": [
+        1,
+        1,
+        1.06
+      ],
+      "warmup_wall": 1.213,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "map_int",
+      "impl": "c",
+      "wall_median": 0.612,
+      "cpu_median": 0.59,
+      "walls": [
+        0.612,
+        0.597,
+        0.649
+      ],
+      "cpus": [
+        0.59,
+        0.58,
+        0.63
+      ],
+      "warmup_wall": 0.868,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_int",
+      "impl": "go",
+      "wall_median": 1.377,
+      "cpu_median": 1.39,
+      "walls": [
+        1.468,
+        1.342,
+        1.377
+      ],
+      "cpus": [
+        1.44,
+        1.36,
+        1.39
+      ],
+      "warmup_wall": 1.49,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_int",
+      "impl": "ocaml",
+      "wall_median": 1.929,
+      "cpu_median": 1.76,
+      "walls": [
+        1.871,
+        2.019,
+        1.929
+      ],
+      "cpus": [
+        1.75,
+        1.8,
+        1.76
+      ],
+      "warmup_wall": 2.376,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_int",
+      "impl": "rust",
+      "wall_median": 0.354,
+      "cpu_median": 0.33,
+      "walls": [
+        0.378,
+        0.354,
+        0.315
+      ],
+      "cpus": [
+        0.35,
+        0.33,
+        0.29
+      ],
+      "warmup_wall": 0.611,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_int",
+      "impl": "haskell",
+      "wall_median": 1.72,
+      "cpu_median": 1.67,
+      "walls": [
+        1.607,
+        1.72,
+        2.844
+      ],
+      "cpus": [
+        1.57,
+        1.67,
+        2.46
+      ],
+      "warmup_wall": 1.605,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_str",
+      "impl": "heff-c",
+      "wall_median": 3.789,
+      "cpu_median": 3.34,
+      "walls": [
+        4.061,
+        3.789,
+        2.164
+      ],
+      "cpus": [
+        3.5,
+        3.34,
+        2.15
+      ],
+      "warmup_wall": 4.134,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "map_str",
+      "impl": "c",
+      "wall_median": 1.897,
+      "cpu_median": 1.75,
+      "walls": [
+        1.374,
+        1.897,
+        7.293
+      ],
+      "cpus": [
+        1.36,
+        1.75,
+        2.12
+      ],
+      "warmup_wall": 1.559,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_str",
+      "impl": "go",
+      "wall_median": 2.683,
+      "cpu_median": 2.33,
+      "walls": [
+        3.487,
+        2.683,
+        2.513
+      ],
+      "cpus": [
+        2.24,
+        2.35,
+        2.33
+      ],
+      "warmup_wall": 5.037,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_str",
+      "impl": "ocaml",
+      "wall_median": 3.622,
+      "cpu_median": 3,
+      "walls": [
+        3.827,
+        3.486,
+        3.622
+      ],
+      "cpus": [
+        3.14,
+        2.98,
+        3
+      ],
+      "warmup_wall": 3.559,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_str",
+      "impl": "rust",
+      "wall_median": 1.811,
+      "cpu_median": 1.36,
+      "walls": [
+        1.573,
+        1.811,
+        2.25
+      ],
+      "cpus": [
+        1.33,
+        1.36,
+        1.53
+      ],
+      "warmup_wall": 1.694,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_str",
+      "impl": "haskell",
+      "wall_median": 3.934,
+      "cpu_median": 3.52,
+      "walls": [
+        6.049,
+        3.934,
+        2.876
+      ],
+      "cpus": [
+        4.51,
+        3.52,
+        2.86
+      ],
+      "warmup_wall": 5.7,
+      "status": "PASS"
+    },
+    {
+      "bench": "opt_floats",
+      "impl": "heff-c",
+      "wall_median": 1.134,
+      "cpu_median": 1.12,
+      "walls": [
+        1.148,
+        1.134,
+        1.12
+      ],
+      "cpus": [
+        1.13,
+        1.12,
+        1.1
+      ],
+      "warmup_wall": 1.337,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "opt_floats",
+      "impl": "c",
+      "wall_median": 0.098,
+      "cpu_median": 0.09,
+      "walls": [
+        0.099,
+        0.098,
+        0.098
+      ],
+      "cpus": [
+        0.09,
+        0.09,
+        0.09
+      ],
+      "warmup_wall": 0.301,
+      "status": "PASS"
+    },
+    {
+      "bench": "opt_floats",
+      "impl": "go",
+      "wall_median": 0.099,
+      "cpu_median": 0.09,
+      "walls": [
+        0.1,
+        0.099,
+        0.099
+      ],
+      "cpus": [
+        0.09,
+        0.09,
+        0.09
+      ],
+      "warmup_wall": 0.129,
+      "status": "PASS"
+    },
+    {
+      "bench": "opt_floats",
+      "impl": "ocaml",
+      "wall_median": 0.296,
+      "cpu_median": 0.28,
+      "walls": [
+        0.294,
+        0.296,
+        0.302
+      ],
+      "cpus": [
+        0.28,
+        0.28,
+        0.29
+      ],
+      "warmup_wall": 0.509,
+      "status": "PASS"
+    },
+    {
+      "bench": "opt_floats",
+      "impl": "rust",
+      "wall_median": 0.099,
+      "cpu_median": 0.09,
+      "walls": [
+        0.099,
+        0.099,
+        0.099
+      ],
+      "cpus": [
+        0.09,
+        0.09,
+        0.09
+      ],
+      "warmup_wall": 0.305,
+      "status": "PASS"
+    },
+    {
+      "bench": "opt_floats",
+      "impl": "haskell",
+      "wall_median": 0.106,
+      "cpu_median": 0.08,
+      "walls": [
+        0.106,
+        0.107,
+        0.096
+      ],
+      "cpus": [
+        0.08,
+        0.08,
+        0.08
+      ],
+      "warmup_wall": 0.103,
+      "status": "PASS"
+    },
+    {
+      "bench": "particles",
+      "impl": "heff-c",
+      "wall_median": 2.148,
+      "cpu_median": 2.12,
+      "walls": [
+        2.113,
+        2.148,
+        2.182
+      ],
+      "cpus": [
+        2.09,
+        2.12,
+        2.16
+      ],
+      "warmup_wall": 2.378,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "particles",
+      "impl": "c",
+      "wall_median": 0.353,
+      "cpu_median": 0.34,
+      "walls": [
+        0.353,
+        0.35,
+        0.354
+      ],
+      "cpus": [
+        0.34,
+        0.34,
+        0.34
+      ],
+      "warmup_wall": 0.583,
+      "status": "PASS"
+    },
+    {
+      "bench": "particles",
+      "impl": "go",
+      "wall_median": 0.655,
+      "cpu_median": 0.64,
+      "walls": [
+        0.653,
+        0.655,
+        0.655
+      ],
+      "cpus": [
+        0.64,
+        0.64,
+        0.64
+      ],
+      "warmup_wall": 0.891,
+      "status": "PASS"
+    },
+    {
+      "bench": "particles",
+      "impl": "ocaml",
+      "wall_median": 1.937,
+      "cpu_median": 1.92,
+      "walls": [
+        1.943,
+        1.937,
+        1.927
+      ],
+      "cpus": [
+        1.92,
+        1.92,
+        1.92
+      ],
+      "warmup_wall": 2.151,
+      "status": "PASS"
+    },
+    {
+      "bench": "particles",
+      "impl": "rust",
+      "wall_median": 0.384,
+      "cpu_median": 0.35,
+      "walls": [
+        0.447,
+        0.384,
+        0.381
+      ],
+      "cpus": [
+        0.38,
+        0.35,
+        0.35
+      ],
+      "warmup_wall": 0.528,
+      "status": "PASS"
+    },
+    {
+      "bench": "particles",
+      "impl": "haskell",
+      "wall_median": 8.763,
+      "cpu_median": 4.57,
+      "walls": [
+        8.861,
+        8.763,
+        4.474
+      ],
+      "cpus": [
+        4.57,
+        4.69,
+        4.33
+      ],
+      "warmup_wall": 8.596,
+      "status": "PASS"
+    },
+    {
+      "bench": "shapes",
+      "impl": "heff-c",
+      "wall_median": 1.612,
+      "cpu_median": 1.48,
+      "walls": [
+        1.565,
+        2.292,
+        1.612
+      ],
+      "cpus": [
+        1.48,
+        1.56,
+        1.44
+      ],
+      "warmup_wall": 1.607,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "shapes",
+      "impl": "c",
+      "wall_median": 0.19,
+      "cpu_median": 0.18,
+      "walls": [
+        0.19,
+        0.19,
+        0.19
+      ],
+      "cpus": [
+        0.17,
+        0.18,
+        0.18
+      ],
+      "warmup_wall": 0.39,
+      "status": "PASS"
+    },
+    {
+      "bench": "shapes",
+      "impl": "go",
+      "wall_median": 0.228,
+      "cpu_median": 0.21,
+      "walls": [
+        0.284,
+        0.228,
+        0.211
+      ],
+      "cpus": [
+        0.25,
+        0.21,
+        0.2
+      ],
+      "warmup_wall": 0.288,
+      "status": "PASS"
+    },
+    {
+      "bench": "shapes",
+      "impl": "ocaml",
+      "wall_median": 1.33,
+      "cpu_median": 1.31,
+      "walls": [
+        1.32,
+        1.33,
+        1.5
+      ],
+      "cpus": [
+        1.3,
+        1.31,
+        1.47
+      ],
+      "warmup_wall": 1.553,
+      "status": "PASS"
+    },
+    {
+      "bench": "shapes",
+      "impl": "rust",
+      "wall_median": 0.19,
+      "cpu_median": 0.18,
+      "walls": [
+        0.213,
+        0.19,
+        0.188
+      ],
+      "cpus": [
+        0.19,
+        0.18,
+        0.18
+      ],
+      "warmup_wall": 0.415,
+      "status": "PASS"
+    },
+    {
+      "bench": "shapes",
+      "impl": "haskell",
+      "wall_median": 1.591,
+      "cpu_median": 1.55,
+      "walls": [
+        1.614,
+        1.591,
+        1.483
+      ],
+      "cpus": [
+        1.58,
+        1.55,
+        1.47
+      ],
+      "warmup_wall": 1.619,
+      "status": "PASS"
+    },
+    {
+      "bench": "state_count",
+      "impl": "heff-c",
+      "wall_median": 0.468,
+      "cpu_median": 0.46,
+      "walls": [
+        0.441,
+        0.506,
+        0.468
+      ],
+      "cpus": [
+        0.43,
+        0.49,
+        0.46
+      ],
+      "warmup_wall": 0.642,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "state_count",
+      "impl": "c",
+      "wall_median": 0.293,
+      "cpu_median": 0.27,
+      "walls": [
+        0.262,
+        0.293,
+        0.355
+      ],
+      "cpus": [
+        0.25,
+        0.27,
+        0.29
+      ],
+      "warmup_wall": 0.475,
+      "status": "PASS"
+    },
+    {
+      "bench": "state_count",
+      "impl": "go",
+      "wall_median": 0.297,
+      "cpu_median": 0.29,
+      "walls": [
+        0.324,
+        0.297,
+        0.287
+      ],
+      "cpus": [
+        0.31,
+        0.29,
+        0.28
+      ],
+      "warmup_wall": 0.541,
+      "status": "PASS"
+    },
+    {
+      "bench": "state_count",
+      "impl": "ocaml",
+      "wall_median": 5.002,
+      "cpu_median": 4.99,
+      "walls": [
+        4.954,
+        5.005,
+        5.002
+      ],
+      "cpus": [
+        4.93,
+        4.99,
+        4.99
+      ],
+      "warmup_wall": 6.085,
+      "status": "PASS"
+    },
+    {
+      "bench": "state_count",
+      "impl": "rust",
+      "wall_median": 0.255,
+      "cpu_median": 0.24,
+      "walls": [
+        0.254,
+        0.255,
+        0.273
+      ],
+      "cpus": [
+        0.24,
+        0.24,
+        0.26
+      ],
+      "warmup_wall": 0.453,
+      "status": "PASS"
+    },
+    {
+      "bench": "state_count",
+      "impl": "haskell",
+      "wall_median": 0.364,
+      "cpu_median": 0.34,
+      "walls": [
+        0.366,
+        0.364,
+        0.358
+      ],
+      "cpus": [
+        0.34,
+        0.34,
+        0.34
+      ],
+      "warmup_wall": 0.388,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_concat",
+      "impl": "heff-c",
+      "wall_median": 0.984,
+      "cpu_median": 0.96,
+      "walls": [
+        0.984,
+        0.991,
+        0.958
+      ],
+      "cpus": [
+        0.96,
+        0.96,
+        0.94
+      ],
+      "warmup_wall": 1.156,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "str_concat",
+      "impl": "c",
+      "wall_median": 0.488,
+      "cpu_median": 0.47,
+      "walls": [
+        0.47,
+        0.491,
+        0.488
+      ],
+      "cpus": [
+        0.46,
+        0.48,
+        0.47
+      ],
+      "warmup_wall": 0.675,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_concat",
+      "impl": "go",
+      "wall_median": 0.363,
+      "cpu_median": 0.75,
+      "walls": [
+        0.363,
+        0.382,
+        0.352
+      ],
+      "cpus": [
+        0.75,
+        0.79,
+        0.75
+      ],
+      "warmup_wall": 0.563,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_concat",
+      "impl": "ocaml",
+      "wall_median": 0.969,
+      "cpu_median": 0.96,
+      "walls": [
+        1.018,
+        0.969,
+        0.953
+      ],
+      "cpus": [
+        1,
+        0.96,
+        0.94
+      ],
+      "warmup_wall": 1.159,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_concat",
+      "impl": "rust",
+      "wall_median": 0.227,
+      "cpu_median": 0.21,
+      "walls": [
+        0.227,
+        0.227,
+        0.227
+      ],
+      "cpus": [
+        0.21,
+        0.21,
+        0.21
+      ],
+      "warmup_wall": 0.427,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_concat",
+      "impl": "haskell",
+      "wall_median": 0.839,
+      "cpu_median": 0.81,
+      "walls": [
+        0.834,
+        0.855,
+        0.839
+      ],
+      "cpus": [
+        0.81,
+        0.82,
+        0.81
+      ],
+      "warmup_wall": 0.911,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_runes",
+      "impl": "heff-c",
+      "wall_median": 1.834,
+      "cpu_median": 1.5,
+      "walls": [
+        1.834,
+        1.839,
+        1.726
+      ],
+      "cpus": [
+        1.5,
+        1.48,
+        1.5
+      ],
+      "warmup_wall": 1.838,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "str_runes",
+      "impl": "c",
+      "wall_median": 0.367,
+      "cpu_median": 0.34,
+      "walls": [
+        0.358,
+        0.367,
+        0.372
+      ],
+      "cpus": [
+        0.33,
+        0.34,
+        0.34
+      ],
+      "warmup_wall": 0.562,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_runes",
+      "impl": "go",
+      "wall_median": 0.429,
+      "cpu_median": 0.4,
+      "walls": [
+        0.421,
+        0.429,
+        0.637
+      ],
+      "cpus": [
+        0.4,
+        0.41,
+        0.4
+      ],
+      "warmup_wall": 0.658,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_runes",
+      "impl": "ocaml",
+      "wall_median": 1.035,
+      "cpu_median": 1.02,
+      "walls": [
+        1.17,
+        1.035,
+        0.979
+      ],
+      "cpus": [
+        1.13,
+        1.02,
+        0.96
+      ],
+      "warmup_wall": 1.423,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_runes",
+      "impl": "rust",
+      "wall_median": 0.33,
+      "cpu_median": 0.32,
+      "walls": [
+        0.326,
+        0.33,
+        0.346
+      ],
+      "cpus": [
+        0.31,
+        0.32,
+        0.33
+      ],
+      "warmup_wall": 0.531,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_runes",
+      "impl": "haskell",
+      "wall_median": 1.5,
+      "cpu_median": 0.97,
+      "walls": [
+        0.938,
+        1.599,
+        1.5
+      ],
+      "cpus": [
+        0.91,
+        0.99,
+        0.97
+      ],
+      "warmup_wall": 0.968,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_words",
+      "impl": "heff-c",
+      "wall_median": 9.454,
+      "cpu_median": 5.01,
+      "walls": [
+        7.634,
+        9.454,
+        10.989
+      ],
+      "cpus": [
+        4.78,
+        5.09,
+        5.01
+      ],
+      "warmup_wall": 9.511,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "str_words",
+      "impl": "c",
+      "wall_median": 0.395,
+      "cpu_median": 0.24,
+      "walls": [
+        0.395,
+        0.336,
+        0.466
+      ],
+      "cpus": [
+        0.24,
+        0.24,
+        0.26
+      ],
+      "warmup_wall": 0.677,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_words",
+      "impl": "go",
+      "wall_median": 0.625,
+      "cpu_median": 0.45,
+      "walls": [
+        0.625,
+        0.551,
+        0.85
+      ],
+      "cpus": [
+        0.45,
+        0.42,
+        0.47
+      ],
+      "warmup_wall": 0.853,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_words",
+      "impl": "ocaml",
+      "wall_median": 1.632,
+      "cpu_median": 0.88,
+      "walls": [
+        1.632,
+        1.568,
+        2.151
+      ],
+      "cpus": [
+        0.9,
+        0.85,
+        0.88
+      ],
+      "warmup_wall": 2.213,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_words",
+      "impl": "rust",
+      "wall_median": 0.583,
+      "cpu_median": 0.32,
+      "walls": [
+        0.583,
+        0.615,
+        0.379
+      ],
+      "cpus": [
+        0.32,
+        0.35,
+        0.3
+      ],
+      "warmup_wall": 1.381,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_words",
+      "impl": "haskell",
+      "wall_median": 6.798,
+      "cpu_median": 3.03,
+      "walls": [
+        6.579,
+        6.879,
+        6.798
+      ],
+      "cpus": [
+        3.05,
+        3.03,
+        3.01
+      ],
+      "warmup_wall": 6.238,
+      "status": "PASS"
+    },
+    {
+      "bench": "bigfile",
+      "impl": "heff-c",
+      "wall_median": 0.657,
+      "cpu_median": 0.64,
+      "walls": [
+        0.752,
+        0.657,
+        0.625
+      ],
+      "cpus": [
+        0.71,
+        0.64,
+        0.6
+      ],
+      "warmup_wall": 1.017,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "bigfile",
+      "impl": "c",
+      "wall_median": 0.168,
+      "cpu_median": 0.11,
+      "walls": [
+        0.125,
+        0.168,
+        0.201
+      ],
+      "cpus": [
+        0.1,
+        0.11,
+        0.13
+      ],
+      "warmup_wall": 0.318,
+      "status": "PASS"
+    },
+    {
+      "bench": "bigfile",
+      "impl": "go",
+      "wall_median": 0.224,
+      "cpu_median": 0.18,
+      "walls": [
+        0.224,
+        0.202,
+        0.247
+      ],
+      "cpus": [
+        0.18,
+        0.18,
+        0.19
+      ],
+      "warmup_wall": 0.491,
+      "status": "PASS"
+    },
+    {
+      "bench": "bigfile",
+      "impl": "ocaml",
+      "wall_median": 0.284,
+      "cpu_median": 0.26,
+      "walls": [
+        0.294,
+        0.281,
+        0.284
+      ],
+      "cpus": [
+        0.26,
+        0.26,
+        0.27
+      ],
+      "warmup_wall": 0.522,
+      "status": "PASS"
+    },
+    {
+      "bench": "bigfile",
+      "impl": "rust",
+      "wall_median": 0.136,
+      "cpu_median": 0.12,
+      "walls": [
+        0.136,
+        0.136,
+        0.144
+      ],
+      "cpus": [
+        0.12,
+        0.12,
+        0.11
+      ],
+      "warmup_wall": 0.339,
+      "status": "PASS"
+    },
+    {
+      "bench": "bigfile",
+      "impl": "haskell",
+      "wall_median": 0.779,
+      "cpu_median": 0.75,
+      "walls": [
+        0.779,
+        0.773,
+        0.787
+      ],
+      "cpus": [
+        0.75,
+        0.74,
+        0.76
+      ],
+      "warmup_wall": 0.844,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_bulk",
+      "impl": "heff-c",
+      "wall_median": 0.041,
+      "cpu_median": 0.02,
+      "walls": [
+        0.042,
+        0.041,
+        0.04
+      ],
+      "cpus": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "warmup_wall": 0.295,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "http_bulk",
+      "impl": "c",
+      "wall_median": 0.038,
+      "cpu_median": 0.02,
+      "walls": [
+        0.039,
+        0.038,
+        0.038
+      ],
+      "cpus": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "warmup_wall": 0.269,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_bulk",
+      "impl": "go",
+      "wall_median": 0.098,
+      "cpu_median": 0.09,
+      "walls": [
+        0.098,
+        0.098,
+        0.099
+      ],
+      "cpus": [
+        0.09,
+        0.09,
+        0.09
+      ],
+      "warmup_wall": 0.376,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_bulk",
+      "impl": "ocaml",
+      "wall_median": 0.031,
+      "cpu_median": 0.01,
+      "walls": [
+        0.031,
+        0.033,
+        0.03
+      ],
+      "cpus": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "warmup_wall": 0.262,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_bulk",
+      "impl": "rust",
+      "wall_median": 0.035,
+      "cpu_median": 0.02,
+      "walls": [
+        0.036,
+        0.034,
+        0.035
+      ],
+      "cpus": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "warmup_wall": 0.264,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_bulk",
+      "impl": "haskell",
+      "wall_median": 0.1,
+      "cpu_median": 0.05,
+      "walls": [
+        0.107,
+        0.1,
+        0.097
+      ],
+      "cpus": [
+        0.05,
+        0.05,
+        0.05
+      ],
+      "warmup_wall": 0.121,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_seq",
+      "impl": "heff-c",
+      "wall_median": 0.108,
+      "cpu_median": 0.04,
+      "walls": [
+        0.09,
+        0.108,
+        0.114
+      ],
+      "cpus": [
+        0.04,
+        0.04,
+        0.04
+      ],
+      "warmup_wall": 0.355,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "http_seq",
+      "impl": "c",
+      "wall_median": 0.097,
+      "cpu_median": 0.03,
+      "walls": [
+        0.098,
+        0.097,
+        0.09
+      ],
+      "cpus": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "warmup_wall": 0.346,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_seq",
+      "impl": "go",
+      "wall_median": 0.092,
+      "cpu_median": 0.06,
+      "walls": [
+        0.106,
+        0.092,
+        0.085
+      ],
+      "cpus": [
+        0.08,
+        0.06,
+        0.06
+      ],
+      "warmup_wall": 0.449,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_seq",
+      "impl": "ocaml",
+      "wall_median": 0.068,
+      "cpu_median": 0.01,
+      "walls": [
+        0.068,
+        0.068,
+        0.195
+      ],
+      "cpus": [
+        0.01,
+        0.01,
+        0.01
+      ],
+      "warmup_wall": 0.307,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_seq",
+      "impl": "rust",
+      "wall_median": 0.077,
+      "cpu_median": 0.02,
+      "walls": [
+        0.069,
+        0.077,
+        0.082
+      ],
+      "cpus": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "warmup_wall": 0.39,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_seq",
+      "impl": "haskell",
+      "wall_median": 0.086,
+      "cpu_median": 0.01,
+      "walls": [
+        0.078,
+        0.091,
+        0.086
+      ],
+      "cpus": [
+        0.01,
+        0.02,
+        0.01
+      ],
+      "warmup_wall": 0.292,
+      "status": "PASS"
+    },
+    {
+      "bench": "lines",
+      "impl": "heff-c",
+      "wall_median": 0.59,
+      "cpu_median": 0.57,
+      "walls": [
+        0.673,
+        0.59,
+        0.586
+      ],
+      "cpus": [
+        0.65,
+        0.57,
+        0.57
+      ],
+      "warmup_wall": 0.911,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "lines",
+      "impl": "c",
+      "wall_median": 0.366,
+      "cpu_median": 0.35,
+      "walls": [
+        0.367,
+        0.366,
+        0.355
+      ],
+      "cpus": [
+        0.35,
+        0.35,
+        0.34
+      ],
+      "warmup_wall": 0.556,
+      "status": "PASS"
+    },
+    {
+      "bench": "lines",
+      "impl": "go",
+      "wall_median": 0.352,
+      "cpu_median": 0.34,
+      "walls": [
+        0.35,
+        0.354,
+        0.352
+      ],
+      "cpus": [
+        0.34,
+        0.34,
+        0.34
+      ],
+      "warmup_wall": 0.584,
+      "status": "PASS"
+    },
+    {
+      "bench": "lines",
+      "impl": "ocaml",
+      "wall_median": 0.715,
+      "cpu_median": 0.71,
+      "walls": [
+        0.71,
+        0.715,
+        0.726
+      ],
+      "cpus": [
+        0.7,
+        0.71,
+        0.71
+      ],
+      "warmup_wall": 1.099,
+      "status": "PASS"
+    },
+    {
+      "bench": "lines",
+      "impl": "rust",
+      "wall_median": 0.327,
+      "cpu_median": 0.31,
+      "walls": [
+        0.327,
+        0.326,
+        0.327
+      ],
+      "cpus": [
+        0.31,
+        0.31,
+        0.31
+      ],
+      "warmup_wall": 0.538,
+      "status": "PASS"
+    },
+    {
+      "bench": "lines",
+      "impl": "haskell",
+      "wall_median": 0.574,
+      "cpu_median": 0.54,
+      "walls": [
+        0.563,
+        0.574,
+        1.575
+      ],
+      "cpus": [
+        0.54,
+        0.54,
+        0.65
+      ],
+      "warmup_wall": 0.589,
+      "status": "PASS"
+    },
+    {
+      "bench": "pipe",
+      "impl": "heff-c",
+      "wall_median": 0.682,
+      "cpu_median": 0.71,
+      "walls": [
+        0.696,
+        0.682,
+        0.667
+      ],
+      "cpus": [
+        0.72,
+        0.71,
+        0.7
+      ],
+      "warmup_wall": 0.896,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "pipe",
+      "impl": "c",
+      "wall_median": 0.387,
+      "cpu_median": 0.42,
+      "walls": [
+        0.38,
+        0.421,
+        0.387
+      ],
+      "cpus": [
+        0.41,
+        0.45,
+        0.42
+      ],
+      "warmup_wall": 0.59,
+      "status": "PASS"
+    },
+    {
+      "bench": "pipe",
+      "impl": "go",
+      "wall_median": 0.157,
+      "cpu_median": 0.19,
+      "walls": [
+        0.157,
+        0.157,
+        0.157
+      ],
+      "cpus": [
+        0.19,
+        0.19,
+        0.19
+      ],
+      "warmup_wall": 0.386,
+      "status": "PASS"
+    },
+    {
+      "bench": "pipe",
+      "impl": "ocaml",
+      "wall_median": 0.522,
+      "cpu_median": 0.55,
+      "walls": [
+        0.526,
+        0.522,
+        0.516
+      ],
+      "cpus": [
+        0.55,
+        0.55,
+        0.54
+      ],
+      "warmup_wall": 0.737,
+      "status": "PASS"
+    },
+    {
+      "bench": "pipe",
+      "impl": "rust",
+      "wall_median": 0.117,
+      "cpu_median": 0.14,
+      "walls": [
+        0.117,
+        0.117,
+        0.117
+      ],
+      "cpus": [
+        0.14,
+        0.14,
+        0.14
+      ],
+      "warmup_wall": 0.345,
+      "status": "PASS"
+    },
+    {
+      "bench": "pipe",
+      "impl": "haskell",
+      "wall_median": 0.269,
+      "cpu_median": 0.31,
+      "walls": [
+        0.264,
+        0.269,
+        0.276
+      ],
+      "cpus": [
+        0.31,
+        0.31,
+        0.31
+      ],
+      "warmup_wall": 0.287,
+      "status": "PASS"
+    },
+    {
+      "bench": "smallfiles",
+      "impl": "heff-c",
+      "wall_median": 0.545,
+      "cpu_median": 0.51,
+      "walls": [
+        0.545,
+        0.547,
+        0.526
+      ],
+      "cpus": [
+        0.51,
+        0.51,
+        0.5
+      ],
+      "warmup_wall": 0.786,
+      "status": "PASS",
+      "heff_commit": "0ff34b09"
+    },
+    {
+      "bench": "smallfiles",
+      "impl": "c",
+      "wall_median": 0.427,
+      "cpu_median": 0.4,
+      "walls": [
+        0.43,
+        0.425,
+        0.427
+      ],
+      "cpus": [
+        0.41,
+        0.4,
+        0.4
+      ],
+      "warmup_wall": 0.693,
+      "status": "PASS"
+    },
+    {
+      "bench": "smallfiles",
+      "impl": "go",
+      "wall_median": 0.439,
+      "cpu_median": 0.42,
+      "walls": [
+        0.479,
+        0.428,
+        0.439
+      ],
+      "cpus": [
+        0.46,
+        0.41,
+        0.42
+      ],
+      "warmup_wall": 0.688,
+      "status": "PASS"
+    },
+    {
+      "bench": "smallfiles",
+      "impl": "ocaml",
+      "wall_median": 0.474,
+      "cpu_median": 0.44,
+      "walls": [
+        0.58,
+        0.436,
+        0.474
+      ],
+      "cpus": [
+        0.54,
+        0.41,
+        0.44
+      ],
+      "warmup_wall": 0.641,
+      "status": "PASS"
+    },
+    {
+      "bench": "smallfiles",
+      "impl": "rust",
+      "wall_median": 0.434,
+      "cpu_median": 0.42,
+      "walls": [
+        0.434,
+        0.392,
+        0.708
+      ],
+      "cpus": [
+        0.42,
+        0.38,
+        0.65
+      ],
+      "warmup_wall": 0.639,
+      "status": "PASS"
+    },
+    {
+      "bench": "smallfiles",
+      "impl": "haskell",
+      "wall_median": 0.502,
+      "cpu_median": 0.48,
+      "walls": [
+        0.502,
+        0.518,
+        0.493
+      ],
+      "cpus": [
+        0.48,
+        0.49,
+        0.47
+      ],
+      "warmup_wall": 0.567,
+      "status": "PASS"
+    },
+    {
+      "bench": "fib",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.401,
+      "cpu_median": 0.37,
+      "walls": [
+        0.401,
+        0.405,
+        0.397
+      ],
+      "cpus": [
+        0.37,
+        0.38,
+        0.37
+      ],
+      "warmup_wall": 0.597,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "int-int64-mixed",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.505,
+      "cpu_median": 0.46,
+      "walls": [
+        0.505,
+        0.507,
+        0.459
+      ],
+      "cpus": [
+        0.46,
+        0.48,
+        0.41
+      ],
+      "warmup_wall": 0.999,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "int64-bits",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.244,
+      "cpu_median": 0.22,
+      "walls": [
+        0.239,
+        0.258,
+        0.244
+      ],
+      "cpus": [
+        0.22,
+        0.23,
+        0.22
+      ],
+      "warmup_wall": 0.43,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "int64-mix",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.254,
+      "cpu_median": 0.22,
+      "walls": [
+        0.254,
+        0.248,
+        0.262
+      ],
+      "cpus": [
+        0.22,
+        0.22,
+        0.23
+      ],
+      "warmup_wall": 0.444,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "mandelbrot-f32",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.521,
+      "cpu_median": 0.49,
+      "walls": [
+        0.502,
+        0.546,
+        0.521
+      ],
+      "cpus": [
+        0.48,
+        0.5,
+        0.49
+      ],
+      "warmup_wall": 0.709,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "mandelbrot",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.543,
+      "cpu_median": 0.51,
+      "walls": [
+        0.526,
+        0.543,
+        0.566
+      ],
+      "cpus": [
+        0.49,
+        0.51,
+        0.52
+      ],
+      "warmup_wall": 0.741,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "nbody",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 1.518,
+      "cpu_median": 1.51,
+      "walls": [
+        1.549,
+        1.517,
+        1.518
+      ],
+      "cpus": [
+        1.53,
+        1.5,
+        1.51
+      ],
+      "warmup_wall": 1.858,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "primes",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 1.518,
+      "cpu_median": 1.32,
+      "walls": [
+        1.376,
+        1.518,
+        1.537
+      ],
+      "cpus": [
+        1.24,
+        1.33,
+        1.32
+      ],
+      "warmup_wall": 1.678,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "queens",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 2.447,
+      "cpu_median": 1.52,
+      "walls": [
+        1.684,
+        2.447,
+        3.352
+      ],
+      "cpus": [
+        1.46,
+        1.52,
+        1.53
+      ],
+      "warmup_wall": 1.936,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "binary_trees",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.778,
+      "cpu_median": 0.68,
+      "walls": [
+        1.158,
+        0.778,
+        0.739
+      ],
+      "cpus": [
+        0.67,
+        0.69,
+        0.68
+      ],
+      "warmup_wall": 1.584,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "exn_loop",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.592,
+      "cpu_median": 0.56,
+      "walls": [
+        0.592,
+        0.589,
+        0.67
+      ],
+      "cpus": [
+        0.56,
+        0.55,
+        0.63
+      ],
+      "warmup_wall": 0.827,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "generator",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 3.168,
+      "cpu_median": 3.05,
+      "walls": [
+        3.168,
+        2.584,
+        3.392
+      ],
+      "cpus": [
+        3.05,
+        2.57,
+        3.12
+      ],
+      "warmup_wall": 4.413,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "handler_stack",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 28.619,
+      "cpu_median": 27.03,
+      "walls": [
+        28.619
+      ],
+      "cpus": [
+        27.03
+      ],
+      "warmup_wall": 28.775,
+      "status": "PASS (capped: 1 warm-up + 1 run)",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "int64_tree",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 2.669,
+      "cpu_median": 2.48,
+      "walls": [
+        2.771,
+        2.669,
+        2.504
+      ],
+      "cpus": [
+        2.52,
+        2.48,
+        2.28
+      ],
+      "warmup_wall": 2.845,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "list_pipeline",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.673,
+      "cpu_median": 0.66,
+      "walls": [
+        0.669,
+        0.673,
+        0.694
+      ],
+      "cpus": [
+        0.66,
+        0.66,
+        0.68
+      ],
+      "warmup_wall": 0.876,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "map_int",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 1.865,
+      "cpu_median": 1.65,
+      "walls": [
+        1.859,
+        1.865,
+        2.25
+      ],
+      "cpus": [
+        1.54,
+        1.65,
+        1.82
+      ],
+      "warmup_wall": 1.631,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "map_str",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 7.65,
+      "cpu_median": 3.29,
+      "walls": [
+        7.65,
+        8.101,
+        7.461
+      ],
+      "cpus": [
+        3.29,
+        3.25,
+        3.3
+      ],
+      "warmup_wall": 6.838,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "opt_floats",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 2.278,
+      "cpu_median": 1.14,
+      "walls": [
+        2.278,
+        2.182,
+        2.49
+      ],
+      "cpus": [
+        1.14,
+        1.13,
+        1.17
+      ],
+      "warmup_wall": 2.916,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "particles",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 3.586,
+      "cpu_median": 2.9,
+      "walls": [
+        4.889,
+        3.586,
+        3.248
+      ],
+      "cpus": [
+        2.9,
+        2.92,
+        2.87
+      ],
+      "warmup_wall": 6.991,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "shapes",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 1.236,
+      "cpu_median": 1.21,
+      "walls": [
+        2.133,
+        1.188,
+        1.236
+      ],
+      "cpus": [
+        1.27,
+        1.17,
+        1.21
+      ],
+      "warmup_wall": 1.567,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "state_count",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.458,
+      "cpu_median": 0.45,
+      "walls": [
+        0.487,
+        0.458,
+        0.43
+      ],
+      "cpus": [
+        0.47,
+        0.45,
+        0.42
+      ],
+      "warmup_wall": 0.698,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "str_concat",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 1.182,
+      "cpu_median": 1.16,
+      "walls": [
+        1.228,
+        1.182,
+        1.044
+      ],
+      "cpus": [
+        1.2,
+        1.16,
+        1.02
+      ],
+      "warmup_wall": 1.347,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "str_runes",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 1.398,
+      "cpu_median": 1.38,
+      "walls": [
+        1.378,
+        1.398,
+        1.419
+      ],
+      "cpus": [
+        1.32,
+        1.38,
+        1.4
+      ],
+      "warmup_wall": 1.49,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "str_words",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 8.491,
+      "cpu_median": 4.56,
+      "walls": [
+        8.491,
+        10.896,
+        4.288
+      ],
+      "cpus": [
+        4.56,
+        4.88,
+        4.23
+      ],
+      "warmup_wall": 6.193,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "bigfile",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.739,
+      "cpu_median": 0.71,
+      "walls": [
+        0.815,
+        0.739,
+        0.663
+      ],
+      "cpus": [
+        0.78,
+        0.71,
+        0.64
+      ],
+      "warmup_wall": 0.891,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "http_bulk",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.047,
+      "cpu_median": 0.03,
+      "walls": [
+        0.047,
+        0.042,
+        0.047
+      ],
+      "cpus": [
+        0.03,
+        0.02,
+        0.03
+      ],
+      "warmup_wall": 0.282,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "http_seq",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.079,
+      "cpu_median": 0.03,
+      "walls": [
+        0.08,
+        0.079,
+        0.079
+      ],
+      "cpus": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "warmup_wall": 0.326,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "lines",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.608,
+      "cpu_median": 0.59,
+      "walls": [
+        0.579,
+        0.608,
+        0.612
+      ],
+      "cpus": [
+        0.56,
+        0.59,
+        0.6
+      ],
+      "warmup_wall": 0.791,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "pipe",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.666,
+      "cpu_median": 0.7,
+      "walls": [
+        0.702,
+        0.666,
+        0.652
+      ],
+      "cpus": [
+        0.73,
+        0.7,
+        0.68
+      ],
+      "warmup_wall": 0.886,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    },
+    {
+      "bench": "smallfiles",
+      "impl": "heff-c@2bdd2352",
+      "wall_median": 0.48,
+      "cpu_median": 0.46,
+      "walls": [
+        0.482,
+        0.465,
+        0.48
+      ],
+      "cpus": [
+        0.46,
+        0.45,
+        0.46
+      ],
+      "warmup_wall": 0.771,
+      "status": "PASS",
+      "heff_commit": "2bdd2352"
+    }
+  ]
+}

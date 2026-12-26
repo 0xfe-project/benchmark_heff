@@ -1,0 +1,118 @@
+-- components: a pipeline of K components of six kinds behind one step
+-- function, T ticks of a MINSTD value (x' = x * 48271 mod 2147483647,
+-- seed 11) pushed through it; values mod M = 1000003.  Component j is
+-- built from r = next (): kind r % 6, a = (r / 6) % 1000 + 1,
+-- b = (r / 6000) % 1000:
+--   Counter n:        n += 1; out (x + n) % M
+--   Scale a:          out x * a % M
+--   Accumulate acc:   acc = (acc + x) % M; out acc
+--   Threshold limit onFire (limit a * 1000): if x > limit, onFire x
+--                     (fired += 1, firedSum = (firedSum + x * a) % M);
+--                     out x
+--   Delay (ring of 4, kept as the queue of its values, oldest first):
+--                     out the oldest, x joins
+--   Map f (f v = (v * a + b) % M): out f x
+-- A tick: x = next () % M through every component in order, then
+-- total = (total + x) % M.  Prints the total and the stats.
+module main
+
+import co
+import std.io
+
+type Stats = { fired : Int, firedSum : Int }
+
+data Component
+  = Counter Int
+  | Scale Int
+  | Accumulate Int
+  | Threshold Int (Int -> Stats -> Stats)
+  | Delay Int Int Int Int
+  | Map (Int -> Int)
+
+-- a component's output, its next self and the stats after it
+data Stepped = MkStepped Int Component Stats
+
+-- the pipeline after a tick, its output and the stats after it
+data Ran = MkRan (List Component) Int Stats
+
+k : Int
+k = 1000
+
+ticks : Int
+ticks = 100000
+
+modulus : Int
+modulus = 1000003
+
+next : Int -> Int
+next s = (s * 48271) % 2147483647
+
+make : Int -> Component
+make r =
+  let a = (r / 6) % 1000 + 1
+  in let b = (r / 6000) % 1000
+  in let kind = r % 6
+  in if kind == 0 then Counter 0
+  else if kind == 1 then Scale a
+  else if kind == 2 then Accumulate 0
+  else if kind == 3
+  then Threshold
+    (a * 1000)
+    ((\x s -> { fired = s.fired + 1, firedSum = (s.firedSum + x * a) % modulus }) : Int -> Stats -> Stats)
+  else if kind == 4 then Delay 0 0 0 0
+  else Map ((\v -> (v * a + b) % modulus) : Int -> Int)
+
+step : Int -> Stats -> Component -> Stepped
+step x s (Counter n) = MkStepped ((x + n + 1) % modulus) (Counter (n + 1)) s
+step x s (Scale a) = MkStepped ((x * a) % modulus) (Scale a) s
+step x s (Accumulate acc) =
+  let acc2 = (acc + x) % modulus
+  in MkStepped acc2 (Accumulate acc2) s
+step x s (Threshold limit onFire) =
+  MkStepped x (Threshold limit onFire) (if x > limit then onFire x s else s)
+step x s (Delay d0 d1 d2 d3) = MkStepped d0 (Delay d1 d2 d3 x) s
+step x s (Map f) = MkStepped (f x) (Map f) s
+
+stepAll : Int -> Stats -> List Component -> Ran
+stepAll x s Nil = MkRan Nil x s
+stepAll x s (c :: cs) =
+  case step x s c of
+    MkStepped y c2 s2 ->
+      case (stepAll y s2 cs : Ran) of
+        MkRan cs2 z s3 -> MkRan (c2 :: cs2) z s3
+
+-- the K components and the seed after building them
+build : Int -> Pair (List Component) Int
+build seed0 = Id.run do
+  let mut seed = seed0
+  let mut cs : List Component = Nil
+  for j in range 0 (k - 1) do
+    seed := next seed
+    cs := make seed :: cs
+  (List.reverse cs, seed)
+
+simulate : Int -> Pair (List Component) Int -> Pair Int Stats
+simulate count (pipeline, seed0) = Id.run do
+  let mut seed = seed0
+  let mut cs = pipeline
+  let mut s : Stats = { fired = 0, firedSum = 0 }
+  let mut total = 0
+  for i in range 0 (count - 1) do
+    seed := next seed
+    let MkRan cs2 x s2 = stepAll (seed % modulus) s cs
+    cs := cs2
+    s := s2
+    total := (total + x) % modulus
+  (total, s)
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> Pair Int Stats -> Co e Unit
+report (total, s) = do
+  print ("total " ^ show total)
+  print ("fired " ^ show s.fired)
+  print ("firedsum " ^ show s.firedSum)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = report (simulate ticks (build 11))
+
+main : Co stdio Unit
+main = program (io := here stdio)

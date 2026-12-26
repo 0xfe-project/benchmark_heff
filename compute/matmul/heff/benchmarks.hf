@@ -1,0 +1,11 @@
+-- matmul's kernel as a benchmark: 1000 x 1000.
+module benchmarks
+
+import bench as Bench
+import main
+
+products : Bench.Bench
+products =
+  Bench.group
+    "matmul"
+    [Bench.bench "1000" (\runs -> Bench.times runs (\i -> (multiply (Bench.keep n)).sum))]

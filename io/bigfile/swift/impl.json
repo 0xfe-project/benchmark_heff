@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift ../.data/big.bin ../.data/bigfile.swift.out",
+    "note": "Foundation: Data(contentsOf:) whole, bytes summed through withUnsafeBytes, Data.write(to:), read back and compared with ==, FileManager.removeItem."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "name": "dynarray",
+  "category": "data-structure",
+  "description": "Growable array of Ints, N = 20000000: N pushes of i*2654435761 % 1000003 onto an empty array (no presizing), a prefix sum mod 1000003 in place, N reads at x % len (x the MINSTD sequence from 7), pops until N/2 are left: len, sum of the reads, sum of the pops, the last element.",
+  "expect": "len 10000000\nreads 9991269626749\npopped 4995388497036\nlast 925941",
+  "note": "Each language's growable array. heff: its Array has a fixed length, so a Vec of an Array and a count, the array appended to as much again when full and set in place (unique); a pop lowers the count. c: realloc doubling. go: slice append. rust: Vec<u64>. ocaml: Dynarray (5.2+). python: list. node: Array. java: ArrayList<Integer> (boxed). swift: Array<Int>. racket: data/gvector. erlang: the array module (functional tree, grows on set). koka: vector has a fixed length, so a vector in a local variable copied into one twice as long when full, assigned in place. haskell: no growable array in the boot packages (no vector), so an IOUArray in an IORef copied into one twice as long when full.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "heff's Array has a fixed length (no push in lib/array.hf), so a `data Vec = MkVec (Array Int) Int` written over it: when full, Array.append of as many zeros again (doubling from 4); Array.set given the only reference writes in place; a pop lowers the count and keeps the slots."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "A struct of a long buffer, length and capacity, realloc'd to twice its capacity (from 4) when full."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "A []int grown by append, popped by reslicing."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "The standard library's Dynarray (OCaml 5.2+): add_last, get/set, pop_last."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "A Vec<u64>: push, indexing, pop."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "The boot packages have no growable array (no vector), so an unboxed IOUArray Int Int in an IORef and a length in another: when full, copied element by element into one twice as long (from 4); readArray/writeArray; a pop lowers the length."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "The built-in list: append, indexing, pop."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "A plain Array: push, indexing, pop (the pushed i * 2654435761 % 1000003 taken factor by factor mod 1000003, the product passing 2^53)."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "java.util.ArrayList<Integer>, what a Java programmer reaches for (boxed elements): add, get/set, removeLast."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "Koka's vector has a fixed length, so a vector in a local variable and a count: when full, copied into a vector twice as long (vector-init-total, from 4); elements assigned in place (`a[i] := x`, unique); a pop lowers the count."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "Array<Int>: append, subscripting, removeLast."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "data/gvector (the growable vector shipped with Racket): gvector-add!, gvector-ref/set!, gvector-remove-last!."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "The array module (functional, a tree of tuples that grows on set): array:set at its size to push, array:get, array:resize to pop; threaded through tail-recursive loops."
+    }
+  }
+}

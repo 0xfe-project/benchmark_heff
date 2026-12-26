@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "print from a plain swiftc -O binary (Swift runtime dynamically linked from the OS)."
+  }
+}

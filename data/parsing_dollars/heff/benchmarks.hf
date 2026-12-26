@@ -1,0 +1,15 @@
+-- parsing_dollars' kernel as a benchmark: the parse of N lines fed on
+-- demand, its counts summed.
+module benchmarks
+
+import bench as Bench
+import main
+
+parsing : Bench.Bench
+parsing =
+  Bench.group
+    "parsing_dollars"
+    [ Bench.bench
+      "30000"
+      (\runs -> Bench.times runs (\i -> dollars (Bench.keep n)))
+    ]

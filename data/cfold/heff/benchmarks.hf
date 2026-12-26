@@ -1,0 +1,9 @@
+-- cfold's kernel as a benchmark: an expression tree of depth D made,
+-- evaluated, reassociated, constant folded and evaluated again.
+module benchmarks
+
+import bench as Bench
+import main
+
+folding : Bench.Bench
+folding = Bench.group "cfold" [Bench.bench "21" (\runs -> Bench.times runs (\i -> strLength (summary (Bench.keep d))))]

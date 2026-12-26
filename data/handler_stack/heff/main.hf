@@ -1,0 +1,188 @@
+-- handler_stack: four effects, four handlers stacked one over the other:
+-- a reader (ask: 7), a writer (tell: summed), a state (Int, from 1) and
+-- exceptions (exception Int).  N steps, step i:
+--   k <- ask; s <- get; s2 = (s * k + i) % 1000003; put s2
+--   if s2 % 10 == 0 then tell s2
+--   r <- recover (if s2 % 13 == 0 then throw s2 else pure 1) (\e -> pure (0 - e % 5))
+--   acc += r
+-- then acc, the final state and the sum told.  The reader is peeled off
+-- by `through`; the writer and the state each by a state-passing layer
+-- into `Co` of the rest; the exceptions last, by a pure handler.
+module main
+
+import co
+import state
+import exception
+import std.io
+
+n : Int
+n = 30000000
+
+-- the reader and the writer, as effects
+data AskF (m : Type -> Type) x = Ask (Int -> x)
+
+reader : HFunctor
+reader =
+  { f = AskF
+  , hfmap = \m g p -> case p of
+      Ask k -> Ask (\v -> g (k v))
+  , hmap = \m n nt p -> case p of
+      Ask k -> Ask k
+  }
+
+data TellF (m : Type -> Type) x = Tell Int x
+
+writer : HFunctor
+writer =
+  { f = TellF
+  , hfmap = \m g p -> case p of
+      Tell v x -> Tell v (g x)
+  , hmap = \m n nt p -> case p of
+      Tell v x -> Tell v x
+  }
+
+-- the world the program is run in, plus reader W2, nested to the right
+-- so that each handler peels the first
+W3 : HFunctor
+W3 = state Int <+> exception Int
+
+W2 : HFunctor
+W2 = writer <+> W3
+
+ask : {e : HFunctor} -> {{rd : reader <: e}} -> Co e Int
+ask = op (rd (Ask (\v -> v))) val
+
+tell : {e : HFunctor} -> {{wr : writer <: e}} -> Int -> Co e Unit
+tell v = op (wr (Tell v MkUnit)) val
+
+step : {e : HFunctor}
+     -> {{rd : reader <: e}}
+     -> {{wr : writer <: e}}
+     -> {{st : state Int <: e}}
+     -> {{ex : exception Int <: e}}
+     -> Int
+     -> Co e Int
+step i = do
+  k <- ask
+  s <- get
+  let s2 = (s * k + i) % 1000003
+  put s2
+  if s2 % 10 == 0 then tell s2
+  recover
+      (if s2 % 13 == 0 then throw s2 else pure 1)
+      (\err -> pure (0 - err % 5))
+
+loop : {e : HFunctor}
+     -> {{rd : reader <: e}}
+     -> {{wr : writer <: e}}
+     -> {{st : state Int <: e}}
+     -> {{ex : exception Int <: e}}
+     -> Int
+     -> Co e Int
+loop count = do
+  let mut acc = 0
+  let mut i = 0
+  while i < count do
+    r <- step i
+    acc := acc + r
+    i := i + 1
+  pure acc
+
+-- a layer that keeps an Int as it handles `h`, passing it along, into
+-- `Co e` of the rest (an operation of the rest is an operation again)
+data Out a = MkOut a Int
+
+outValue : {a : Type} -> Out a -> a
+outValue (MkOut x _) = x
+
+passingF : (e : HFunctor) -> RawFunctor
+passingF e =
+  { f = \a -> Int -> Co e (Out a)
+  , fmap = \g m s ->
+        bind (m s) (\o -> case o of
+        MkOut x s2 -> val (MkOut (g x) s2))
+  }
+
+passing : (h e : HFunctor)
+        -> ({a : Type}
+            -> h.f (\x -> Int -> Co e (Out x)) a
+            -> Int
+            -> Co e (Out a))
+        -> Handler (h <+> e)
+passing h e alg =
+  { M = \a -> Int -> Co e (Out a)
+  , ret = \x s -> val (MkOut x s)
+  , bind = \m k s ->
+        bind (m s) (\o -> case o of
+        MkOut x s2 -> k x s2)
+  , malg = \p s -> case p of
+      InL t -> alg t s
+      InR q ->
+        op
+          (e.hmap
+             (passingF e)
+             (coFunctor e)
+             (\c -> bind (c s) (\o -> val (outValue o)))
+             q)
+          (\x -> val (MkOut x s))
+  }
+
+data Res a = Failed Int | Ok a
+
+failing : Handler (exception Int)
+failing =
+  { M = \a -> Res a
+  , ret = \x -> Ok x
+  , bind = \m k -> case m of
+      Failed e -> Failed e
+      Ok x -> k x
+  , malg = \p -> case p of
+      Throw e -> Failed e
+      Catch c h -> case c of
+        Failed e -> h e
+        Ok x -> Ok x
+  }
+
+-- (`count` steps, the four handlers stacked)
+handled : Int -> Res (Out (Out Int))
+handled count =
+  let c1 =
+    handle
+      (through reader W2 (\t -> case t of
+       Ask k -> val (k 7)))
+      (loop
+         (rd := \p -> InL p)
+         (wr := \p -> InR (InL p))
+         (st := \p -> InR (InR (InL p)))
+         (ex := \p -> InR (InR (InR p)))
+         count)
+  in let c2 =
+    handle
+      (passing writer W3 (\t s -> case t of
+       Tell v x -> val (MkOut x (s + v))))
+      c1
+      0
+  in let c3 =
+    handle
+      (passing (state Int) (exception Int) (\t s -> case t of
+       Get k -> val (MkOut (k s) s)
+       Put st x -> val (MkOut x st)))
+      c2
+      1
+  in handle failing c3
+
+report : {e : HFunctor}
+       -> {{io : stdio <: e}}
+       -> Res (Out (Out Int))
+       -> Co e Unit
+report (Failed err) = print ("uncaught " ^ show err)
+report (Ok (MkOut (MkOut acc told) st)) = do
+  print ("acc " ^ show acc)
+  print ("state " ^ show st)
+  print ("told " ^ show told)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = report (handled n)
+
+main : Co stdio Unit
+main = program (io := here stdio)

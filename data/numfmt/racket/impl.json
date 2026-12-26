@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "number->string for the integers and real->decimal-string (6 digits; it goes through exact rationals) for the floats, written to a byte-string output port."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "list_pipeline",
+  "category": "data-structure",
+  "description": "100 rounds over the list 0..1M-1: map (x*x+r)%1000003, filter (%3 /= 0), map (*2+1), sum + length.",
+  "expect": "total 66653734065966",
+  "note": "heff: List.range / List.map / List.keepIf / List.foldl, each stage a list (map and filter are not tail recursive: 1M deep). c: a fresh malloc'd array per stage. go: a fresh slice per stage. rust: iterator stages, each collect()ed into a Vec. ocaml: List.init/map/filter/fold_left (map is TRMC in OCaml 5). haskell: plain lists, GHC fuses the stages (no intermediate lists). python: a list comprehension per stage, sum. node: Array.from / map / filter / reduce, an array per stage. java: LongStream stages, each toArray()ed.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

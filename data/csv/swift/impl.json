@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "hand-written RFC 4180 scanner over the file's [UInt8]; unquoted fields are ArraySlices of the input (no copy), quoted ones fresh [UInt8]; per-city structs in a Dictionary keyed by the city's bytes, keys sorted at the end."
+  }
+}

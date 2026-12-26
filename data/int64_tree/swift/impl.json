@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "final class nodes (l, r: Node?, k: Int64) refcounted by ARC, inserted into in place; wrapping LCG and sum with &* and &+."
+  }
+}

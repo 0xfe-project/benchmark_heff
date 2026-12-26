@@ -1,0 +1,5 @@
+{
+  "koka": {
+    "skip": "Koka's std/os has no way to remove a file or a directory (only create, read, write, list, copy)."
+  }
+}

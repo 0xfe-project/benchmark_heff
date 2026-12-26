@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "a small hand-written bigint (struct of [UInt32] limbs with mutating mulSmall/add/sub/<, acc's sign apart; the digit found by subtracting den), as c/rust/ocaml: neither Swift's standard library nor Foundation has arbitrary-precision integers."
+  }
+}

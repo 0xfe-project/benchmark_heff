@@ -1,0 +1,90 @@
+-- interp: a tree-walking interpreter of a small functional language
+-- (numbers, variables, +, -, <, if, one-parameter lambdas, application,
+-- letrec of a function), environments as lists of (name, value) pairs
+-- searched by name, closures capturing them; runs fib 30 and tak 22 16 8
+-- (curried: each partial application a closure).  The AST a data type,
+-- matched by equations; cells and closures reference counted.
+module main
+
+import co
+import std.io
+
+data Expr
+  = Num Int
+  | Var String
+  | Add Expr Expr
+  | Sub Expr Expr
+  | Lt Expr Expr
+  | If Expr Expr Expr
+  | Lam String Expr
+  | App Expr Expr
+  | LetRec String String Expr Expr
+
+-- (an environment: a list of (name, value) cells, the latest first)
+data Value = IntV Int | Clo (Maybe String) String Expr (List (Pair String Value))
+
+type Env = List (Pair String Value)
+
+lookupEnv : Env -> String -> Value
+lookupEnv Nil name = IntV 0
+lookupEnv (Cons (MkPair n v) next) name = if n == name then v else lookupEnv next name
+
+num : Value -> Int
+num (IntV n) = n
+num (Clo _ _ _ _) = 0
+
+eval : Expr -> Env -> Value
+eval (Num n) env = IntV n
+eval (Var name) env = lookupEnv env name
+eval (Add a b) env = IntV (num (eval a env) + num (eval b env))
+eval (Sub a b) env = IntV (num (eval a env) - num (eval b env))
+eval (Lt a b) env = IntV (if num (eval a env) < num (eval b env) then 1 else 0)
+eval (If c t f) env = if num (eval c env) /= 0 then eval t env else eval f env
+eval (Lam p body) env = Clo Nothing p body env
+eval (App f a) env =
+  let fv : Value = eval f env
+  in let av : Value = eval a env
+     in case fv of
+       Clo Nothing p body cenv -> eval body (Cons (MkPair p av) cenv)
+       Clo (Just name) p body cenv -> eval body (Cons (MkPair p av) (Cons (MkPair name fv) cenv))
+       IntV _ -> IntV 0
+eval (LetRec name p body rest) env = eval rest (Cons (MkPair name (Clo (Just name) p body env)) env)
+
+app : Expr -> List Expr -> Expr
+app f args = List.foldl (\g a -> App g a) f args
+
+fibProgram : Int -> Expr
+fibProgram k =
+  LetRec
+    "fib"
+    "n"
+    (If (Lt (Var "n") (Num 2)) (Var "n") (Add (app (Var "fib") [Sub (Var "n") (Num 1)]) (app (Var "fib") [Sub (Var "n") (Num 2)])))
+    (app (Var "fib") [Num k])
+
+takProgram : Int -> Int -> Int -> Expr
+takProgram x y z =
+  LetRec
+    "tak"
+    "x"
+    (Lam
+      "y"
+      (Lam
+        "z"
+        (If
+          (Lt (Var "y") (Var "x"))
+          (app
+            (Var "tak")
+            [ app (Var "tak") [Sub (Var "x") (Num 1), Var "y", Var "z"]
+            , app (Var "tak") [Sub (Var "y") (Num 1), Var "z", Var "x"]
+            , app (Var "tak") [Sub (Var "z") (Num 1), Var "x", Var "y"]
+            ])
+          (Var "z"))))
+    (app (Var "tak") [Num x, Num y, Num z])
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = do
+  print ("fib " ^ show (num (eval (fibProgram 30) Nil)))
+  print ("tak " ^ show (num (eval (takProgram 22 16 8) Nil)))
+
+main : Co stdio Unit
+main = program (io := here stdio)

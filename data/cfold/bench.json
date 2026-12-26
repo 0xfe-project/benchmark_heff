@@ -1,0 +1,72 @@
+{
+  "name": "cfold",
+  "category": "allocation",
+  "description": "the Perceus paper's cfold: an expression tree (Var | Val | Add | Mul) made by mk(21, 1) (2^21 leaves), evaluated, then reassociated into right-leaning chains, constant folded bottom up and evaluated again; prints both values. Each pass recurses 2^21 deep down the chains.",
+  "expect": "7063892\n7063892",
+  "note": "heff-c: a data type matched by equations (the folds of a sum and a product as their own functions); reference counted, each pass consuming its tree, so nodes are rebuilt in place; heff's program thread has a 1 GB stack. c: malloc'd tagged nodes; each pass consumes its tree, rewriting a node it takes apart in place and freeing the ones it drops; run in a pthread with a 4 GB stack. go: immutable GC'd tagged structs, a new node per construction; goroutine stacks grow as deep as the recursion. ocaml: an immutable variant matched by nested patterns, a new node per construction (GC'd); OCaml 5's stack grows to 1 GB. rust: an enum of Box'd children, each pass taking its tree by value (boxes moved, freed when taken apart); run in a thread with a 4 GB stack. haskell: a data type with strict fields matched by nested patterns, a new node per construction (GC'd); GHC's stack grows on the heap as deep as needed. python: immutable tuples (tag, ...), a new one per construction; sys.setrecursionlimit raised. node: immutable objects of one class (tag, value, children), a new one per construction; run in a worker thread with resourceLimits.stackSizeMb 2048. java: a sealed interface of records matched by record patterns, a new node per construction; run in a thread with a 4 GB stack. koka: the paper's code (test/bench/koka/cfold.kk); Perceus reuses each consumed node in place; linked with --stack=512M (the most arm64 macOS allows) for the 2^21-deep recursion. swift: an indirect enum matched by nested patterns (ARC), a new node per construction; run in a Foundation Thread with a 4 GB stack. racket: immutable #:authentic structs matched by racket/match, a new node per construction; Racket CS's continuation grows as needed. erlang: tagged tuples matched by function clauses, a new one per construction; a process's stack grows on its heap.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "a data type matched by equations (the folds of a sum and a product as their own functions); reference counted, each pass consuming its tree, so nodes are rebuilt in place; heff's program thread has a 1 GB stack."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c -lm",
+      "run": "./build/c",
+      "note": "malloc'd tagged nodes; each pass consumes its tree, rewriting a node it takes apart in place and freeing the ones it drops; run in a pthread with a 4 GB stack."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "immutable GC'd tagged structs, a new node per construction; goroutine stacks grow as deep as the recursion."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "an immutable variant matched by nested patterns, a new node per construction (GC'd); OCaml 5's stack grows to 1 GB."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "an enum of Box'd children, each pass taking its tree by value (boxes moved, freed when taken apart); run in a thread with a 4 GB stack."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "a data type with strict fields matched by nested patterns, a new node per construction (GC'd); GHC's stack lives on the heap and grows to 80% of memory by default, so the 2^21-deep recursion needs no setting."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "immutable tuples (tag, ...), a new one per construction; sys.setrecursionlimit raised."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "immutable objects of one class (tag, value, children), a new one per construction; run in a worker thread with resourceLimits.stackSizeMb 2048."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "a sealed interface of records matched by record patterns, a new node per construction; run in a thread with a 4 GB stack."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --stack=512M --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "the paper's code (test/bench/koka/cfold.kk); Perceus reuses each consumed node in place; linked with --stack=512M (the most arm64 macOS allows) for the 2^21-deep recursion."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "an indirect enum matched by nested patterns (ARC), a new node per construction; run in a Foundation Thread with a 4 GB stack."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "immutable #:authentic structs matched by racket/match, a new node per construction; Racket CS's continuation grows as needed."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "tagged tuples matched by function clauses, a new one per construction; a process's stack grows on its heap."
+    }
+  }
+}

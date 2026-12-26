@@ -1,0 +1,75 @@
+-- shapes: COUNT shapes, each a circle, a rectangle or a triangle of
+-- `Float64` sides, measured and rescaled PASSES times.  A pass adds, shape
+-- by shape, its area and then its perimeter to the total, then rebuilds
+-- every shape scaled by 1.25 (even passes) or 0.8 (odd ones).  Prints
+-- floor(total).
+--   circle r:     area pi * r * r, perimeter 2 * pi * r
+--   rect w h:     area w * h, perimeter 2 * (w + h)
+--   tri a b c:    s = (a + b + c) * 0.5, area sqrt (s (s - a) (s - b) (s - c)),
+--                 perimeter a + b + c
+-- Shape k: k % 3 == 0 a circle of r = 1 + (k % 17) * 0.25, k % 3 == 1 a
+-- rect of 1 + (k % 13) * 0.5 by 2 + (k % 7) * 0.25, else a tri of sides
+-- 3 + t, 4 + t, 5 + t, t = (k % 5) * 0.5.
+module main
+
+import co
+import std.io
+
+data Shape = Circle Float64 | Rect Float64 Float64 | Tri Float64 Float64 Float64
+
+count : Int
+count = 1000
+
+passes : Int
+passes = 100000
+
+pi : Float64
+pi = 3.141592653589793
+
+start : Int -> Shape
+start k =
+  if k % 3 == 0 then Circle (1.0 + toFloat (k % 17) * 0.25)
+  else if k % 3 == 1
+  then Rect (1.0 + toFloat (k % 13) * 0.5) (2.0 + toFloat (k % 7) * 0.25)
+  else (let t = toFloat (k % 5) * 0.5 in Tri (3.0 + t) (4.0 + t) (5.0 + t))
+
+area : Shape -> Float64
+area (Circle r) = pi * r * r
+area (Rect w h) = w * h
+area (Tri a b c) =
+  let s = (a + b + c) * 0.5
+  in sqrt (s * (s - a) * (s - b) * (s - c))
+
+perimeter : Shape -> Float64
+perimeter (Circle r) = 2.0 * pi * r
+perimeter (Rect w h) = 2.0 * (w + h)
+perimeter (Tri a b c) = a + b + c
+
+scale : Float64 -> Shape -> Shape
+scale f (Circle r) = Circle (r * f)
+scale f (Rect w h) = Rect (w * f) (h * f)
+scale f (Tri a b c) = Tri (a * f) (b * f) (c * f)
+
+factor : Int -> Float64
+factor p = if p % 2 == 0 then 1.25 else 0.8
+
+measure : Float64 -> List Shape -> Float64
+measure acc Nil = acc
+measure acc (s :: ss) = measure (acc + area s + perimeter s) ss
+
+total : Int -> List Shape -> Float64
+total count shapes = Id.run do
+  let mut acc = 0.0
+  let mut ss = shapes
+  for p in range 0 (count - 1) do
+    acc := measure acc ss
+    ss := List.map (scale (factor p)) ss
+  acc
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program =
+  let ss = List.map start (List.range 0 (count - 1))
+  in print ("check " ^ show (floor (total passes ss)))
+
+main : Co stdio Unit
+main = program (io := here stdio)

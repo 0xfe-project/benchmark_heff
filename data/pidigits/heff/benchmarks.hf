@@ -1,0 +1,8 @@
+-- pidigits' kernel as a benchmark: 1000 digits.
+module benchmarks
+
+import bench as Bench
+import main
+
+pis : Bench.Bench
+pis = Bench.group "pidigits" [Bench.bench "1000" (\runs -> Bench.times runs (\i -> List.length (digits (Bench.keep 1000))))]

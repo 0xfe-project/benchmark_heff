@@ -1,0 +1,72 @@
+{
+  "name": "rbtree",
+  "category": "allocation",
+  "description": "the Perceus paper's rbtree: a red-black tree (Okasaki's insertion with balance-left/balance-right, as Koka's rbtree.kk) from int keys to bools, the 4,200,000 keys N-1 down to 0 inserted (value k % 10 == 0), then the true values counted by a fold.",
+  "expect": "420000",
+  "note": "heff-c: a data type matched by equations, Koka's code line for line; reference counted, so each unshared node taken apart is rebuilt in place (Perceus reuse). c: malloc'd nodes; the tree is never shared, so ins and the balances rewrite the nodes they take apart in place (by hand, as Perceus reuses them); nothing freed. go: immutable GC'd pointer structs (nil the leaf), a new node per construction; fold generic over a closure. ocaml: an immutable variant matched by nested patterns, a new node per construction (GC'd). rust: Option<Box<Node>> moved through insert: each box taken apart is rebuilt in place (unique, so reused as Perceus does). haskell: a data type with strict fields matched by nested patterns, a new node per construction (GC'd). python: immutable tuples (color, left, key, value, right), None the leaf, a new one per construction. node: immutable objects of one class (null the leaf), a new one per construction. java: immutable Node records (null the leaf), a new one per construction; fold over a lambda. koka: the paper's code (samples/basic/rbtree.kk, monomorphic, keys inserted descending); Perceus reuses unshared nodes in place. swift: an indirect enum matched by nested patterns (ARC), a new node per construction. racket: immutable #:authentic structs matched by racket/match ('leaf the leaf), a new node per construction. erlang: tagged tuples {node, Color, L, K, V, R} matched by function clauses, a new one per construction (GC'd).",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "a data type matched by equations, Koka's code line for line; reference counted, so each unshared node taken apart is rebuilt in place (Perceus reuse)."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c -lm",
+      "run": "./build/c",
+      "note": "malloc'd nodes; the tree is never shared, so ins and the balances rewrite the nodes they take apart in place (by hand, as Perceus reuses them); nothing freed."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "immutable GC'd pointer structs (nil the leaf), a new node per construction; fold generic over a closure."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "an immutable variant matched by nested patterns, a new node per construction (GC'd)."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "Option<Box<Node>> moved through insert: each box taken apart is rebuilt in place (unique, so reused as Perceus does)."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "a data type with strict fields matched by nested patterns, Koka's code clause for clause, a new node per construction (GC'd); the fold's accumulator forced with a bang (else a chain of thunks)."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "immutable tuples (color, left, key, value, right), None the leaf, a new one per construction."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "immutable objects of one class (null the leaf), a new one per construction."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "immutable Node records (null the leaf), a new one per construction; fold over a lambda."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "the paper's code (samples/basic/rbtree.kk, monomorphic, keys inserted descending); Perceus reuses unshared nodes in place."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "an indirect enum matched by nested patterns (ARC), a new node per construction."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "immutable #:authentic structs matched by racket/match ('leaf the leaf), a new node per construction."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "tagged tuples {node, Color, L, K, V, R} matched by function clauses, a new one per construction (GC'd)."
+    }
+  }
+}

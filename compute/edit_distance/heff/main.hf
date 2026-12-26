@@ -1,0 +1,56 @@
+-- edit_distance: the Levenshtein distance of two strings of L letters of
+-- "acgt" (each letter x % 4 of a MINSTD stream, x = x * 48271 % 2147483647,
+-- from 1 and from 2), by the dynamic programming table kept as two rows:
+-- arrays that are variables of the loops, written in place, swapped each
+-- row.
+module main
+
+import co
+import std.io
+import array as Array
+import int64 as Int64
+import array.unsafe as Unsafe
+import string as String
+
+l : Int
+l = 15000
+
+next : Int -> Int
+next x = (x * 48271) % 2147483647
+
+-- (`count` letters from `x`)
+letters : Int -> Int -> String
+letters count x0 = Id.run do
+  let mut x = x0
+  let mut s = ""
+  for i in range 1 count do
+    x := next x
+    s := s ^ strSlice "acgt" (x % 4) (x % 4 + 1)
+  s
+
+at : Array Int64 -> Int -> Int64
+at a i = fromMaybe 0 (Array.index i a)
+
+distance : String -> String -> Int
+distance s t = Id.run do
+  let n = strLength s
+  let m = strLength t
+  let mut prev = Array.generate (m + 1) (\j -> Int64.fromInt j)
+  let mut cur : Array Int64 = Array.replicate (m + 1) 0
+  for i in range 1 n do
+    cur := Unsafe.set 0 (Int64.fromInt i) cur
+    let si = String.byteAt (i - 1) s
+    for j in range 1 m do
+      let cost : Int64 = if si == String.byteAt (j - 1) t then 0 else 1
+      let d = min (at prev (j - 1) + cost) (min (at prev j + 1) (at cur (j - 1) + 1))
+      cur := Unsafe.set j d cur
+    let done = cur
+    cur := prev
+    prev := done
+  Int64.toInt (at prev m)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print ("distance " ^ show (distance (letters l 1) (letters l 2)))
+
+main : Co stdio Unit
+main = program (io := here stdio)

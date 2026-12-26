@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt ../.data/big.bin ../.data/bigfile.racket.out",
+    "note": "file->bytes reads the file whole into a byte string, a fixnum loop sums it and counts newlines, call-with-output-file + write-bytes writes it, bytes=? compares, delete-file removes the copy."
+  }
+}

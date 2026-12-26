@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main",
+    "note": "Permutations are lists (a flip is lists:split + lists:reverse/2, the next permutation a rotated prefix), the counters a tuple updated by setelement; no mutable arrays."
+  }
+}

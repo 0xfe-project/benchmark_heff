@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt < ../.data/pipe.txt | cksum",
+    "note": "read-bytes-line on stdin, a-z upcased in place in the fresh byte string, written to stdout set to block buffering (file-stream-buffer-mode)."
+  }
+}

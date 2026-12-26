@@ -1,0 +1,43 @@
+{
+  "name": "map_str",
+  "category": "data-structure",
+  "description": "As map_int, but keys are the strings \"k\" ^ decimal(x % 2M): 1M inserts then 1M lookups.",
+  "expect": "size 787194\nhits 393081\nsum 212618489210",
+  "note": "Ordered (search-tree) maps everywhere. heff: lib/map.hf with compareString (strLt then strEq: two comparisons a node). c: hand-written mutable AVL, strdup keys, strcmp. go: hand-written mutable AVL on string. rust: BTreeMap<String,_>. ocaml: Map.Make(String). haskell: Data.Map.Strict with ByteString keys. python, node: hand-written mutable AVL (no ordered map in the standard library). java: TreeMap<String,Long> (red-black).",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c"
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go"
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust"
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell"
+    },
+    "python": {
+      "run": "python3 python/main.py"
+    },
+    "node": {
+      "run": "node node/main.mjs"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main"
+    }
+  }
+}

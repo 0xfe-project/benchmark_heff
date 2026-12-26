@@ -1,0 +1,65 @@
+-- product_early: the product of a list [N, N-1, ..., 1, 0] (a cons list,
+-- built once) by non-tail recursion, abandoned at the 0: `throw 0` over
+-- lib/exception.hf's effect, handled by a pure handler into Ok / Done
+-- (whose bind drops what came after a throw).  R times, each answer plus
+-- r summed.
+module main
+
+import co
+import exception
+import std.io
+
+n : Int
+n = 10000
+
+rounds : Int
+rounds = 10000
+
+product : {e : HFunctor} -> {{ex : exception Int <: e}} -> List Int -> Co e Int
+product Nil = pure 1
+product (Cons y ys) =
+  if y == 0 then throw 0
+  else do
+    p <- product ys
+    pure (y * p)
+
+data Res a = Done Int | Ok a
+
+stopping : Handler (exception Int)
+stopping =
+  { M = \a -> Res a
+  , ret = \x -> Ok x
+  , bind = \m k -> case m of
+      Done v -> Done v
+      Ok x -> k x
+  , malg = \p -> case p of
+      Throw v -> Done v
+      Catch c h -> case c of
+        Done v -> h v
+        Ok x -> Ok x
+  }
+
+productOf : List Int -> Int
+productOf xs = case handle stopping (product (ex := here (exception Int)) xs) of
+  Done v -> v
+  Ok x -> x
+
+countdown : Int -> List Int
+countdown count = Id.run do
+  let mut xs : List Int = Nil
+  for i in range 0 count do
+    xs := Cons i xs
+  return xs
+
+total : List Int -> Int -> Int
+total xs count = Id.run do
+  let mut acc = 0
+  for r in range 0 (count - 1) do
+    acc := acc + productOf xs + r
+  return acc
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (show (total (countdown n) rounds))
+
+main : Co stdio Unit
+main = program (io := here stdio)

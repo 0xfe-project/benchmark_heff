@@ -1,0 +1,107 @@
+-- lines, streamed: wc and grep at once, the file read a line at a time
+-- (std.file's open files, `foldLines`), in as little memory as a
+-- line takes; each line's words (runs of bytes other than space and
+-- tab) counted, and whether "heff" is in it.  `main FILE`.
+module streamed
+
+import co
+import custodian
+import exception
+import resource
+import std.file as File
+import std.io
+import std.filesystem
+import std.path
+import std.process as Process
+import string as String
+
+type Count = { lines : Int, words : Int, matches : Int }
+
+-- (how far into "heff" the line has come, after the byte `b`: 4 found)
+heffStep : Int -> Int -> Int
+heffStep 4 b = 4
+heffStep 0 104 = 1
+heffStep 1 101 = 2
+heffStep 2 102 = 3
+heffStep 3 102 = 4
+heffStep k 104 = 1
+heffStep k b = 0
+
+-- (the line `s`'s words, and whether "heff" is in it, added to `c`)
+scan : String -> Count -> Count
+scan s c = Id.run do
+  let mut ws = 0
+  let mut inw = False
+  let mut k = 0
+  for i in range 0 (strLength s - 1) do
+    let b = String.byteAt i s
+    let space = b == 32 || b == 9
+    ws := if space || inw then ws else ws + 1
+    inw := not space
+    k := heffStep k b
+  let matches : Int = if k == 4 then c.matches + 1 else c.matches
+  ({ lines = c.lines + 1, words = c.words + ws, matches = matches } : Count)
+
+countLine : {e : HFunctor} -> Count -> String -> Co e Count
+countLine c l = pure (scan l c)
+
+report : Int -> Count -> String
+report size c =
+  "lines "
+  ^ show c.lines
+  ^ " words "
+  ^ show c.words
+  ^ " bytes "
+  ^ show size
+  ^ " match "
+  ^ show c.matches
+
+counted : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{disk : filesystem <: e}}
+        -> {{ex : exception FileError <: e}}
+        -> File
+        -> Co e Unit
+counted h = do
+  s <- File.stat h
+  c <- File.foldLines h { lines = 0, words = 0, matches = 0 } countLine
+  print (report s.size c)
+
+-- (the file held by a `with`, closed as it ends; one that does not open,
+-- or is not read, is thrown, and said)
+count : {e : HFunctor}
+      -> {{io : stdio <: e}}
+      -> {{disk : filesystem <: e}}
+      -> {{ex : exception FileError <: e}}
+      -> {{cu : custodian <: e}}
+      -> String
+      -> Co e Unit
+count path = do
+  try
+    with h := File.open (parse path) do
+      counted h
+  catch (err : FileError) ->
+    print ("cannot read " ^ path)
+
+program : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{disk : filesystem <: e}}
+        -> {{ex : exception FileError <: e}}
+        -> {{pr : Process.process <: e}}
+        -> {{cu : custodian <: e}}
+        -> Co e Unit
+program = do
+  argv <- Process.args
+  case argv of
+    (p :: _) -> count p
+    _ -> print "main FILE"
+
+-- (what no `try` heard: the program abandoned)
+must : Either FileError Unit -> Co (stdio <+> filesystem <+> Process.process <+> custodian) Unit
+must (Right u) = pure u
+must (Left err) = abandon
+
+main : Co (stdio <+> filesystem <+> Process.process <+> custodian) Unit
+main = do
+  r <- Either.run FileError program
+  must r

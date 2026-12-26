@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noinput -pa build/erl -run main main < ../.data/pipe.txt | cksum",
+    "note": "stdin opened as a raw read-ahead file (/dev/stdin; -noinput so the BEAM's own io server leaves fd 0 alone) read with file:read_line, output gathered into ~64 KiB iolists for io:put_chars. Reading through standard_io (the io server) is far slower: io:get_line takes minutes, 64 KiB file:read(standard_io) about 6 s."
+  }
+}

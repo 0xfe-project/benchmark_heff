@@ -1,0 +1,86 @@
+-- smallfiles: N small files made in DIR (file i: "file i\n", i % 50 + 1
+-- times), the directory listed, each read back (by the listing), each
+-- removed, and DIR removed.  `main DIR N`.
+module main
+
+import co
+import exception
+import std.io
+import std.file as File
+import std.filesystem
+import std.path
+import std.process as Process
+
+-- (`s`, `n` times)
+times : Int -> String -> String
+times n s = Id.run do
+  let mut out = ""
+  for i in range 1 n do
+    out := out ^ s
+  out
+
+contentOf : Int -> String
+contentOf i = times (i % 50 + 1) ("file " ^ show i ^ "\n")
+
+writeWhole : {e : HFunctor}
+           -> {{disk : filesystem <: e}}
+           -> {{ex : exception FileError <: e}}
+           -> Path
+           -> String
+           -> Co e Unit
+writeWhole path s = do
+  f <- File.open (access := Write { exists = Truncate }) path
+  File.writeString f s
+  File.close f
+
+exercise : {e : HFunctor}
+         -> {{io : stdio <: e}}
+         -> {{disk : filesystem <: e}}
+         -> {{ex : exception FileError <: e}}
+         -> String
+         -> Int
+         -> Co e Unit
+exercise dir n = do
+  makeDirectory dir
+  let mut written = 0
+  for i in range 0 (n - 1) do
+    writeWhole (dir ^ "/f" ^ show i ^ ".txt") (contentOf i)
+    written := written + 1
+  names <- readDirectory dir
+  let mut bytes = 0
+  for name in names do
+    got <- readFile name
+    bytes := bytes + strLength got
+  let mut removed = 0
+  for name in names do
+    remove name
+    removed := removed + 1
+  remove dir
+  print
+      ("files "
+       ^ show written
+       ^ " listed "
+       ^ show (List.length names)
+       ^ " bytes "
+       ^ show bytes
+       ^ " removed "
+       ^ show removed)
+
+program : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{disk : filesystem <: e}}
+        -> {{pr : Process.process <: e}}
+        -> {{ex : exception FileError <: e}}
+        -> Co e Unit
+program = do
+  argv <- Process.args
+  case argv of
+    (d :: n :: _) -> exercise d (fromMaybe 0 (parseInt n))
+    _ -> print "main DIR N"
+
+main : Co (stdio <+> (filesystem <+> Process.process)) Unit
+main = do
+  r <- Either.run FileError (program (io := _) (disk := _) (pr := _) (ex := _))
+  case r of
+    Left err -> print (ev := _) (show err)
+    Right _ -> pure MkUnit

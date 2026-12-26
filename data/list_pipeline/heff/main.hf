@@ -1,0 +1,37 @@
+-- list_pipeline: R rounds, each over a list of the integers 0 .. N-1:
+--   ys = map (\x -> (x * x + r) % 1000003) xs
+--   zs = filter (\y -> y % 3 /= 0) ys
+--   ws = map (\z -> z * 2 + 1) zs
+--   total += sum ws + length zs
+-- each stage a list of its own.
+module main
+
+import co
+import std.io
+
+n : Int
+n = 1000000
+
+rounds : Int
+rounds = 100
+
+round : Int -> Int
+round r =
+  let xs = List.range 0 (n - 1)
+  in let ys = List.map (\x -> (x * x + r) % 1000003) xs
+  in let zs = List.keepIf (\y -> y % 3 /= 0) ys
+  in let ws = List.map (\z -> z * 2 + 1) zs
+  in List.foldl (\a b -> a + b) 0 ws + List.length zs
+
+total : Int -> Int
+total times = Id.run do
+  let mut acc = 0
+  for r in range 0 (times - 1) do
+    acc := acc + round r
+  acc
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print ("total " ^ show (total rounds))
+
+main : Co stdio Unit
+main = program (io := here stdio)

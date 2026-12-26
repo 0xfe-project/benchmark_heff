@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "byte string sieve (make-bytes, bytes-set!), fixnum loops."
+  }
+}

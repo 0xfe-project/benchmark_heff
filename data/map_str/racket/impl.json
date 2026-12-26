@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "data/splay-tree (the ordered map in Racket's distribution: a mutable splay tree, lookups restructure it too) ordered by string=? / string<? (Racket strings are UTF-32)."
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "pipe",
+  "category": "file-io",
+  "expect": "1370564030 83783144",
+  "note": "stdin to stdout, line by line: for each line of a 64 MiB text (.data/pipe.txt, made by setup) print \"line number\\tthe line in upper case\\n\"; the output goes through cksum (POSIX CRC and length, the same cksum for every implementation). The native versions stream line by line; heff: foldStdinLines of std.filesystem streams stdin by line (64 KiB per read, one chunk and one line in memory), the output gathered into 64 KiB chunks before each write (until 2026-10-22 it was readStdin of std.io, which gives the whole 64 MiB string at EOF). Python: iterates over sys.stdin.buffer, bytes.upper, writes sys.stdout.buffer; Node: readSync / writeSync, 64 KiB chunks; Java: a hand-written getline over System.in and a 64 KiB BufferedOutputStream.",
+  "setup": "python3 ../../inputs.py pipe ../.data/pipe.txt 67108864",
+  "teardown": "rm -f ../.data/pipe.txt",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && heff compile heff/main.hf build/heff-c.c --backend=c --name main && zig cc -O2 -w build/heff-c.c -o build/heff-c -lm $(cat build/heff-c.link 2>/dev/null)",
+      "run": "./build/heff-c < ../.data/pipe.txt | cksum"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -o build/c c/main.c",
+      "run": "./build/c < ../.data/pipe.txt | cksum"
+    },
+    "go": {
+      "build": "mkdir -p build && cd go && go build -o ../build/go .",
+      "run": "./build/go < ../.data/pipe.txt | cksum"
+    },
+    "ocaml": {
+      "build": "mkdir -p build && cd ocaml && ocamlfind ocamlopt -o ../build/ocaml main.ml",
+      "run": "./build/ocaml < ../.data/pipe.txt | cksum"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2021 -C opt-level=3 -o build/rust rust/main.rs",
+      "run": "./build/rust < ../.data/pipe.txt | cksum"
+    },
+    "haskell": {
+      "build": "mkdir -p build/obj && ghc -O2 -outputdir build/obj -o build/haskell haskell/Main.hs",
+      "run": "./build/haskell < ../.data/pipe.txt | cksum"
+    },
+    "python": {
+      "run": "python3 python/main.py < ../.data/pipe.txt | cksum"
+    },
+    "node": {
+      "run": "node node/main.mjs < ../.data/pipe.txt | cksum"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main < ../.data/pipe.txt | cksum"
+    }
+  }
+}

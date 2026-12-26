@@ -1,0 +1,8 @@
+-- numfmt's kernel as a benchmark: 20000 integers and 20000 floats.
+module benchmarks
+
+import bench as Bench
+import main
+
+formats : Bench.Bench
+formats = Bench.group "numfmt" [Bench.bench "20000" (\runs -> Bench.times runs (\i -> strLength (text (Bench.keep 20000))))]

@@ -1,0 +1,15 @@
+-- generator's kernel as a benchmark: the two generators of N each,
+-- pulled side by side.
+module benchmarks
+
+import bench as Bench
+import main
+
+pulling : Bench.Bench
+pulling =
+  Bench.group
+    "generator"
+    [ Bench.bench
+      "80M"
+      (\runs -> Bench.times runs (\i -> pulled (Bench.keep n)))
+    ]

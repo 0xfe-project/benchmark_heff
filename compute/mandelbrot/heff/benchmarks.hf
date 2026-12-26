@@ -1,0 +1,15 @@
+-- mandelbrot's kernel as a benchmark: the escape times of the SIZE x SIZE
+-- grid added up.
+module benchmarks
+
+import bench as Bench
+import main
+
+grid : Bench.Bench
+grid =
+  Bench.group
+    "mandelbrot"
+    [ Bench.bench
+      "1600"
+      (\runs -> Bench.times runs (\i -> total (Bench.keep size)))
+    ]

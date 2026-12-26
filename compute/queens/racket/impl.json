@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "the queens placed so far a cons list, safe? walks it, fixnum ops."
+  }
+}

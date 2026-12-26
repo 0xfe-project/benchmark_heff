@@ -1,0 +1,77 @@
+-- rbtree: the Perceus paper's rbtree benchmark.  A red-black tree
+-- (Okasaki's insertion, as Koka's rbtree.kk writes it: ins with
+-- balanceLeft and balanceRight, the root set black when it was red) from
+-- Int keys to Bools: the keys N-1, N-2, .., 0 inserted in that order, the
+-- value of key k being k % 10 == 0; then the nodes holding True counted by
+-- a fold.  Nodes a data type, matched by equations (reference counted; a
+-- node held once rebuilt in place).
+module main
+
+import co
+import std.io
+
+data Color = Red | Black
+
+data Tree = Leaf | Node Color Tree Int Bool Tree
+
+n : Int
+n = 4200000
+
+isRed : Tree -> Bool
+isRed (Node Red _ _ _ _) = True
+isRed _ = False
+
+-- (a new left side `l` for the node of `k`, `v` and `r`)
+balanceLeft : Tree -> Int -> Bool -> Tree -> Tree
+balanceLeft (Node _ (Node Red lx kx vx rx) ky vy ry) k v r =
+  Node Red (Node Black lx kx vx rx) ky vy (Node Black ry k v r)
+balanceLeft (Node _ ly ky vy (Node Red lx kx vx rx)) k v r =
+  Node Red (Node Black ly ky vy lx) kx vx (Node Black rx k v r)
+balanceLeft (Node _ lx kx vx rx) k v r = Node Black (Node Red lx kx vx rx) k v r
+balanceLeft Leaf _ _ _ = Leaf
+
+-- (a new right side `r` for the node of `l`, `k` and `v`)
+balanceRight : Tree -> Int -> Bool -> Tree -> Tree
+balanceRight l k v (Node _ (Node Red lx kx vx rx) ky vy ry) =
+  Node Red (Node Black l k v lx) kx vx (Node Black rx ky vy ry)
+balanceRight l k v (Node _ lx kx vx (Node Red ly ky vy ry)) =
+  Node Red (Node Black l k v lx) kx vx (Node Black ly ky vy ry)
+balanceRight l k v (Node _ lx kx vx rx) = Node Black l k v (Node Red lx kx vx rx)
+balanceRight _ _ _ Leaf = Leaf
+
+ins : Tree -> Int -> Bool -> Tree
+ins (Node Red l kx vx r) k v =
+  if k < kx then Node Red (ins l k v) kx vx r
+  else if k == kx then Node Red l k v r
+  else Node Red l kx vx (ins r k v)
+ins (Node Black l kx vx r) k v =
+  if k < kx
+    then (if isRed l then balanceLeft (ins l k v) kx vx r else Node Black (ins l k v) kx vx r)
+  else if k == kx then Node Black l k v r
+  else if isRed r then balanceRight l kx vx (ins r k v)
+  else Node Black l kx vx (ins r k v)
+ins Leaf k v = Node Red Leaf k v Leaf
+
+setBlack : Tree -> Tree
+setBlack (Node _ l k v r) = Node Black l k v r
+setBlack t = t
+
+insert : Tree -> Int -> Bool -> Tree
+insert t k v = if isRed t then setBlack (ins t k v) else ins t k v
+
+fold : {b : Type} -> Tree -> b -> (Int -> Bool -> b -> b) -> b
+fold (Node _ l k v r) acc f = fold r (f k v (fold l acc f)) f
+fold Leaf acc _ = acc
+
+-- (the keys m-1, m-2, .., 0 inserted into t)
+makeAux : Int -> Tree -> Tree
+makeAux m t = if m <= 0 then t else makeAux (m - 1) (insert t (m - 1) ((m - 1) % 10 == 0))
+
+count : Tree -> Int
+count t = fold t 0 (\k v r -> if v then r + 1 else r)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (show (count (makeAux n Leaf)))
+
+main : Co stdio Unit
+main = program (io := here stdio)

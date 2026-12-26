@@ -1,0 +1,70 @@
+-- resume_nontail: an effect `Op Int` performed at each step of a loop
+-- down from n, the loop's answer 10 at 0; its handler resumes, then works
+-- on what the resumption gave: op(x) k -> operator(x, k ()), where
+-- operator(x, y) = |x - 503 y + 37| % 1009.  The resumptions are not in
+-- tail position, so they nest n deep.  R runs, at n = N + r % 7, summed.
+-- The handler's monad is a continuation monad with an Int answer:
+-- M a = (a -> Int) -> Int, `malg (Op x u) = \k -> operator x (k u)`.
+module main
+
+import co
+import std.io
+
+n : Int
+n = 10000
+
+rounds : Int
+rounds = 20000
+
+operator : Int -> Int -> Int
+operator x y =
+  let d = x - 503 * y + 37 in
+  (if d < 0 then 0 - d else d) % 1009
+
+data OpF (m : Type -> Type) x = Op Int x
+
+opEffect : HFunctor
+opEffect =
+  { f = OpF
+  , hfmap = \m g p -> case p of
+      Op v x -> Op v (g x)
+  , hmap = \m n nt p -> case p of
+      Op v x -> Op v x
+  }
+
+perform : {e : HFunctor} -> {{ev : opEffect <: e}} -> Int -> Co e Unit
+perform v = op (ev (Op v ())) val
+
+loop : {e : HFunctor} -> {{ev : opEffect <: e}} -> Int -> Co e Int
+loop i =
+  if i == 0 then pure 10
+  else do
+    perform i
+    loop (i - 1)
+
+-- the handler: its monad a continuation monad answering Int, so that the
+-- operation's arm works after it resumes
+working : Handler opEffect
+working =
+  { M = \a -> (a -> Int) -> Int
+  , ret = \x k -> k x
+  , bind = \m f k -> m (\x -> f x k)
+  , malg = \p k -> case p of
+      Op v x -> operator v (k x)
+  }
+
+runOnce : Int -> Int
+runOnce count = handle working (loop (ev := here opEffect) count) (\x -> x)
+
+total : Int -> Int -> Int
+total depth count = Id.run do
+  let mut acc = 0
+  for r in range 0 (count - 1) do
+    acc := acc + runOnce (depth + r % 7)
+  return acc
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (show (total n rounds))
+
+main : Co stdio Unit
+main = program (io := here stdio)

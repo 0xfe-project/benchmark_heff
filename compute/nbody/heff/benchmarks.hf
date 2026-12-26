@@ -1,0 +1,18 @@
+-- nbody's kernel as a benchmark: STEPS steps of the bodies, and their
+-- energy after.
+module benchmarks
+
+import bench as Bench
+import main
+
+bodies : Bench.Bench
+bodies =
+  Bench.group
+    "nbody"
+    [ Bench.bench
+      "10M"
+      (\runs ->
+         Bench.times
+           runs
+           (\i -> energy (simulate (Bench.keep steps) start) 0.0))
+    ]

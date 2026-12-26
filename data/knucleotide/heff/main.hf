@@ -1,0 +1,72 @@
+-- knucleotide: the benchmarks game's k-nucleotide on input.txt (FASTA):
+-- the >THREE sequence (its line feeds dropped and a-z made A-Z a byte at
+-- a time) and its k-mers counted in a std.hashtable (open addressing) for
+-- k = 1, 2, 3, 4, 6, 12, 18, each k-mer looked up by a slice of the
+-- sequence (HashTable.updateBy, HashMap.slice) and made a string only the
+-- first time it is seen; prints the 1-mers and 2-mers by count (then by
+-- name) and the counts of five sequences.  (Counts, not the game's
+-- percentages: no float to round.)
+module main
+
+import co
+import exception
+import std.io
+import std.filesystem
+import std.path
+import std.hashmap as HashMap
+import std.hashtable as HashTable
+import uint8 as UInt8
+import string as String
+
+count : String -> Int -> HashTable.HashTable String Int
+count s k = Id.run do
+  let mut m = HashTable.empty
+  for i in range 0 (strLength s - k) do
+    m := HashTable.updateBy (HashMap.slice s i (i + k)) 1 (\new old -> new + old) m
+  m
+
+-- (a byte, a-z made A-Z)
+upper : Int -> Int
+upper b = if b >= 97 && b <= 122 then b - 32 else b
+
+-- (the >THREE sequence, its line feeds dropped and its letters upper-cased,
+-- a byte at a time)
+three : String -> String
+three text = Id.run do
+  let at = fromMaybe 0 (String.indexOf ">THREE" 0 text)
+  let start = fromMaybe 0 (String.indexOf "\n" at text) + 1
+  let stop = fromMaybe (strLength text) (String.indexOf ">" start text)
+  let mut out = ""
+  for i in range start (stop - 1) do
+    let b = String.byteAt i text
+    if b /= 10 then out := out ^ String.fromByte (UInt8.fromInt (upper b))
+  out
+
+-- (by count, the most first, then by name: sorted by name, then stably
+-- by count)
+frequencies : String -> Int -> List String
+frequencies s k = List.map (\p -> fst p ^ " " ^ show (snd p)) (List.sortOn (\p -> 0 - snd p) (List.sortOn fst (HashTable.toList (count s k))))
+
+summary : String -> List String
+summary text = Id.run do
+  let s = three text
+  let picked =
+    List.map
+      (\q -> show (fromMaybe 0 (HashTable.lookup q (count s (strLength q)))) ^ "\t" ^ q)
+      ["GGT", "GGTA", "GGTATT", "GGTATTTTAATT", "GGTATTTTAATTTATAGT"]
+  frequencies s 1 ++ [""] ++ frequencies s 2 ++ [""] ++ picked
+
+report : {e : HFunctor} -> {{io : stdio <: e}} -> String -> Co e Unit
+report text = print (String.join "\n" (summary text))
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> {{disk : filesystem <: e}} -> {{ex : exception FileError <: e}} -> Co e Unit
+program = do
+  t <- readFile "input.txt"
+  report t
+
+main : Co (stdio <+> filesystem) Unit
+main = do
+  r <- Either.run FileError (program (io := _) (disk := _) (ex := _))
+  case r of
+    Left _ -> print (ev := _) "no input.txt"
+    Right _ -> pure MkUnit

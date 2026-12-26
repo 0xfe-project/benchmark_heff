@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "Racket CS has no single-float values: each operation on flonums rounded to single by flsingle (racket/flonum), exact for + - * / like python's struct round-trip."
+  }
+}

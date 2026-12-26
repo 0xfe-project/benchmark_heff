@@ -1,0 +1,7 @@
+{
+  "koka": {
+    "build": "mkdir -p build && koka -O2 --stack=256m --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+    "run": "./build/koka",
+    "note": "std lists: list(0, n-1), map, filter, foldl, length; each stage its own list (map reuses the cells of a unique input list in place). --stack=256m: Koka 3.2.2 at -O2 compiles the specialised std map without its tail call (TRMC), so a 1M list overflows the default 8 MB stack."
+  }
+}

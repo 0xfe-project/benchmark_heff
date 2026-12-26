@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift ../.data/small-swift 5000",
+    "note": "Foundation: FileManager createDirectory/contentsOfDirectory/removeItem, Data.write(to:) and Data(contentsOf:)."
+  }
+}

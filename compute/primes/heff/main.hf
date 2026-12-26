@@ -1,0 +1,43 @@
+-- primes: the primes below N counted by a sieve of Eratosthenes over a
+-- byte for each number (1, perhaps prime): for each p from 2 while
+-- p * p < N whose byte is still 1, its multiples from p * p crossed off;
+-- then the bytes from 2 on counted.  The array is a variable of the
+-- loops, each `set` given its only reference, so it is written in place.
+module main
+
+import co
+import std.io
+import array as Array
+import uint8 as UInt8
+import array.unsafe as Unsafe
+
+limit : Int
+limit = 5000000
+
+-- (the byte at `i`)
+at : Array UInt8 -> Int -> UInt8
+at sieve i = fromMaybe 0 (Array.index i sieve)
+
+-- (the primes below `below`)
+primes : Int -> Int
+primes below = Id.run do
+  let mut sieve = Array.replicate below (1 : UInt8)
+  let mut p = 2
+  while p * p < below do
+    if at sieve p == 1
+      then do
+        let mut j = p * p
+        while j < below do
+          sieve := Unsafe.set j 0 sieve
+          j := j + p
+    p := p + 1
+  let mut count = 0
+  for i in range 2 (below - 1) do
+    count := count + UInt8.toInt (at sieve i)
+  count
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (show (primes limit))
+
+main : Co stdio Unit
+main = program (io := here stdio)

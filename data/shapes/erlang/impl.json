@@ -1,0 +1,1 @@
+{"erlang": {"build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl", "run": "erl -noshell -pa build/erl -run main main", "note": "{circle, R} | {rect, W, H} | {tri, A, B, C} tuples in a list, matched by clauses, a new list each pass (lists:map); each float boxed."}}

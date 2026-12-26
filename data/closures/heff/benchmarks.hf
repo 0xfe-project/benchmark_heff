@@ -1,0 +1,15 @@
+-- closures' kernel as a benchmark: R rounds of K closures made,
+-- applied and composed.
+module benchmarks
+
+import bench as Bench
+import main
+
+composing : Bench.Bench
+composing =
+  Bench.group
+    "closures"
+    [ Bench.bench
+      "20000x1000"
+      (\runs -> Bench.times runs (\i -> total (Bench.keep rounds)))
+    ]

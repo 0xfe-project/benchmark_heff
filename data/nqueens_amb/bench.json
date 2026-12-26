@@ -1,0 +1,72 @@
+{
+  "name": "nqueens_amb",
+  "category": "effects",
+  "description": "The 13 queens' solutions counted by an amb effect (pick a row 1..13, fail), the handler resuming each pick 13 times (multi-shot) and summing; the queens placed a cons list, the latest first.",
+  "expect": "73712",
+  "note": "heff-c: an amb effect (Pick Int (Int -> x) | Fail) handled by a continuation monad into Int ((a -> Int) -> Int): pick calls the resumption with 1..size and sums, fail is 0, return 1 (multi-shot). c: the direct backtracking search: rows 1..N tried in order, the queens a cons list of cells in the callers' frames. go: the direct backtracking search, the queens an immutable cons list of heap cells. ocaml: the direct backtracking search (OCaml 5's continuations are one-shot), the queens an int list. rust: the direct backtracking search, the queens a cons list of cells borrowed from the callers' frames. haskell: the list monad: picking a row is [1 .. size], its bind running the rest of the placement for every row (multi-shot), failing guard's empty list, the solutions counted by length. python: the direct backtracking search, the queens a cons list of tuples. node: the direct backtracking search, the queens a cons list of objects. java: the direct backtracking search, the queens an immutable cons list of records. koka: an amb effect (ctl pick, ctl fail), the handler resuming each pick with 1..size and summing (multi-shot resume), fail 0, return 1. swift: the direct backtracking search, the queens an immutable cons list (indirect enum). racket: racket/control shift/reset: pick captures the rest up to the reset and calls it with each row (multi-shot composable continuations), fail returns 0, the reset's body 1. erlang: the direct backtracking search, the queens a list.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "an amb effect (Pick Int (Int -> x) | Fail) handled by a continuation monad into Int ((a -> Int) -> Int): pick calls the resumption with 1..size and sums, fail is 0, return 1 (multi-shot)."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "the direct backtracking search: rows 1..N tried in order, the queens a cons list of cells in the callers' frames."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "the direct backtracking search, the queens an immutable cons list of heap cells."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "the direct backtracking search (OCaml 5's continuations are one-shot), the queens an int list."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "the direct backtracking search, the queens a cons list of cells borrowed from the callers' frames."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "the list monad: picking a row is [1 .. size], its bind running the rest of the placement for every row (multi-shot), failing guard's empty list, the solutions counted by length."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "the direct backtracking search, the queens a cons list of tuples."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "the direct backtracking search, the queens a cons list of objects."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "the direct backtracking search, the queens an immutable cons list of records."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "an amb effect (ctl pick, ctl fail), the handler resuming each pick with 1..size and summing (multi-shot resume), fail 0, return 1."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "the direct backtracking search, the queens an immutable cons list (indirect enum)."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "racket/control shift/reset: pick captures the rest up to the reset and calls it with each row (multi-shot composable continuations), fail returns 0, the reset's body 1."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "the direct backtracking search, the queens a list."
+    }
+  }
+}

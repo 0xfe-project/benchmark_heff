@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "a Dictionary<ArraySlice<UInt8>, Int> keyed by slices of the sequence (no copy, hashed byte by byte through Hasher/SipHash), one per k."
+  }
+}

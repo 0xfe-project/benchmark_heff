@@ -1,0 +1,55 @@
+-- numfmt: 1M integers and 1M floats formatted into one text, each on a
+-- line (showInt; showFloat, the shortest digits, padded with zeros to six
+-- decimals -- heff has no fixed-point format): the integers x - 1073741823,
+-- the floats ((x % 2000001) - 1000000) / 64 with six decimals (each exact
+-- in binary and in six decimals, so no rounding is asked of any
+-- formatter), x drawn from MINSTD (x = x * 48271 % 2147483647, from 42), an
+-- integer and then a float each step; prints the text's length and byte
+-- sum.
+module main
+
+import co
+import std.io
+import string as String
+
+n : Int
+n = 1000000
+
+next : Int -> Int
+next x = (x * 48271) % 2147483647
+
+zeros : String
+zeros = "000000"
+
+-- (a float with six decimals: its shortest digits, zeros after them)
+sixDecimals : Float64 -> String
+sixDecimals f = Id.run do
+  let s = show f
+  case String.indexOf "." 0 s of
+    Nothing -> s ^ "." ^ zeros
+    Just dot -> s ^ strSlice zeros 0 (6 - (strLength s - dot - 1))
+
+text : Int -> String
+text count = Id.run do
+  let mut x = 42
+  let mut out = ""
+  for i in range 1 count do
+    x := next x
+    out := out ^ show (x - 1073741823) ^ "\n"
+    x := next x
+    out := out ^ sixDecimals (toFloat (x % 2000001 - 1000000) /. 64.0) ^ "\n"
+  out
+
+summary : Int -> String
+summary count = Id.run do
+  let out = text count
+  let mut sum = 0
+  for i in range 0 (strLength out - 1) do
+    sum := sum + String.byteAt i out
+  "numbers " ^ show (2 * count) ^ " bytes " ^ show (strLength out) ^ " sum " ^ show sum
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (summary n)
+
+main : Co stdio Unit
+main = program (io := here stdio)

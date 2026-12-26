@@ -1,0 +1,9 @@
+-- persistent_map's kernel as a benchmark: 300k inserts, 150k deletes,
+-- 300k lookups in each of two versions.
+module benchmarks
+
+import bench as Bench
+import main
+
+maps : Bench.Bench
+maps = Bench.group "persistent_map" [Bench.bench "300k" (\runs -> Bench.times runs (\i -> strLength (summary (Bench.keep n))))]

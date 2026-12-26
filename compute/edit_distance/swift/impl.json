@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift",
+    "note": "two [Int] rows swapped each row (swap(&prev, &cur)), letters as [UInt8]; bounds-checked arrays."
+  }
+}

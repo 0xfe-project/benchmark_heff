@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt",
+    "note": "an immutable struct per record in a vector, each replaced by struct-copy with the new score (the old one left to Chez Scheme's generational GC)."
+  }
+}

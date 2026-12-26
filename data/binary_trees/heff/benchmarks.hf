@@ -1,0 +1,28 @@
+-- binary_trees' kernel as a benchmark: the program's trees of max depth
+-- N, each built and its nodes counted, the counts added up.
+module benchmarks
+
+import bench as Bench
+-- (its `Bitwise Int` instance, for `shiftL`)
+import int as Int
+import main
+
+-- (the stretch tree, the long-lived one, and each depth's many)
+trees : Int -> Int
+trees depth = Id.run do
+  let long = make depth
+  let mut acc = check (make (depth + 1))
+  let mut d = 4
+  while d <= depth do
+    acc := acc + many d (shiftL 1 (depth - d + 4))
+    d := d + 2
+  acc + check long
+
+building : Bench.Bench
+building =
+  Bench.group
+    "binary_trees"
+    [ Bench.bench
+      "18"
+      (\runs -> Bench.times runs (\i -> trees (Bench.keep maxDepth)))
+    ]

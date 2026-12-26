@@ -1,0 +1,21 @@
+-- int64_tree's kernel as a benchmark: COUNT keys inserted, COUNT of
+-- either sequence looked for, and the keys summed.
+module benchmarks
+
+import bench as Bench
+import main
+
+-- (the program's work: its count of hits and its sum)
+searched : Int -> Pair Int Int64
+searched keys =
+  let t = build keys
+  in MkPair (found t keys 1 + found t keys 2) (sum 0 t)
+
+searching : Bench.Bench
+searching =
+  Bench.group
+    "int64_tree"
+    [ Bench.bench
+      "1M"
+      (\runs -> Bench.times runs (\i -> searched (Bench.keep count)))
+    ]
