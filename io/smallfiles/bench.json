@@ -2,7 +2,7 @@
   "name": "smallfiles",
   "category": "file-io",
   "expect": "files 5000 listed 5000 bytes 1246895 removed 5000",
-  "note": "Create 5000 small files in .data/small-<impl>/ (file i holds \"file i\\n\" repeated i%50+1 times), list the directory (sorted), read each back and add up the sizes, remove each, then remove the directory. heff: makeDirectory/writeFile/readDirectory/readFile/remove of std.filesystem. Python: os and open; Node: the synchronous fs API; Java: java.nio.file.Files.",
+  "note": "Create 5000 small files in .data/small-<impl>/ (file i holds \"file i\\n\" repeated i%50+1 times), list the directory (sorted), read each back and add up the sizes, remove each, then remove the directory. heff: makeDirectory/readDirectory/readFile/remove of std.filesystem, each file written through a port of std.file. Python: os and open; Node: the synchronous fs API; Java: java.nio.file.Files.",
   "setup": "rm -rf ../.data/small-*",
   "teardown": "rm -rf ../.data/small-*",
   "impls": {

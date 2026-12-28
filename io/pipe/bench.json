@@ -2,7 +2,7 @@
   "name": "pipe",
   "category": "file-io",
   "expect": "1370564030 83783144",
-  "note": "stdin to stdout, line by line: for each line of a 64 MiB text (.data/pipe.txt, made by setup) print \"line number\\tthe line in upper case\\n\"; the output goes through cksum (POSIX CRC and length, the same cksum for every implementation). The native versions stream line by line; heff: foldStdinLines of std.filesystem streams stdin by line (64 KiB per read, one chunk and one line in memory), the output gathered into 64 KiB chunks before each write (until 2026-10-22 it was readStdin of std.io, which gives the whole 64 MiB string at EOF). Python: iterates over sys.stdin.buffer, bytes.upper, writes sys.stdout.buffer; Node: readSync / writeSync, 64 KiB chunks; Java: a hand-written getline over System.in and a 64 KiB BufferedOutputStream.",
+  "note": "stdin to stdout, line by line: for each line of a 64 MiB text (.data/pipe.txt, made by setup) print \"line number\\tthe line in upper case\\n\"; the output goes through cksum (POSIX CRC and length, the same cksum for every implementation). The native versions stream line by line; heff: foldStdinLines of std.port streams stdin by line (64 KiB per read, one chunk and one line in memory), the output gathered into 64 KiB chunks before each write (until 2026-10-22 it was readStdin of std.io, which gives the whole 64 MiB string at EOF). Python: iterates over sys.stdin.buffer, bytes.upper, writes sys.stdout.buffer; Node: readSync / writeSync, 64 KiB chunks; Java: a hand-written getline over System.in and a 64 KiB BufferedOutputStream.",
   "setup": "python3 ../../inputs.py pipe ../.data/pipe.txt 67108864",
   "teardown": "rm -f ../.data/pipe.txt",
   "impls": {

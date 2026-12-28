@@ -1,6 +1,3 @@
--- bigfile: read a 256 MiB file whole, sum its bytes and count its
--- newlines, write it to another file, read that back and compare, and
--- remove the copy.  `main IN OUT`.
 module main
 
 import co
@@ -9,10 +6,10 @@ import std.io
 import std.file as File
 import std.filesystem
 import std.path
+import std.port as Port
 import std.process as Process
 import string as String
 
--- (the bytes' sum and the newlines)
 scan : String -> Pair Int Int
 scan s = Id.run do
   let mut acc = 0
@@ -23,7 +20,6 @@ scan s = Id.run do
     if b == 10 then nl := nl + 1
   MkPair acc nl
 
--- (the line said: the sum and newlines `sn` of `s`, and whether `back` is `s`)
 reportOf : String -> Pair Int Int -> String -> String
 reportOf s sn back =
   "bytes "
@@ -46,8 +42,8 @@ writeWhole : {e : HFunctor}
            -> Co e Unit
 writeWhole path s = do
   f <- File.open (access := Write { exists = Truncate }) path
-  File.writeString f s
-  File.close f
+  Port.write f s
+  Port.close f
 
 copyCheck : {e : HFunctor}
           -> {{io : stdio <: e}}

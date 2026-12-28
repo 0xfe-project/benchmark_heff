@@ -2,7 +2,7 @@
   "name": "bigfile",
   "category": "file-io",
   "expect": "bytes 268435456 lines 1048576 sum 34225520640 copy ok",
-  "note": "Read a 256 MiB file (.data/big.bin, made by setup) whole into memory, sum its bytes and count its newlines, write it whole to another file, read that back and compare, then remove the copy. heff: readFile/writeFile/remove of std.filesystem. heff-c-stream: std.filesystem's open files, 1 MiB per read (readChunk), summing and writing (writeBytes) as it goes, then comparing the two files chunk by chunk, with one chunk in memory. Python: open().read(), sum(), bytes.count; Node: readFileSync / writeFileSync / Buffer.equals; Java: Files.readAllBytes / Files.write / Arrays.equals.",
+  "note": "Read a 256 MiB file (.data/big.bin, made by setup) whole into memory, sum its bytes and count its newlines, write it whole to another file, read that back and compare, then remove the copy. heff: readFile and remove of std.filesystem, the copy written through a port of std.file. heff-c-stream: ports of std.file, 1 MiB per read (readChunk), summing and writing (writeBytes) as it goes, then comparing the two files chunk by chunk, with one chunk in memory. Python: open().read(), sum(), bytes.count; Node: readFileSync / writeFileSync / Buffer.equals; Java: Files.readAllBytes / Files.write / Arrays.equals.",
   "setup": "python3 ../../inputs.py big ../.data/big.bin 268435456",
   "teardown": "rm -f ../.data/big.bin ../.data/bigfile.*.out",
   "impls": {
