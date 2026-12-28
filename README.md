@@ -5,7 +5,7 @@ Single-CPU benchmarks of heff against C, Rust, Go, OCaml, Koka, Swift, Java, Nod
 - [Results](https://0xfe-project.github.io/benchmark_heff/)
 - [heff over time](https://0xfe-project.github.io/benchmark_heff/history.html)
 
-Every program does its work sequentially. Some runtimes still use other cores for garbage collection or JIT compilation, so the results show CPU time next to wall time, and on Linux every timed run is pinned to one hardware thread. Concurrency benchmarks are not included.
+Every program does its work sequentially. Some runtimes still use other cores for garbage collection or JIT compilation, so the results show CPU time next to wall time, and on Linux every timed run is pinned to one hardware thread. Concurrency is not compared yet: heff's model, behaviour-oriented concurrency, is far from most of the other languages', and what a fair comparison would measure is still open. Such benchmarks may come later.
 
 ## Layout
 

@@ -3,12 +3,12 @@
   "category": "hashmap",
   "description": "Hash map Int->Int, N = 4000000: N inserts (or overwrites) of key x%2N (x the MINSTD sequence from 42, value i), N lookups of the next N keys, N/2 deletes of the next keys where bound: size after the inserts, hits, sum of the found values, how many deleted, size left.",
   "expect": "size 3150053\nhits 1570022\nsum 3401231727746\ndeleted 695339\nleft 2454714",
-  "note": "Each language's standard unordered map, none presized. heff: std.hashmap (a HAMT, its nodes changed in place where unshared; a delete looks up first). c: hand-written open addressing (linear probing, tombstones, doubling past 3/4 full). go: map[int]int. rust: HashMap<u64,u64> (default SipHash). ocaml: Hashtbl.Make(Int). python: dict. node: Map. java: HashMap<Integer,Integer>. swift: Dictionary<Int,Int>. racket: make-hasheqv (mutable). erlang: maps (persistent HAMT). koka: no hash map in its std (std/data/map and dict are stubs), so C's open-addressing table on two vectors assigned in place. haskell: no hash map in GHC's boot packages, so Data.IntMap.Strict (a persistent Patricia trie).",
+  "note": "Each language's standard unordered map, none presized. heff: std.hashtable (open addressing with linear probing, changed in place as nothing else holds it; a delete looks up first). c: hand-written open addressing (linear probing, tombstones, doubling past 3/4 full). go: map[int]int. rust: HashMap<u64,u64> (default SipHash). ocaml: Hashtbl.Make(Int). python: dict. node: Map. java: HashMap<Integer,Integer>. swift: Dictionary<Int,Int>. racket: make-hasheqv (mutable). erlang: maps (persistent HAMT). koka: no hash map in its std (std/data/map and dict are stubs), so C's open-addressing table on two vectors assigned in place. haskell: no hash map in GHC's boot packages, so Data.IntMap.Strict (a persistent Patricia trie).",
   "impls": {
     "heff-c": {
       "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
       "run": "./build/heff-c",
-      "note": "std.hashmap (a hash array mapped trie of Int keys, changed in place where nothing else holds a node); a delete is a lookup, then HashMap.delete where the key is bound."
+      "note": "std.hashtable (open addressing, linear probing, doubled past 7/8 full, changed in place where nothing else holds it), not presized; a delete is a lookup, then HashTable.delete where the key is bound."
     },
     "c": {
       "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",

@@ -1,14 +1,8 @@
--- hashmap_int: a hash map from Int to Int (std.hashmap, a HAMT, changed
--- in place where nothing else holds it).  x runs through MINSTD
--- (x = x * 48271 % 2147483647, from 42); N times the key x % (2N) is
--- bound to i, N more steps look x % (2N) up (hits, the sum of the values
--- found), then N/2 steps delete x % (2N) where it is bound: the size
--- after the inserts, hits, sum, how many were deleted, the size left.
 module main
 
 import co
 import std.io
-import std.hashmap as HashMap
+import std.hashtable as HashTable
 
 n : Int
 n = 4000000
@@ -18,20 +12,19 @@ next x = (x * 48271) % 2147483647
 
 type Tally = { size : Int, hits : Int, sum : Int, deleted : Int, left : Int }
 
--- (`count` keys bound, `count` looked up, `count / 2` deleted)
 tally : Int -> Tally
 tally count = Id.run do
   let mut x = 42
-  let mut m : HashMap.HashMap Int Int = HashMap.empty
+  let mut m : HashTable.HashTable Int Int = HashTable.empty
   for i in range 0 (count - 1) do
     x := next x
-    m := HashMap.insert (x % (2 * count)) i m
-  let size = HashMap.size m
+    m := HashTable.insert (x % (2 * count)) i m
+  let size = HashTable.size m
   let mut hits = 0
   let mut sum = 0
   for i in range 0 (count - 1) do
     x := next x
-    case HashMap.lookup (x % (2 * count)) m of
+    case HashTable.lookup (x % (2 * count)) m of
       Nothing -> continue
       Just v -> do
         hits := hits + 1
@@ -40,12 +33,12 @@ tally count = Id.run do
   for i in range 0 (count / 2 - 1) do
     x := next x
     let k = x % (2 * count)
-    case HashMap.lookup k m of
+    case HashTable.lookup k m of
       Nothing -> continue
       Just _ -> do
-        m := HashMap.delete k m
+        m := HashTable.delete k m
         deleted := deleted + 1
-  ({ size = size, hits = hits, sum = sum, deleted = deleted, left = HashMap.size m } : Tally)
+  ({ size = size, hits = hits, sum = sum, deleted = deleted, left = HashTable.size m } : Tally)
 
 program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
 program = do

@@ -1,5 +1,3 @@
--- hashmap_int's kernel as a benchmark: N keys bound, N looked up, N/2
--- deleted.
 module benchmarks
 
 import bench as Bench

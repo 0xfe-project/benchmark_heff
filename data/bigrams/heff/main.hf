@@ -1,10 +1,3 @@
--- bigrams: read input.txt, split it into lines (`lines`) and each line into
--- words at " " (`split`); each word, and each pair of consecutive words on
--- a line (a key w1 ^ " " ^ w2), counted in a hash map (std.hashmap, a
--- HAMT); then the words, the pairs, how many distinct of each, the most
--- frequent word and pair (ties: the smallest in byte order) and a checksum
--- over the distinct pairs in byte order (the map's keys sorted): the sum of
--- (rank + 1) * count, modulo 1000000007.
 module main
 
 import co
@@ -12,21 +5,20 @@ import exception
 import std.io
 import std.filesystem
 import std.path
-import std.hashmap as HashMap
+import std.hashtable as HashTable
 import string as String
 
-type Counts = { words : Int, bigrams : Int, ones : HashMap.HashMap String Int, twos : HashMap.HashMap String Int }
+type Counts = { words : Int, bigrams : Int, ones : HashTable.HashTable String Int, twos : HashTable.HashTable String Int }
 
-bump : String -> HashMap.HashMap String Int -> HashMap.HashMap String Int
-bump w m = HashMap.update w 1 (\new old -> new + old) m
+bump : String -> HashTable.HashTable String Int -> HashTable.HashTable String Int
+bump w m = HashTable.update w 1 (\new old -> new + old) m
 
--- (the words of the text's lines and their pairs, counted)
 counted : String -> Counts
 counted text = Id.run do
   let mut words = 0
   let mut bigrams = 0
-  let mut ones : HashMap.HashMap String Int = HashMap.empty
-  let mut twos : HashMap.HashMap String Int = HashMap.empty
+  let mut ones : HashTable.HashTable String Int = HashTable.empty
+  let mut twos : HashTable.HashTable String Int = HashTable.empty
   for line in String.lines text do
     let mut prev = ""
     for w in String.split " " line do
@@ -41,20 +33,18 @@ counted text = Id.run do
           prev := w
   ({ words = words, bigrams = bigrams, ones = ones, twos = twos } : Counts)
 
--- (the sum over the keys in byte order of rank * count, modulo P)
-checksum : HashMap.HashMap String Int -> Int
+checksum : HashTable.HashTable String Int -> Int
 checksum m = Id.run do
   let mut rank = 0
   let mut sum = 0
-  for k in List.sort (List.map fst (HashMap.toList m)) do
+  for k in List.sort (List.map fst (HashTable.toList m)) do
     rank := rank + 1
-    sum := (sum + rank * fromMaybe 0 (HashMap.lookup k m)) % 1000000007
+    sum := (sum + rank * fromMaybe 0 (HashTable.lookup k m)) % 1000000007
   sum
 
--- (the most frequent key, the smallest of those tied)
-top : HashMap.HashMap String Int -> Pair String Int
+top : HashTable.HashTable String Int -> Pair String Int
 top m =
-  HashMap.foldl
+  HashTable.foldl
     (\best k n ->
       if n > snd best || (n == snd best && strLt k (fst best)) then MkPair k n else best)
     (MkPair "" 0)
@@ -66,8 +56,8 @@ tallied c = do
   let tb = top c.twos
   print ("words " ^ show c.words)
   print ("bigrams " ^ show c.bigrams)
-  print ("distinct_words " ^ show (HashMap.size c.ones))
-  print ("distinct_bigrams " ^ show (HashMap.size c.twos))
+  print ("distinct_words " ^ show (HashTable.size c.ones))
+  print ("distinct_bigrams " ^ show (HashTable.size c.twos))
   print ("top_word " ^ fst tw ^ " " ^ show (snd tw))
   print ("top_bigram " ^ fst tb ^ " " ^ show (snd tb))
   print ("check " ^ show (checksum c.twos))

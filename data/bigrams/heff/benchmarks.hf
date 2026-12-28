@@ -1,18 +1,11 @@
--- bigrams' kernel as a benchmark: a generated text of 4 MiB, its lines
--- split into words, each word and each pair of consecutive words counted
--- in a hash map, and the pairs' keys sorted (input.txt cannot be read by a
--- benchmark, which has no effects but checking's).
 module benchmarks
 
 import array as Array
 import bench as Bench
-import std.hashmap as HashMap
+import std.hashtable as HashTable
 import main
 import string as String
 
--- (a text of about `size` bytes of input.txt's kind: 2000 words of 2 to 4
--- syllables, drawn by MINSTD from 42, the smaller ones more often; a
--- newline after every twelfth)
 text : Int -> String
 text size = Id.run do
   let syllables =
@@ -44,7 +37,6 @@ text size = Id.run do
       ^ (if k % 12 == 0 then "\n" else " ")
   out
 
--- (the program's work: the words and pairs counted, the pairs sorted)
 kernel : String -> Int
 kernel s = Id.run do
   let c = counted s
