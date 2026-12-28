@@ -1,0 +1,234 @@
+module main
+
+import co
+import std.io
+import int
+import array as Array
+import array.unsafe as Unsafe
+
+data Kind = Data | Work
+
+type Packet = { dest : Int, kind : Kind, index : Int, w0 : Int, w1 : Int, w2 : Int, w3 : Int }
+
+data Task
+  = Idle Int Int
+  | Worker Int Int
+  | HandlerTask (List Packet) (List Packet)
+  | Device (Maybe Packet)
+
+data Action
+  = Suspend Task
+  | Hold Task
+  | Release Int Task
+  | Send Packet Task
+
+type Tcb = { priority : Int, held : Bool, waiting : Bool, queue : List Packet, task : Task }
+
+type Tally = { queued : Int, holds : Int, check : Int }
+
+rounds : Int
+rounds = 1000
+
+count : Int
+count = 10000
+
+workerId : Int
+workerId = 1
+
+handlerA : Int
+handlerA = 2
+
+handlerB : Int
+handlerB = 3
+
+deviceA : Int
+deviceA = 4
+
+deviceB : Int
+deviceB = 5
+
+append : List Packet -> Packet -> List Packet
+append Nil p = [p]
+append (q :: qs) p = q :: append qs p
+
+letter : Int -> Int
+letter l = if l >= 26 then 1 else l + 1
+
+loaded : Packet -> Int -> Int -> Int -> Int -> Int -> Packet
+loaded p to a b c d = { dest = to, kind = p.kind, index = 0, w0 = a, w1 = b, w2 = c, w3 = d }
+
+indexed : Int -> Packet -> Packet
+indexed i p =
+  { dest = p.dest, kind = p.kind, index = i, w0 = p.w0, w1 = p.w1, w2 = p.w2, w3 = p.w3 }
+
+sentTo : Int -> Packet -> Packet
+sentTo to p =
+  { dest = to, kind = p.kind, index = p.index, w0 = p.w0, w1 = p.w1, w2 = p.w2, w3 = p.w3 }
+
+pick : Int -> Packet -> Int
+pick i p = if i == 0 then p.w0 else if i == 1 then p.w1 else if i == 2 then p.w2 else p.w3
+
+handle : List Packet -> List Packet -> Action
+handle Nil datas = Suspend (HandlerTask Nil datas)
+handle (w :: ws) datas =
+  if w.index == 4 then Send w (HandlerTask ws datas)
+  else case datas of
+    Nil -> Suspend (HandlerTask (w :: ws) Nil)
+    d :: ds ->
+      let i = w.index in
+      Send (indexed (pick i w) d) (HandlerTask (indexed (i + 1) w :: ws) ds)
+
+handled : List Packet -> List Packet -> Packet -> Action
+handled works datas p = case p.kind of
+  Work -> handle (append works p) datas
+  Data -> handle works (append datas p)
+
+work : Int -> Int -> Packet -> Action
+work target l0 p =
+  let next : Int = if target == handlerA then handlerB else handlerA in
+  let l1 = letter l0 in
+  let l2 = letter l1 in
+  let l3 = letter l2 in
+  let l4 = letter l3 in
+  Send (loaded p next l1 l2 l3 l4) (Worker next l4)
+
+run : Task -> Maybe Packet -> Action
+run (Idle seed left) p =
+  if left == 1 then Hold (Idle seed 0)
+  else if seed % 2 == 0 then Release deviceA (Idle (seed / 2) (left - 1))
+  else Release deviceB (Idle (xor (seed / 2) 53256) (left - 1))
+run (Worker target l) Nothing = Suspend (Worker target l)
+run (Worker target l) (Just p) = work target l p
+run (HandlerTask works datas) Nothing = handle works datas
+run (HandlerTask works datas) (Just p) = handled works datas p
+run (Device Nothing) Nothing = Suspend (Device Nothing)
+run (Device (Just p)) Nothing = Send p (Device Nothing)
+run (Device kept) (Just p) = Hold (Device (Just p))
+
+packets : Int -> Int -> Kind -> List Packet
+packets n to k =
+  List.map
+    (\i -> ({ dest = to, kind = k, index = 0, w0 = 0, w1 = 0, w2 = 0, w3 = 0 } : Packet))
+    (List.range 1 n)
+
+tcb : Int -> List Packet -> Task -> Tcb
+tcb id q t = { priority = id * 1000, held = False, waiting = id /= 0, queue = q, task = t }
+
+start : Int -> Array Tcb
+start round =
+  Array.fromList
+    [ tcb 0 Nil (Idle 1 count)
+    , tcb workerId (packets 2 workerId Work) (Worker handlerA (round % 26))
+    , tcb handlerA (packets 3 deviceA Data) (HandlerTask Nil Nil)
+    , tcb handlerB (packets 3 deviceB Data) (HandlerTask Nil Nil)
+    , tcb deviceA Nil (Device Nothing)
+    , tcb deviceB Nil (Device Nothing)
+    ]
+
+idle : Tcb -> Bool
+idle t = t.held || (t.waiting && List.null t.queue)
+
+resting : Tcb
+resting = tcb 0 Nil (Device Nothing)
+
+received : Int -> Packet -> Tcb -> Tcb
+received from p t =
+  { priority = t.priority
+  , held = t.held
+  , waiting = t.waiting
+  , queue = append t.queue (sentTo from p)
+  , task = t.task
+  }
+
+freed : Tcb -> Tcb
+freed t =
+  { priority = t.priority, held = False, waiting = t.waiting, queue = t.queue, task = t.task }
+
+trace : Task -> Int
+trace (Idle seed left) = seed
+trace (Worker target l) = l
+trace t = 0
+
+taken : Bool -> List Packet -> Pair (Maybe Packet) (List Packet)
+taken True (p :: ps) = (Just p, ps)
+taken w q = (Nothing, q)
+
+simulate : Int -> Tally
+simulate round = Id.run do
+  let mut blocks = start round
+  let mut current = deviceB
+  let mut queued = 0
+  let mut holds = 0
+  while current >= 0 do
+    let t = Unsafe.index current blocks
+    if idle t
+    then current := current - 1
+    else do
+      blocks := Unsafe.set current resting blocks
+      let { priority = pri, held = h, waiting = w, queue = q, task = k } = t
+      let (p, rest) = taken w q
+      case run k p of
+        Suspend k2 -> do
+          blocks :=
+            Unsafe.set
+              current
+              { priority = pri, held = False, waiting = True, queue = rest, task = k2 }
+              blocks
+        Hold k2 -> do
+          holds := holds + 1
+          blocks :=
+            Unsafe.set
+              current
+              { priority = pri, held = True, waiting = False, queue = rest, task = k2 }
+              blocks
+          current := current - 1
+        Release o k2 -> do
+          blocks :=
+            Unsafe.set
+              current
+              { priority = pri, held = False, waiting = False, queue = rest, task = k2 }
+              blocks
+          let other = Unsafe.index o blocks
+          blocks := Unsafe.set o resting blocks
+          if other.priority > pri then current := o
+          blocks := Unsafe.set o (freed other) blocks
+        Send sent k2 -> do
+          queued := queued + 1
+          blocks :=
+            Unsafe.set
+              current
+              { priority = pri, held = False, waiting = False, queue = rest, task = k2 }
+              blocks
+          let o = sent.dest
+          let other = Unsafe.index o blocks
+          let preempts = List.null other.queue && other.priority > pri
+          blocks := Unsafe.set o resting blocks
+          blocks := Unsafe.set o (received current sent other) blocks
+          if preempts then current := o
+  ({ queued = queued
+   , holds = holds
+   , check = Array.foldl (\sum (t : Tcb) -> sum + trace t.task) 0 blocks
+   } :
+     Tally)
+
+total : Int -> Tally
+total n = Id.run do
+  let mut queued = 0
+  let mut holds = 0
+  let mut check = 0
+  for round in range 0 (n - 1) do
+    let t = simulate round
+    queued := queued + t.queued
+    holds := holds + t.holds
+    check := (check * 31 + t.check) % 1000000007
+  ({ queued = queued, holds = holds, check = check } : Tally)
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = do
+  let t = total rounds
+  print ("queued " ^ show t.queued)
+  print ("holds " ^ show t.holds)
+  print ("check " ^ show t.check)
+
+main : Co stdio Unit
+main = program (io := here stdio)

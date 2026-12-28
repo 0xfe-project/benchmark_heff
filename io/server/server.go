@@ -1,15 +1,9 @@
-// The fixed opponent of the io group's http benches: one minimal HTTP/1.1
-// server on 127.0.0.1, every client implementation against the same one.
-//
-//   GET /item/I   "item I\n", I % 16 + 1 times (text/plain)
-//   GET /blob/N   N bytes, byte j = (j * 31 + 7) % 251 (N up to 64 MiB)
-//
-// server [-addr 127.0.0.1:18089]
 package main
 
 import (
 	"flag"
 	"log"
+	"net"
 	"net/http"
 	"strconv"
 	"strings"
@@ -17,9 +11,37 @@ import (
 
 const maxBlob = 64 << 20
 
+func serveEcho(listener net.Listener) {
+	for {
+		connection, err := listener.Accept()
+		if err != nil {
+			log.Fatal(err)
+		}
+		go func() {
+			defer connection.Close()
+			buffer := make([]byte, 64<<10)
+			for {
+				n, err := connection.Read(buffer)
+				if err != nil {
+					return
+				}
+				if _, err := connection.Write(buffer[:n]); err != nil {
+					return
+				}
+			}
+		}()
+	}
+}
+
 func main() {
 	addr := flag.String("addr", "127.0.0.1:18089", "listen address")
+	echo := flag.String("echo", "127.0.0.1:18090", "TCP echo listen address")
 	flag.Parse()
+	listener, err := net.Listen("tcp", *echo)
+	if err != nil {
+		log.Fatal(err)
+	}
+	go serveEcho(listener)
 	blob := make([]byte, maxBlob)
 	for j := range blob {
 		blob[j] = byte((j*31 + 7) % 251)

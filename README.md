@@ -1,6 +1,6 @@
 # benchmark_heff
 
-Single-CPU benchmarks of heff against C, Rust, Go, OCaml, Koka, Swift, Java, Node, Racket, Erlang, Haskell and Python: 68 workloads, each doing the same job in every language.
+Single-CPU benchmarks of heff against C, Rust, Go, OCaml, Koka, Swift, Java, Node, Racket, Erlang, Haskell and Python: 72 workloads, each doing the same job in every language.
 
 - [Results](https://0xfe-project.github.io/benchmark_heff/)
 - [heff over time](https://0xfe-project.github.io/benchmark_heff/history.html)
@@ -20,7 +20,7 @@ Every program does its work sequentially. Some runtimes still use other cores fo
 
 ## Running
 
-`bench.py` runs on macOS and Linux and needs only Python 3.12 or later. The workloads need zig (the C compiler), heff 0.8.3 or later, and the toolchains of the languages you select.
+`bench.py` runs on macOS and Linux and needs only Python 3.12 or later. The workloads need zig (the C compiler), heff 0.8.3 or later (`http_server` needs a build after 0.8.4), and the toolchains of the languages you select.
 
 ```sh
 python3 bench.py verify --only=fib --impl=heff-c,c       # build, run once, check the output

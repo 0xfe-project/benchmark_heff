@@ -1,0 +1,72 @@
+{
+  "name": "richards",
+  "category": "dispatch",
+  "description": "Martin Richards' operating-system kernel simulation (as in the Octane and Are We Fast Yet suites): six tasks of four kinds (idle, worker, two handlers, two devices) under a priority scheduler, passing packets through linked queues, idle counting down from 10000; 1000 rounds, each from a fresh scheduler with the worker's first letter round % 26; prints the packets queued, the holds, and a checksum of idle's last seed and the worker's last letter of every round.",
+  "expect": "queued 23246000\nholds 9297000\ncheck 610869937",
+  "note": "Each round queues 23246 packets and holds 9297 times, the figures the benchmark has checked itself against since its BCPL original at count 10000. A task is run through its kind's run (an interface, closures, a function pointer or a match on a data type); appending to a queue walks it, as in the original. The worker's starting letter changes neither count: it makes each round's checksum differ. In the pure versions a control block's `pending` flag is its queue being non-empty, which it always equals. heff-c: a data type of four tasks (Idle, Worker, Handler, Device holding their state) and an Array of six control-block records; run task packet is pure and returns an Action (Suspend, Hold, Release id, Send packet) with the next task, which the scheduler loop applies; queues are cons lists appended to by recursion; a block is swapped for a placeholder before it is run or sent to, so that it is held once. c: a struct per task kind whose first field is its run and trace function pointers; control blocks and packets malloc'd per round and freed after it, queues linked through the packets. go: a task interface over struct pointers; queues linked through the packets. ocaml: a task is a record of two closures, its state in refs in their environment; mutable records for control blocks and packets, queues linked through the packets. rust: Vec<Box<dyn Task>> kept beside the scheduler, so a task may borrow it mutably; control blocks in a Vec named by index, queues Option<Box<Packet>> moved from owner to owner. haskell: pure, as heff's: an ADT of tasks, run returning an Action, the six control blocks a strict record rebuilt at each step, queues lists appended to with their spines forced. python: a class per task kind with run and trace methods, __slots__ everywhere; queues linked through the packets. node: a class per task kind with run and trace methods; queues linked through the packets. java: a Task interface and a final class per kind; queues linked through the packets. koka: as heff's: a type of four tasks, run returning an action, a local var vector of six control blocks, each swapped for a placeholder while it runs so that Perceus reuses it; idle's seed an int32 (int has no xor). swift: a Task protocol of final classes held as any Task; control blocks and packets final classes, queues linked through the packets, each packet's letters an Array. racket: a struct per task kind implementing a racket/generic gen:task (run, trace), mutable authentic structs for control blocks and packets, queues linked through the packets. erlang: pure: tagged tuples for the tasks matched by run/2's clauses, returning an action, six control-block records in a tuple updated by setelement, queues lists appended to by ++.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "a data type of four tasks (Idle, Worker, Handler, Device holding their state) and an Array of six control-block records; run task packet is pure and returns an Action (Suspend, Hold, Release id, Send packet) with the next task, which the scheduler loop applies; queues are cons lists appended to by recursion; a block is swapped for a placeholder before it is run or sent to, so that it is held once."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "a struct per task kind whose first field is its run and trace function pointers; control blocks and packets malloc'd per round and freed after it, queues linked through the packets."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "a task interface over struct pointers; queues linked through the packets."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "a task is a record of two closures, its state in refs in their environment; mutable records for control blocks and packets, queues linked through the packets."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "Vec<Box<dyn Task>> kept beside the scheduler, so a task may borrow it mutably; control blocks in a Vec named by index, queues Option<Box<Packet>> moved from owner to owner."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "pure, as heff's: an ADT of tasks, run returning an Action, the six control blocks a strict record rebuilt at each step, queues lists appended to with their spines forced."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "a class per task kind with run and trace methods, __slots__ everywhere; queues linked through the packets."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "a class per task kind with run and trace methods; queues linked through the packets."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "a Task interface and a final class per kind; queues linked through the packets."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "as heff's: a type of four tasks, run returning an action, a local var vector of six control blocks, each swapped for a placeholder while it runs so that Perceus reuses it; idle's seed an int32 (int has no xor)."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "a Task protocol of final classes held as any Task; control blocks and packets final classes, queues linked through the packets, each packet's letters an Array."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "a struct per task kind implementing a racket/generic gen:task (run, trace), mutable authentic structs for control blocks and packets, queues linked through the packets."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "pure: tagged tuples for the tasks matched by run/2's clauses, returning an action, six control-block records in a tuple updated by setelement, queues lists appended to by ++."
+    }
+  }
+}

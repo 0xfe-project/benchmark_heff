@@ -1,0 +1,11 @@
+module benchmarks
+
+import bench as Bench
+import main
+
+scheduling : Bench.Bench
+scheduling =
+  Bench.group
+    "richards"
+    [ Bench.bench "1000" (\runs -> Bench.times runs (\i -> total (Bench.keep rounds)))
+    ]

@@ -1,0 +1,484 @@
+module main
+
+import co
+import std.io
+import array as Array
+import array.unsafe as Unsafe
+
+data Direction = Unsatisfied | Forward | Backward
+
+data Constraint
+  = Stay Int Int Int
+  | Edit Int Int Int
+  | Equate Int Int Int Int
+  | Scale Int Int Int Int Int Int
+
+data Planner
+  = MkPlanner (Array Int) (Array (List Constraint)) (Array (Maybe Constraint)) (Array Int) (Array
+                                                                                              Int) (Array
+                                                                                                      Bool) (Array
+                                                                                                               Direction) Int
+
+data Added = MkAdded Constraint Planner
+
+data Planned = MkPlanned (List Constraint) Planner
+
+data Overridden = MkOverridden (Maybe Constraint) Planner
+
+data Removed = MkRemoved (List Constraint) Planner
+
+data Hashed = MkHashed Int Planner
+
+size : Int
+size = 1000
+
+rounds : Int
+rounds = 1000
+
+modulus : Int
+modulus = 1000003
+
+required : Int
+required = 0
+
+preferred : Int
+preferred = 2
+
+strongDefault : Int
+strongDefault = 3
+
+normal : Int
+normal = 4
+
+weakest : Int
+weakest = 6
+
+emptyPlanner : Planner
+emptyPlanner =
+  MkPlanner Array.empty Array.empty Array.empty Array.empty Array.empty Array.empty Array.empty 0
+
+identity : Constraint -> Int
+identity (Stay i s v) = i
+identity (Edit i s v) = i
+identity (Equate i s a b) = i
+identity (Scale i s a b k o) = i
+
+strengthOf : Constraint -> Int
+strengthOf (Stay i s v) = s
+strengthOf (Edit i s v) = s
+strengthOf (Equate i s a b) = s
+strengthOf (Scale i s a b k o) = s
+
+variablesOf : Constraint -> List Int
+variablesOf (Stay i s v) = [v]
+variablesOf (Edit i s v) = [v]
+variablesOf (Equate i s a b) = [a, b]
+variablesOf (Scale i s a b k o) = [a, b, k, o]
+
+newVariable : Int -> Planner -> Planner
+newVariable value (MkPlanner vs cs ds ms ws ss dirs mark) =
+  MkPlanner
+    (Array.push value vs)
+    (Array.push Nil cs)
+    (Array.push Nothing ds)
+    (Array.push 0 ms)
+    (Array.push weakest ws)
+    (Array.push True ss)
+    dirs
+    mark
+
+nextIdentity : Planner -> Int
+nextIdentity (MkPlanner vs cs ds ms ws ss dirs mark) = Array.length dirs
+
+valueOf : Int -> Planner -> Int
+valueOf v (MkPlanner vs cs ds ms ws ss dirs mark) = Unsafe.index v vs
+
+constraintsOf : Int -> Planner -> List Constraint
+constraintsOf v (MkPlanner vs cs ds ms ws ss dirs mark) = Unsafe.index v cs
+
+determinedBy : Int -> Planner -> Maybe Constraint
+determinedBy v (MkPlanner vs cs ds ms ws ss dirs mark) = Unsafe.index v ds
+
+markOf : Int -> Planner -> Int
+markOf v (MkPlanner vs cs ds ms ws ss dirs mark) = Unsafe.index v ms
+
+walkOf : Int -> Planner -> Int
+walkOf v (MkPlanner vs cs ds ms ws ss dirs mark) = Unsafe.index v ws
+
+stays : Int -> Planner -> Bool
+stays v (MkPlanner vs cs ds ms ws ss dirs mark) = Unsafe.index v ss
+
+directionOf : Int -> Planner -> Direction
+directionOf i (MkPlanner vs cs ds ms ws ss dirs mark) = Unsafe.index i dirs
+
+lastMark : Planner -> Int
+lastMark (MkPlanner vs cs ds ms ws ss dirs mark) = mark
+
+setValue : Int -> Int -> Planner -> Planner
+setValue v x (MkPlanner vs cs ds ms ws ss dirs mark) =
+  MkPlanner (Unsafe.set v x vs) cs ds ms ws ss dirs mark
+
+setDeterminedBy : Int -> Maybe Constraint -> Planner -> Planner
+setDeterminedBy v d (MkPlanner vs cs ds ms ws ss dirs mark) =
+  MkPlanner vs cs (Unsafe.set v d ds) ms ws ss dirs mark
+
+setMark : Int -> Int -> Planner -> Planner
+setMark v m (MkPlanner vs cs ds ms ws ss dirs mark) =
+  MkPlanner vs cs ds (Unsafe.set v m ms) ws ss dirs mark
+
+settle : Int -> Int -> Bool -> Planner -> Planner
+settle v walk stay (MkPlanner vs cs ds ms ws ss dirs mark) =
+  MkPlanner vs cs ds ms (Unsafe.set v walk ws) (Unsafe.set v stay ss) dirs mark
+
+setDirection : Constraint -> Direction -> Planner -> Planner
+setDirection c d (MkPlanner vs cs ds ms ws ss dirs mark) =
+  MkPlanner vs cs ds ms ws ss (Unsafe.set (identity c) d dirs) mark
+
+nextMark : Planner -> Planner
+nextMark (MkPlanner vs cs ds ms ws ss dirs mark) = MkPlanner vs cs ds ms ws ss dirs (mark + 1)
+
+attachAll : Constraint -> List Int -> Array (List Constraint) -> Array (List Constraint)
+attachAll c Nil cs = cs
+attachAll c (v :: vs) cs = attachAll c vs (Unsafe.modify v (\list -> c :: list) cs)
+
+connect : Constraint -> Planner -> Planner
+connect c (MkPlanner vs cs ds ms ws ss dirs mark) =
+  MkPlanner vs (attachAll c (variablesOf c) cs) ds ms ws ss (Array.push Unsatisfied dirs) mark
+
+without : Int -> List Constraint -> List Constraint
+without i Nil = Nil
+without i (c :: cs) = if identity c == i then cs else c :: without i cs
+
+detachAll : Int -> List Int -> Array (List Constraint) -> Array (List Constraint)
+detachAll i Nil cs = cs
+detachAll i (v :: vs) cs = detachAll i vs (Unsafe.modify v (without i) cs)
+
+disconnect : Constraint -> Planner -> Planner
+disconnect c (MkPlanner vs cs ds ms ws ss dirs mark) =
+  let i = identity c in
+  MkPlanner vs (detachAll i (variablesOf c) cs) ds ms ws ss (Unsafe.set i Unsatisfied dirs) mark
+
+satisfied : Direction -> Bool
+satisfied Unsatisfied = False
+satisfied Forward = True
+satisfied Backward = True
+
+isSatisfied : Constraint -> Planner -> Bool
+isSatisfied c p = satisfied (directionOf (identity c) p)
+
+inputOf : Int -> Int -> Int -> Planner -> Int
+inputOf i a b p = case directionOf i p of
+  Forward -> a
+  Backward -> b
+  Unsatisfied -> b
+
+output : Constraint -> Planner -> Int
+output (Stay i s v) p = v
+output (Edit i s v) p = v
+output (Equate i s a b) p = inputOf i b a p
+output (Scale i s a b k o) p = inputOf i b a p
+
+towards : Direction -> Int -> Int -> Planner -> Direction
+towards wanted strength target p = if strength < walkOf target p then wanted else Unsatisfied
+
+chooseUnary : Int -> Int -> Int -> Planner -> Direction
+chooseUnary v strength mark p =
+  if markOf v p == mark then Unsatisfied else towards Forward strength v p
+
+chooseBinary : Int -> Int -> Int -> Int -> Planner -> Direction
+chooseBinary a b strength mark p =
+  if markOf a p == mark
+  then (if markOf b p == mark then Unsatisfied else towards Forward strength b p)
+  else if markOf b p == mark || walkOf b p < walkOf a p
+  then towards Backward strength a p
+  else towards Forward strength b p
+
+chosen : Constraint -> Int -> Planner -> Direction
+chosen (Stay i s v) mark p = chooseUnary v s mark p
+chosen (Edit i s v) mark p = chooseUnary v s mark p
+chosen (Equate i s a b) mark p = chooseBinary a b s mark p
+chosen (Scale i s a b k o) mark p = chooseBinary a b s mark p
+
+markInputs : Constraint -> Int -> Planner -> Planner
+markInputs (Stay i s v) mark p = p
+markInputs (Edit i s v) mark p = p
+markInputs (Equate i s a b) mark p =
+  let input = inputOf i a b p in
+  setMark input mark p
+markInputs (Scale i s a b k o) mark p =
+  let input = inputOf i a b p in
+  setMark o mark (setMark k mark (setMark input mark p))
+
+known : Int -> Int -> Planner -> Bool
+known input mark p =
+  markOf input p == mark
+  || stays input p
+  || (case determinedBy input p of
+      Nothing -> True
+      Just d -> False)
+
+inputsKnown : Constraint -> Int -> Planner -> Bool
+inputsKnown (Stay i s v) mark p = True
+inputsKnown (Edit i s v) mark p = True
+inputsKnown (Equate i s a b) mark p = known (inputOf i a b p) mark p
+inputsKnown (Scale i s a b k o) mark p = known (inputOf i a b p) mark p
+
+execute : Array Direction -> Constraint -> Array Int -> Array Int
+execute dirs (Stay i s v) vs = vs
+execute dirs (Edit i s v) vs = vs
+execute dirs (Equate i s a b) vs = case Unsafe.index i dirs of
+  Forward ->
+    let x = Unsafe.index a vs in
+    Unsafe.set b x vs
+  Backward ->
+    let x = Unsafe.index b vs in
+    Unsafe.set a x vs
+  Unsatisfied -> vs
+execute dirs (Scale i s a b k o) vs =
+  let scale = Unsafe.index k vs in
+  let offset = Unsafe.index o vs in
+  case Unsafe.index i dirs of
+  Forward ->
+    let x = Unsafe.index a vs * scale + offset in
+    Unsafe.set b x vs
+  Backward ->
+    let x = (Unsafe.index b vs - offset) / scale in
+    Unsafe.set a x vs
+  Unsatisfied -> vs
+
+executeOne : Constraint -> Planner -> Planner
+executeOne c (MkPlanner vs cs ds ms ws ss dirs mark) =
+  let vs2 = execute dirs c vs in
+  MkPlanner vs2 cs ds ms ws ss dirs mark
+
+settled : Constraint -> Int -> Int -> Bool -> Planner -> Planner
+settled c out walk stay p =
+  let q = settle out walk stay p in
+  if stay then executeOne c q else q
+
+recalculate : Constraint -> Planner -> Planner
+recalculate (Stay i s v) p = settled (Stay i s v) v s True p
+recalculate (Edit i s v) p = settled (Edit i s v) v s False p
+recalculate (Equate i s a b) p =
+  let c : Constraint = Equate i s a b in
+  let input = inputOf i a b p in
+  let out = inputOf i b a p in
+  let walk = max s (walkOf input p) in
+  let stay = stays input p in
+  settled c out walk stay p
+recalculate (Scale i s a b k o) p =
+  let c : Constraint = Scale i s a b k o in
+  let input = inputOf i a b p in
+  let out = inputOf i b a p in
+  let walk = max s (walkOf input p) in
+  let stay = stays input p && stays k p && stays o p in
+  settled c out walk stay p
+
+consumers : Planner -> Int -> List Constraint -> List Constraint -> List Constraint
+consumers p determining Nil todo = todo
+consumers p determining (c :: cs) todo =
+  if identity c /= determining && isSatisfied c p
+  then consumers p determining cs (c :: todo)
+  else consumers p determining cs todo
+
+withConsumers : Int -> List Constraint -> Planner -> List Constraint
+withConsumers v todo p =
+  let determining : Int = case determinedBy v p of
+    Just d -> identity d
+    Nothing -> 0 - 1
+  in
+  consumers p determining (constraintsOf v p) todo
+
+addPropagate : Int -> List Constraint -> Planner -> Planner
+addPropagate mark Nil p = p
+addPropagate mark (c :: todo) p =
+  let out = output c p in
+  if markOf out p == mark
+  then panic "cycle encountered"
+  else let q = recalculate c p in
+       let todo2 = withConsumers out todo q in
+       addPropagate mark todo2 q
+
+withoutDirection : Maybe Constraint -> Planner -> Planner
+withoutDirection Nothing p = p
+withoutDirection (Just d) p = setDirection d Unsatisfied p
+
+satisfy : Constraint -> Int -> Planner -> Overridden
+satisfy c mark p0 =
+  let direction = chosen c mark p0 in
+  let p1 = setDirection c direction p0 in
+  if satisfied direction
+  then let p2 = markInputs c mark p1 in
+       let out = output c p2 in
+       let overridden = determinedBy out p2 in
+       let p3 = setDeterminedBy out (Just c) (withoutDirection overridden p2) in
+       MkOverridden overridden (setMark out mark (addPropagate mark [c] p3))
+  else if strengthOf c == required
+  then panic "could not satisfy a required constraint"
+  else MkOverridden Nothing p1
+
+satisfyAll : Constraint -> Int -> Planner -> Planner
+satisfyAll c mark p = case satisfy c mark p of
+  MkOverridden Nothing q -> q
+  MkOverridden (Just d) q -> satisfyAll d mark q
+
+incrementalAdd : Constraint -> Planner -> Planner
+incrementalAdd c p =
+  let q = nextMark p in
+  let mark = lastMark q in
+  satisfyAll c mark q
+
+unsatisfiedOf : Planner -> List Constraint -> List Constraint -> List Constraint
+unsatisfiedOf p Nil acc = acc
+unsatisfiedOf p (c :: cs) acc = unsatisfiedOf p cs (if isSatisfied c p then acc else c :: acc)
+
+removePropagate : Int -> List Constraint -> List Constraint -> Planner -> Removed
+removePropagate v unsatisfied todo p =
+  let unsatisfied2 = unsatisfiedOf p (constraintsOf v p) unsatisfied in
+  case withConsumers v todo p of
+  Nil -> MkRemoved unsatisfied2 p
+  c :: rest ->
+    let q = recalculate c p in
+    let out = output c q in
+    removePropagate out unsatisfied2 rest q
+
+addStrength : Int -> List Constraint -> Planner -> Planner
+addStrength strength Nil p = p
+addStrength strength (c :: cs) p =
+  addStrength strength cs (if strengthOf c == strength then incrementalAdd c p else p)
+
+addAll : Int -> List Constraint -> Planner -> Planner
+addAll strength cs p =
+  if strength == weakest then p else addAll (strength + 1) cs (addStrength strength cs p)
+
+destroy : Constraint -> Planner -> Planner
+destroy c p =
+  if isSatisfied c p
+  then let out = output c p in
+       let q = settle out weakest True (setDeterminedBy out Nothing (disconnect c p)) in
+       case removePropagate out Nil Nil q of
+       MkRemoved unsatisfied r -> addAll required unsatisfied r
+  else disconnect c p
+
+add : Constraint -> Planner -> Planner
+add c p = incrementalAdd c (connect c p)
+
+planFrom : Int -> List Constraint -> List Constraint -> Planner -> Planned
+planFrom mark Nil plan p = MkPlanned (List.reverse plan) p
+planFrom mark (c :: todo) plan p =
+  let out = output c p in
+  if markOf out p /= mark && inputsKnown c mark p
+  then let q = setMark out mark p in
+       let todo2 = withConsumers out todo q in
+       planFrom mark todo2 (c :: plan) q
+  else planFrom mark todo plan p
+
+isInput : Constraint -> Bool
+isInput (Stay i s v) = False
+isInput (Edit i s v) = True
+isInput (Equate i s a b) = False
+isInput (Scale i s a b k o) = False
+
+extractPlan : Constraint -> Planner -> Planned
+extractPlan edit p =
+  let q = nextMark p in
+  let mark = lastMark q in
+  if isInput edit && isSatisfied edit q
+  then planFrom mark [edit] Nil q
+  else MkPlanned Nil q
+
+executeAll : Array Direction -> List Constraint -> Array Int -> Array Int
+executeAll dirs Nil vs = vs
+executeAll dirs (c :: plan) vs = executeAll dirs plan (execute dirs c vs)
+
+runPlan : List Constraint -> Planner -> Planner
+runPlan plan (MkPlanner vs cs ds ms ws ss dirs mark) =
+  let vs2 = executeAll dirs plan vs in
+  MkPlanner vs2 cs ds ms ws ss dirs mark
+
+check : Int -> Int -> Int
+check actual expected =
+  if actual == expected
+  then actual
+  else panic ("expected " ^ show expected ^ ", got " ^ show actual)
+
+mix : Int -> Int -> Int
+mix hash value = (hash * 31 + value) % modulus
+
+edits : Int -> Int -> Int -> List Constraint -> Hashed -> Hashed
+edits i stop end plan (MkHashed hash p) =
+  if i == stop
+  then MkHashed hash p
+  else let q = runPlan plan (setValue 0 i p) in
+       let value = check (valueOf end q) i in
+       edits (i + 1) stop end plan (MkHashed (mix hash value) q)
+
+chainTest : Int -> Int -> Int -> Int
+chainTest n round start = Id.run do
+  let mut p = emptyPlanner
+  for i in range 0 n do
+    p := newVariable 0 p
+  for i in range 0 (n - 1) do
+    let equality : Constraint = Equate (nextIdentity p) required i (i + 1)
+    p := add equality p
+  let stay : Constraint = Stay (nextIdentity p) strongDefault n
+  p := add stay p
+  let edit : Constraint = Edit (nextIdentity p) preferred 0
+  p := add edit p
+  let MkPlanned plan planned = extractPlan edit p
+  let MkHashed hash edited = edits round (round + 100) n plan (MkHashed start planned)
+  let remaining = destroy edit edited
+  if lastMark remaining > 0 then hash else start
+
+repeatPlan : Int -> Int -> Int -> List Constraint -> Planner -> Planner
+repeatPlan times v value plan p =
+  if times == 0 then p else repeatPlan (times - 1) v value plan (runPlan plan (setValue v value p))
+
+change : Int -> Int -> Planner -> Planner
+change v value p =
+  let edit : Constraint = Edit (nextIdentity p) preferred v in
+  case extractPlan edit (add edit p) of
+  MkPlanned plan q -> destroy edit (repeatPlan 10 v value plan q)
+
+checkAll : Int -> Int -> Int -> Int -> Int -> Planner -> Int
+checkAll i n scale offset hash p =
+  if i == n
+  then hash
+  else let value = check (valueOf (2 * i + 3) p) (valueOf (2 * i + 2) p * scale + offset) in
+       checkAll (i + 1) n scale offset (mix hash value) p
+
+projectionTest : Int -> Int -> Int -> Int
+projectionTest n round start = Id.run do
+  let mut p = newVariable 1000 (newVariable 10 emptyPlanner)
+  for i in range 0 (n - 1) do
+    p := newVariable i (newVariable i p)
+    let stay : Constraint = Stay (nextIdentity p) normal (2 * i + 2)
+    p := add stay p
+    let scaling : Constraint = Scale (nextIdentity p) required (2 * i + 2) (2 * i + 3) 0 1
+    p := add scaling p
+  let source = 2 * n
+  let target = 2 * n + 1
+  let mut hash = start
+  p := change source (17 + round) p
+  hash := mix hash (check (valueOf target p) ((17 + round) * 10 + 1000))
+  p := change target 1050 p
+  hash := mix hash (check (valueOf source p) 5)
+  p := change 0 5 p
+  hash := checkAll 0 n 5 1000 hash p
+  p := change 1 2000 p
+  checkAll 0 n 5 2000 hash p
+
+summary : Int -> Int -> String
+summary n count = Id.run do
+  let mut chain = 0
+  let mut projection = 0
+  for round in range 0 (count - 1) do
+    chain := chainTest n round chain
+    projection := projectionTest n round projection
+  "chain " ^ show chain ^ "\nprojection " ^ show projection
+
+program : {e : HFunctor} -> {{io : stdio <: e}} -> Co e Unit
+program = print (summary size rounds)
+
+main : Co stdio Unit
+main = program (io := here stdio)

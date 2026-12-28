@@ -1,0 +1,44 @@
+{
+  "name": "tcp_echo",
+  "category": "net-io",
+  "expect": "rounds 100000 bytes 6400000 sum 7900328",
+  "note": "100,000 round trips of 64 bytes on one TCP connection (TCP_NODELAY) to a local Go echo server (../server, 127.0.0.1:18090), as lmbench's lat_tcp: round i sends the 64 bytes from i % 95 on of a cycle of the 95 printable ASCII characters, reads all 64 back and adds up byte i % 64 of the reply. Socket calls and the runtime around them, no HTTP. Rust, Go, Java, Python and Racket: the standard library's TCP stream; C, OCaml and Swift: the system's sockets; Haskell: hackage's network package (vendored in ../common/haskell); Node: node:net, each reply an event; heff: std.net's withConnection, write and read.",
+  "setup": "../server/start.sh",
+  "teardown": "../server/stop.sh",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && heff compile heff/main.hf build/heff-c.c --backend=c --name main && zig cc -O2 -w build/heff-c.c -o build/heff-c -lm $(cat build/heff-c.link 2>/dev/null)",
+      "run": "./build/heff-c 127.0.0.1 18090 100000"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -o build/c c/main.c",
+      "run": "./build/c 127.0.0.1 18090 100000"
+    },
+    "go": {
+      "build": "mkdir -p build && cd go && go build -o ../build/go .",
+      "run": "./build/go 127.0.0.1 18090 100000"
+    },
+    "ocaml": {
+      "build": "mkdir -p build && cd ocaml && ocamlfind ocamlopt -package unix -linkpkg -o ../build/ocaml main.ml",
+      "run": "./build/ocaml 127.0.0.1 18090 100000"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2021 -C opt-level=3 -o build/rust rust/main.rs",
+      "run": "./build/rust 127.0.0.1 18090 100000"
+    },
+    "haskell": {
+      "build": "mkdir -p build/obj && ghc -O2 -package-db \"$(../common/haskell/build.sh)\" -package network -outputdir build/obj -o build/haskell haskell/Main.hs",
+      "run": "./build/haskell 127.0.0.1 18090 100000"
+    },
+    "python": {
+      "run": "python3 python/main.py 127.0.0.1 18090 100000"
+    },
+    "node": {
+      "run": "node node/main.mjs 127.0.0.1 18090 100000"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main 127.0.0.1 18090 100000"
+    }
+  }
+}

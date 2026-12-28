@@ -1,0 +1,7 @@
+{
+  "swift": {
+    "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+    "run": "./build/swift 127.0.0.1 18090 100000",
+    "note": "The system's sockets by Darwin or Glibc: Foundation has none."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main 127.0.0.1 18090 100000",
+    "note": "gen_tcp, passive, the replies received by recv of 64 bytes."
+  }
+}

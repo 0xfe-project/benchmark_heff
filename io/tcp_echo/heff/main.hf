@@ -1,0 +1,80 @@
+module main
+
+import bytes as Bytes
+import co
+import custodian as Custodian
+import exception
+import resource
+import std.io
+import std.net as Net
+import std.process as Process
+import uint8 as UInt8
+
+size : Int
+size = 64
+
+cycle : Int
+cycle = 95
+
+pattern : Bytes
+pattern = Bytes.fromList (List.generate (cycle + size) (\j -> UInt8.fromInt (32 + j % cycle)))
+
+type Tally = { bytes : Int, sum : Int }
+
+readExactly : {e : HFunctor}
+            -> {s : Type}
+            -> {{nt : Net.net <: e}}
+            -> {{ex : exception Net.NetError <: e}}
+            -> With s Net.TcpStream
+            -> Bytes
+            -> Co e Bytes
+readExactly c have =
+  if Bytes.length have >= size then pure have else do
+    r <- Net.read c (size - Bytes.length have)
+    case r of
+      Left err -> throw err
+      Right more ->
+        if Bytes.length more == 0
+        then throw ({ code = 0, name = "EOF", message = "connection closed", address = "" } : Net.NetError)
+        else readExactly c (if Bytes.length have == 0 then more else Bytes.append have more)
+
+exchange : {e : HFunctor}
+         -> {s : Type}
+         -> {{nt : Net.net <: e}}
+         -> {{ex : exception Net.NetError <: e}}
+         -> Int
+         -> With s Net.TcpStream
+         -> Co e Tally
+exchange rounds c = do
+  let mut bytes = 0
+  let mut sum = 0
+  for i in range 0 (rounds - 1) do
+    sent <- Net.write c (Bytes.slice (i % cycle) (i % cycle + size) pattern)
+    case sent of
+      Left err -> throw err
+      Right _ -> pure ()
+    reply <- readExactly c Bytes.empty
+    bytes := bytes + Bytes.length reply
+    sum := sum + UInt8.toInt (fromMaybe 0 (Bytes.index (i % size) reply))
+  pure ({ bytes = bytes, sum = sum } : Tally)
+
+program : {e : HFunctor}
+        -> {{io : stdio <: e}}
+        -> {{nt : Net.net <: e}}
+        -> {{pr : Process.process <: e}}
+        -> {{cu : Custodian.custodian <: e}}
+        -> Co e Unit
+program = do
+  argv <- Process.args
+  case argv of
+    (host :: port :: count :: _) -> do
+      let rounds = fromMaybe 0 (parseInt count)
+      r <- Either.run Net.NetError do
+        Net.withConnection { host = host, port = fromMaybe 0 (parseInt port) } (exchange rounds)
+      case r of
+        Left err -> print (show err)
+        Right t -> print ("rounds " ^ show rounds ^ " bytes " ^ show t.bytes ^ " sum " ^ show t.sum)
+    _ -> print "main HOST PORT ROUNDS"
+
+main : Co (stdio <+> Net.net <+> Process.process <+> Custodian.custodian) Unit
+main = program

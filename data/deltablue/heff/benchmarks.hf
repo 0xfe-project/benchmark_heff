@@ -1,0 +1,16 @@
+module benchmarks
+
+import bench as Bench
+import main
+
+solving : Bench.Bench
+solving =
+  Bench.group
+    "deltablue"
+    [ Bench.bench
+      "chain-1000"
+      (\runs -> Bench.times runs (\i -> chainTest (Bench.keep size) 0 0))
+    , Bench.bench
+      "projection-1000"
+      (\runs -> Bench.times runs (\i -> projectionTest (Bench.keep size) 0 0))
+    ]

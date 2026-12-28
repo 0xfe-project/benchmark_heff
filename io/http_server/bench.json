@@ -1,0 +1,44 @@
+{
+  "name": "http_server",
+  "category": "net-io",
+  "expect": "plaintext 30000 json 30000 bytes 1518890",
+  "note": "An HTTP/1.1 server answering 60,000 requests, one after another on one kept-alive connection, from a load generator in Go (../load, started by setup; its CPU time is not counted). After TechEmpower's plaintext and JSON tests: 30,000 times GET /plaintext (Hello, World!) then GET /json/I ({\"id\":I,\"message\":\"Hello, World!\"}). The generator checks every status and body and stops at the first wrong one; GET /quit ends the server, which prints what it answered and the bytes of the bodies. The standard library's own server where there is one: heff's std.http.server, Go's net/http, Java's com.sun.net.httpserver, node:http, Python's http.server, Racket's web-server; their loops may use other threads, as they do by default. C, Rust, OCaml, Haskell and Swift have none: each has a minimal hand-written one over a socket (one connection, requests without bodies); Erlang's is gen_tcp with the runtime's own HTTP packet parser. The JSON is written by the standard library where it can (heff, Go, Node, Python, Racket, Erlang), else by hand.",
+  "setup": "../load/start.sh",
+  "teardown": "../load/stop.sh",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && heff compile heff/main.hf build/heff-c.c --backend=c --name main && zig cc -O2 -w build/heff-c.c -o build/heff-c -lm $(cat build/heff-c.link 2>/dev/null)",
+      "run": "./build/heff-c 18091"
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -o build/c c/main.c",
+      "run": "./build/c 18091"
+    },
+    "go": {
+      "build": "mkdir -p build && cd go && go build -o ../build/go .",
+      "run": "./build/go 18091"
+    },
+    "ocaml": {
+      "build": "mkdir -p build && cd ocaml && ocamlfind ocamlopt -package unix -linkpkg -o ../build/ocaml main.ml",
+      "run": "./build/ocaml 18091"
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2021 -C opt-level=3 -o build/rust rust/main.rs",
+      "run": "./build/rust 18091"
+    },
+    "haskell": {
+      "build": "mkdir -p build/obj && ghc -O2 -package-db \"$(../common/haskell/build.sh)\" -package network -outputdir build/obj -o build/haskell haskell/Main.hs",
+      "run": "./build/haskell 18091"
+    },
+    "python": {
+      "run": "python3 python/main.py 18091"
+    },
+    "node": {
+      "run": "node node/main.mjs 18091"
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -Dsun.net.httpserver.nodelay=true -cp build/java Main 18091"
+    }
+  }
+}

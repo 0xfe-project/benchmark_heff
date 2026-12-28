@@ -1,0 +1,86 @@
+module main
+
+import boc as BOC
+import bytes as Bytes
+import co
+import custodian as Custodian
+import exception
+import json as JSON
+import std.http.handler as Handler
+import std.http.server as Server
+import std.io
+import std.net as Net
+import std.process as Process
+import std.signal as Signal
+import std.time as Time
+import string as String
+
+type Tally = { plaintext : Int, json : Int, bytes : Int }
+
+greeting : String
+greeting = "Hello, World!"
+
+itemOf : Int -> Handler.Response
+itemOf i =
+  { status = 200
+  , headers = [("Content-Type", "application/json")]
+  , body = Bytes.fromString (JSON.stringify (JSON.obj [JSON.kv "id" (JSON.num i), JSON.kv "message" (JSON.jstr greeting)]))
+  }
+
+handled : {e : HFunctor}
+        -> {{bc : BOC.boc <: e}}
+        -> {{io : stdio <: e}}
+        -> {{pr : Process.process <: e}}
+        -> BOC.Cown Tally
+        -> Handler.Request
+        -> Server.Responder e Empty
+        -> Co (exception Empty <+> e) Unit
+handled tally r respond =
+  if r.target == "/plaintext"
+  then do
+    let answer = Handler.plain 200 greeting
+    with t := tally do
+      t := { t | plaintext = t.plaintext + 1, bytes = t.bytes + Bytes.length answer.body }
+    respond (Whole answer)
+  else if String.startsWith "/json/" r.target
+  then do
+    let answer = itemOf (fromMaybe 0 (parseInt (String.trimPrefix "/json/" r.target)))
+    with t := tally do
+      t := { t | json = t.json + 1, bytes = t.bytes + Bytes.length answer.body }
+    respond (Whole answer)
+  else if r.target == "/quit"
+  then do
+    with t := tally do
+      print ("plaintext " ^ show t.plaintext ^ " json " ^ show t.json ^ " bytes " ^ show t.bytes)
+      flush
+      Process.exit 0
+  else respond (Whole (Handler.plain 404 "not found"))
+
+program : {e : HFunctor}
+        -> {{bc : BOC.boc <: e}}
+        -> {{cu : Custodian.custodian <: e}}
+        -> {{nt : Net.net <: e}}
+        -> {{clock : Time.time <: e}}
+        -> {{sg : Signal.signals <: e}}
+        -> {{io : stdio <: e}}
+        -> {{pr : Process.process <: e}}
+        -> Co e Unit
+program = do
+  argv <- Process.args
+  tally <- BOC.newCown ({ plaintext = 0, json = 0, bytes = 0 } : Tally)
+  let port = fromMaybe 0 (List.head argv >>= parseInt)
+  r <- Server.served Empty { host = "127.0.0.1", port = port } (handled tally)
+  case r of
+    Left err -> print ("not served: " ^ show err)
+    Right _ -> pure ()
+
+main : Co
+       (BOC.boc
+        <+> Custodian.custodian
+        <+> Net.net
+        <+> Time.time
+        <+> Signal.signals
+        <+> stdio
+        <+> Process.process)
+       Unit
+main = program

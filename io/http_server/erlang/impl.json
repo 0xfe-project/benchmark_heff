@@ -1,0 +1,7 @@
+{
+  "erlang": {
+    "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+    "run": "erl -noshell -pa build/erl -run main main 18091",
+    "note": "gen_tcp with {packet, http_bin}, the runtime's own HTTP parser, and OTP's json module."
+  }
+}

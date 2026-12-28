@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt 127.0.0.1 18090 100000",
+    "note": "racket/tcp: tcp-connect's ports, flushed after each message."
+  }
+}

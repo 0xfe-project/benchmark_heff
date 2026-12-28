@@ -1,0 +1,72 @@
+{
+  "name": "deltablue",
+  "category": "object-graph",
+  "description": "DeltaBlue, the incremental constraint solver: 1000 rounds of a chain test (1000 required equalities in a row, a stay at the end, an edit at the start whose plan is run for 100 values) and a projection test (1000 pairs target = source * scale + offset, each source with a stay; a source, a target, the scale and the offset edited in turn, each plan run 10 times). A fresh planner each time; every value the constraints should give is checked, and those read are hashed: h = (h * 31 + v) % 1000003.",
+  "expect": "chain 794985\nprojection 175427",
+  "note": "The classic algorithm: seven strengths, walkabout strengths, marks, constraints added and removed incrementally, and an edit's plan extracted then executed. Every version visits a variable's constraints newest first, takes the last put on a worklist first and re-adds unsatisfied constraints by strength, so all do the same steps. heff-c: pure: the planner a constructor of seven arrays indexed by variable or constraint number (values, constraint lists, determining constraints, marks, walkabout strengths, stay flags, directions) and the last mark, threaded through and, held once, set in place; a constraint a data type of four tags holding its number, strength and variables, dispatch by matching; plans and worklists cons lists. c: structs linked by pointers; dispatch by a switch on the constraint's kind; constraint lists, plans and worklists growable pointer arrays; everything freed by hand. go: structs linked by pointers; a Constraint interface over *Stay, *Edit, *Equality and *Scale, which embed unary or binary; slices. ocaml: records with mutable fields linked directly; a constraint's kind a variant, dispatch by matching; constraint lists, plans and worklists immutable lists. rust: an arena: the planner owns a Vec of variables and a Vec of constraints, linked by index newtypes; a constraint's kind an enum, dispatch by match; bounds checks kept. haskell: records of strict IORefs linked directly, in IO; a constraint's kind a data type, dispatch by matching; constraint lists, plans and worklists immutable lists. python: classes with __slots__: Unary (Stay, Edit) and Binary (Equality, Scale), dispatch by methods; lists. node: classes: Constraint, Unary (Stay, Edit) and Binary (Equality, Scale), dispatch by methods; arrays. java: an abstract Constraint, Unary (Stay, Edit) and Binary (Equality, Scale), dispatch by virtual methods; ArrayLists. koka: global reference cells linked directly; a constraint's kind a type of four constructors, dispatch by matching; constraint lists, plans and worklists immutable lists; reference counts do not free cycles, so each test empties its variables' links at its end. swift: classes: Constraint, Unary (Stay, Edit) and Binary (Equality, Scale), dispatch by overridden methods; arrays; reference counts do not free cycles, so each test empties its variables' links at its end. racket: #:authentic structs with mutable fields and struct subtypes for the constraint kinds, dispatch by their predicates; fixnum operations; constraint lists, plans and worklists immutable lists. erlang: immutable: maps from number to variable record, value and direction, threaded through in a world record; a constraint a tagged tuple, dispatch by function clauses; plans and worklists lists.",
+  "impls": {
+    "heff-c": {
+      "build": "mkdir -p build && rm -rf build/heff-c.c && ${HEFF:-$HOME/.heff/bin/heff} compile heff/main.hf build/heff-c.c/ --name main --backend=c >/dev/null && zig cc -O2 -w build/heff-c.c/*.c -o build/heff-c -lm",
+      "run": "./build/heff-c",
+      "note": "pure: the planner a constructor of seven arrays indexed by variable or constraint number (values, constraint lists, determining constraints, marks, walkabout strengths, stay flags, directions) and the last mark, threaded through and, held once, set in place; a constraint a data type of four tags holding its number, strength and variables, dispatch by matching; plans and worklists cons lists."
+    },
+    "c": {
+      "build": "mkdir -p build && zig cc -O2 -ffp-contract=off c/main.c -o build/c",
+      "run": "./build/c",
+      "note": "structs linked by pointers; dispatch by a switch on the constraint's kind; constraint lists, plans and worklists growable pointer arrays; everything freed by hand."
+    },
+    "go": {
+      "build": "mkdir -p build && go build -o build/go go/main.go",
+      "run": "./build/go",
+      "note": "structs linked by pointers; a Constraint interface over *Stay, *Edit, *Equality and *Scale, which embed unary or binary; slices."
+    },
+    "ocaml": {
+      "build": "mkdir -p build/ml && cp ocaml/main.ml build/ml/main.ml && ocamlopt build/ml/main.ml -o build/ocaml",
+      "run": "./build/ocaml",
+      "note": "records with mutable fields linked directly; a constraint's kind a variant, dispatch by matching; constraint lists, plans and worklists immutable lists."
+    },
+    "rust": {
+      "build": "mkdir -p build && rustc --edition 2024 -C opt-level=3 rust/main.rs -o build/rust",
+      "run": "./build/rust",
+      "note": "an arena: the planner owns a Vec of variables and a Vec of constraints, linked by index newtypes; a constraint's kind an enum, dispatch by match; bounds checks kept."
+    },
+    "haskell": {
+      "build": "mkdir -p build/hs && ghc -O2 -v0 -outputdir build/hs haskell/Main.hs -o build/haskell",
+      "run": "./build/haskell",
+      "note": "records of strict IORefs linked directly, in IO; a constraint's kind a data type, dispatch by matching; constraint lists, plans and worklists immutable lists."
+    },
+    "python": {
+      "run": "python3 python/main.py",
+      "note": "classes with __slots__: Unary (Stay, Edit) and Binary (Equality, Scale), dispatch by methods; lists."
+    },
+    "node": {
+      "run": "node node/main.mjs",
+      "note": "classes: Constraint, Unary (Stay, Edit) and Binary (Equality, Scale), dispatch by methods; arrays."
+    },
+    "java": {
+      "build": "mkdir -p build/java && javac -d build/java java/Main.java",
+      "run": "java -cp build/java Main",
+      "note": "an abstract Constraint, Unary (Stay, Edit) and Binary (Equality, Scale), dispatch by virtual methods; ArrayLists."
+    },
+    "koka": {
+      "build": "mkdir -p build && koka -O2 --builddir=build/koka-out -o build/koka koka/main.kk >/dev/null && chmod +x build/koka",
+      "run": "./build/koka",
+      "note": "global reference cells linked directly; a constraint's kind a type of four constructors, dispatch by matching; constraint lists, plans and worklists immutable lists; reference counts do not free cycles, so each test empties its variables' links at its end."
+    },
+    "swift": {
+      "build": "mkdir -p build && swiftc -O swift/main.swift -o build/swift",
+      "run": "./build/swift",
+      "note": "classes: Constraint, Unary (Stay, Edit) and Binary (Equality, Scale), dispatch by overridden methods; arrays; reference counts do not free cycles, so each test empties its variables' links at its end."
+    },
+    "racket": {
+      "build": "raco make racket/main.rkt",
+      "run": "racket racket/main.rkt",
+      "note": "#:authentic structs with mutable fields and struct subtypes for the constraint kinds, dispatch by their predicates; fixnum operations; constraint lists, plans and worklists immutable lists."
+    },
+    "erlang": {
+      "build": "mkdir -p build/erl && erlc -o build/erl erlang/main.erl",
+      "run": "erl -noshell -pa build/erl -run main main",
+      "note": "immutable: maps from number to variable record, value and direction, threaded through in a world record; a constraint a tagged tuple, dispatch by function clauses; plans and worklists lists."
+    }
+  }
+}

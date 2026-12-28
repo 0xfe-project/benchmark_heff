@@ -1,0 +1,7 @@
+{
+  "racket": {
+    "build": "raco make racket/main.rkt",
+    "run": "racket racket/main.rkt 18091",
+    "note": "web-server/web-server's serve, one dispatcher; the JSON by the json library."
+  }
+}
