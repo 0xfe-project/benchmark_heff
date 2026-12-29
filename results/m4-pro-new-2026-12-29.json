@@ -1,0 +1,867 @@
+{
+  "meta": {
+    "started": "2026-12-29T14:43:56.961Z",
+    "load_start": "4.60 4.66 5.84",
+    "heff_id": {
+      "sha256": "52aedd83ee7d8649",
+      "version": "0.9.0",
+      "commit": null,
+      "built": null
+    },
+    "workloads": {
+      "commit": "333ab609f0587d2466ed4ed5e5c73e5a95544d7c",
+      "dirty": false
+    },
+    "machine": {
+      "cpu": "Apple M4 Pro",
+      "ncpu": 14,
+      "mem": 51539607552,
+      "system": "macOS 27.0.1",
+      "pinned": false
+    },
+    "label": "2026-12-29-new",
+    "full": false,
+    "toolchains": "zig 0.17.1, rustc 1.95.0-nightly (474276961 2026-01-26), Go 1.27.5, OCaml 5.5.0, Koka 3.2.2, Swift 6.4.4, Java 24, Node 26.15.1, Racket 9.3, Erlang/OTP 27, GHC 9.10.3, Python 3.13.1",
+    "programs": {
+      "deltablue": "5dc9184ec9a6",
+      "richards": "ec2f38d640a9",
+      "http_server": "5406b1cba5a9",
+      "tcp_echo": "30923e2c0a6a"
+    },
+    "cap_secs": 20,
+    "timeout_secs": 600,
+    "finished": "2026-12-29T14:50:22.653Z",
+    "load_end": "1.98 2.53 4.32",
+    "note": "Haskell was measured right after the others, its compiler not having been in PATH."
+  },
+  "results": [
+    {
+      "bench": "deltablue",
+      "impl": "ocaml",
+      "wall_median": 0.822,
+      "cpu_median": 0.82,
+      "rss_median": 4882432,
+      "walls": [
+        0.815,
+        0.822,
+        0.822
+      ],
+      "cpus": [
+        0.813,
+        0.821,
+        0.82
+      ],
+      "rsss": [
+        4882432,
+        4882432,
+        4882432
+      ],
+      "warmup_wall": 1.097,
+      "status": "PASS"
+    },
+    {
+      "bench": "deltablue",
+      "impl": "koka",
+      "wall_median": 3.901,
+      "cpu_median": 3.899,
+      "rss_median": 3473408,
+      "walls": [
+        3.897,
+        3.92,
+        3.901
+      ],
+      "cpus": [
+        3.895,
+        3.918,
+        3.899
+      ],
+      "rsss": [
+        3473408,
+        3473408,
+        3473408
+      ],
+      "warmup_wall": 4.152,
+      "status": "PASS"
+    },
+    {
+      "bench": "deltablue",
+      "impl": "swift",
+      "wall_median": 3.183,
+      "cpu_median": 3.181,
+      "rss_median": 2752512,
+      "walls": [
+        3.199,
+        3.183,
+        3.157
+      ],
+      "cpus": [
+        3.197,
+        3.181,
+        3.155
+      ],
+      "rsss": [
+        2670592,
+        2752512,
+        2768896
+      ],
+      "warmup_wall": 3.47,
+      "status": "PASS"
+    },
+    {
+      "bench": "deltablue",
+      "impl": "java",
+      "wall_median": 0.694,
+      "cpu_median": 0.85,
+      "rss_median": 443514880,
+      "walls": [
+        0.693,
+        0.697,
+        0.694
+      ],
+      "cpus": [
+        0.835,
+        0.85,
+        0.852
+      ],
+      "rsss": [
+        446201856,
+        443072512,
+        443514880
+      ],
+      "warmup_wall": 0.698,
+      "status": "PASS"
+    },
+    {
+      "bench": "deltablue",
+      "impl": "node",
+      "wall_median": 0.559,
+      "cpu_median": 0.595,
+      "rss_median": 71352320,
+      "walls": [
+        0.559,
+        0.561,
+        0.557
+      ],
+      "cpus": [
+        0.595,
+        0.597,
+        0.593
+      ],
+      "rsss": [
+        70828032,
+        71450624,
+        71352320
+      ],
+      "warmup_wall": 0.625,
+      "status": "PASS"
+    },
+    {
+      "bench": "deltablue",
+      "impl": "racket",
+      "wall_median": 1.605,
+      "cpu_median": 1.532,
+      "rss_median": 84262912,
+      "walls": [
+        1.605,
+        1.606,
+        1.601
+      ],
+      "cpus": [
+        1.532,
+        1.533,
+        1.527
+      ],
+      "rsss": [
+        84262912,
+        84262912,
+        84262912
+      ],
+      "warmup_wall": 1.598,
+      "status": "PASS"
+    },
+    {
+      "bench": "deltablue",
+      "impl": "erlang",
+      "wall_median": 18.933,
+      "cpu_median": 19.241,
+      "rss_median": 104923136,
+      "walls": [
+        18.524,
+        19.014,
+        18.933
+      ],
+      "cpus": [
+        18.861,
+        19.356,
+        19.241
+      ],
+      "rsss": [
+        108756992,
+        104923136,
+        103989248
+      ],
+      "warmup_wall": 18.656,
+      "status": "PASS"
+    },
+    {
+      "bench": "deltablue",
+      "impl": "haskell",
+      "wall_median": 1.141,
+      "cpu_median": 1.134,
+      "rss_median": 11632640,
+      "walls": [
+        1.141,
+        1.145,
+        1.139
+      ],
+      "cpus": [
+        1.134,
+        1.135,
+        1.124
+      ],
+      "rsss": [
+        11632640,
+        11632640,
+        11632640
+      ],
+      "warmup_wall": 1.159,
+      "status": "PASS"
+    },
+    {
+      "bench": "deltablue",
+      "impl": "python",
+      "wall_median": 10.996,
+      "cpu_median": 10.994,
+      "rss_median": 29655040,
+      "walls": [
+        10.987,
+        10.996,
+        11.077
+      ],
+      "cpus": [
+        10.985,
+        10.994,
+        11.074
+      ],
+      "rsss": [
+        29589504,
+        29655040,
+        29786112
+      ],
+      "warmup_wall": 10.931,
+      "status": "PASS"
+    },
+    {
+      "bench": "richards",
+      "impl": "ocaml",
+      "wall_median": 0.564,
+      "cpu_median": 0.562,
+      "rss_median": 5799936,
+      "walls": [
+        0.578,
+        0.564,
+        0.564
+      ],
+      "cpus": [
+        0.576,
+        0.562,
+        0.562
+      ],
+      "rsss": [
+        5799936,
+        5799936,
+        5799936
+      ],
+      "warmup_wall": 0.878,
+      "status": "PASS"
+    },
+    {
+      "bench": "richards",
+      "impl": "koka",
+      "wall_median": 2.967,
+      "cpu_median": 2.965,
+      "rss_median": 2670592,
+      "walls": [
+        2.939,
+        2.971,
+        2.967
+      ],
+      "cpus": [
+        2.937,
+        2.969,
+        2.965
+      ],
+      "rsss": [
+        2670592,
+        2670592,
+        2670592
+      ],
+      "warmup_wall": 3.199,
+      "status": "PASS"
+    },
+    {
+      "bench": "richards",
+      "impl": "swift",
+      "wall_median": 3.788,
+      "cpu_median": 3.785,
+      "rss_median": 2244608,
+      "walls": [
+        3.795,
+        3.781,
+        3.788
+      ],
+      "cpus": [
+        3.793,
+        3.779,
+        3.785
+      ],
+      "rsss": [
+        2244608,
+        2228224,
+        2244608
+      ],
+      "warmup_wall": 4.051,
+      "status": "PASS"
+    },
+    {
+      "bench": "richards",
+      "impl": "java",
+      "wall_median": 0.398,
+      "cpu_median": 0.407,
+      "rss_median": 45826048,
+      "walls": [
+        0.404,
+        0.398,
+        0.395
+      ],
+      "cpus": [
+        0.407,
+        0.407,
+        0.404
+      ],
+      "rsss": [
+        45826048,
+        45809664,
+        45875200
+      ],
+      "warmup_wall": 0.4,
+      "status": "PASS"
+    },
+    {
+      "bench": "richards",
+      "impl": "node",
+      "wall_median": 0.53,
+      "cpu_median": 0.545,
+      "rss_median": 49430528,
+      "walls": [
+        0.53,
+        0.532,
+        0.529
+      ],
+      "cpus": [
+        0.545,
+        0.548,
+        0.545
+      ],
+      "rsss": [
+        49430528,
+        49545216,
+        49430528
+      ],
+      "warmup_wall": 0.533,
+      "status": "PASS"
+    },
+    {
+      "bench": "richards",
+      "impl": "racket",
+      "wall_median": 1.926,
+      "cpu_median": 1.881,
+      "rss_median": 103284736,
+      "walls": [
+        1.926,
+        1.933,
+        1.925
+      ],
+      "cpus": [
+        1.881,
+        1.888,
+        1.88
+      ],
+      "rsss": [
+        103399424,
+        103284736,
+        103251968
+      ],
+      "warmup_wall": 1.926,
+      "status": "PASS"
+    },
+    {
+      "bench": "richards",
+      "impl": "erlang",
+      "wall_median": 2.4,
+      "cpu_median": 2.589,
+      "rss_median": 86900736,
+      "walls": [
+        2.4,
+        2.374,
+        2.624
+      ],
+      "cpus": [
+        2.549,
+        2.589,
+        2.628
+      ],
+      "rsss": [
+        86900736,
+        87064576,
+        86573056
+      ],
+      "warmup_wall": 2.395,
+      "status": "PASS"
+    },
+    {
+      "bench": "richards",
+      "impl": "haskell",
+      "wall_median": 2.4,
+      "cpu_median": 2.384,
+      "rss_median": 11550720,
+      "walls": [
+        2.406,
+        2.399,
+        2.4
+      ],
+      "cpus": [
+        2.389,
+        2.384,
+        2.384
+      ],
+      "rsss": [
+        11550720,
+        11550720,
+        11550720
+      ],
+      "warmup_wall": 2.41,
+      "status": "PASS"
+    },
+    {
+      "bench": "richards",
+      "impl": "python",
+      "wall_median": 12.616,
+      "cpu_median": 12.613,
+      "rss_median": 21446656,
+      "walls": [
+        12.634,
+        12.616,
+        12.574
+      ],
+      "cpus": [
+        12.631,
+        12.613,
+        12.571
+      ],
+      "rsss": [
+        21561344,
+        21413888,
+        21446656
+      ],
+      "warmup_wall": 12.737,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_server",
+      "impl": "ocaml",
+      "wall_median": 1.069,
+      "cpu_median": 0.38,
+      "rss_median": 5390336,
+      "walls": [
+        1.069,
+        1.068,
+        1.073
+      ],
+      "cpus": [
+        0.38,
+        0.38,
+        0.383
+      ],
+      "rsss": [
+        5390336,
+        5390336,
+        5390336
+      ],
+      "warmup_wall": 1.386,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_server",
+      "impl": "koka",
+      "status": "SKIP",
+      "why": "Koka has no networking: no sockets and no HTTP in its standard library."
+    },
+    {
+      "bench": "http_server",
+      "impl": "swift",
+      "wall_median": 1.227,
+      "cpu_median": 0.482,
+      "rss_median": 2473984,
+      "walls": [
+        1.227,
+        1.227,
+        1.212
+      ],
+      "cpus": [
+        0.486,
+        0.482,
+        0.48
+      ],
+      "rsss": [
+        2473984,
+        2473984,
+        2490368
+      ],
+      "warmup_wall": 1.5,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_server",
+      "impl": "java",
+      "wall_median": 2.539,
+      "cpu_median": 2.113,
+      "rss_median": 470007808,
+      "walls": [
+        2.539,
+        2.539,
+        2.52
+      ],
+      "cpus": [
+        2.141,
+        2.086,
+        2.113
+      ],
+      "rsss": [
+        470007808,
+        468877312,
+        472481792
+      ],
+      "warmup_wall": 2.552,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_server",
+      "impl": "node",
+      "wall_median": 1.27,
+      "cpu_median": 0.753,
+      "rss_median": 73564160,
+      "walls": [
+        1.277,
+        1.26,
+        1.27
+      ],
+      "cpus": [
+        0.755,
+        0.739,
+        0.753
+      ],
+      "rsss": [
+        73564160,
+        73252864,
+        73629696
+      ],
+      "warmup_wall": 1.304,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_server",
+      "impl": "racket",
+      "wall_median": 3.507,
+      "cpu_median": 2.416,
+      "rss_median": 182730752,
+      "walls": [
+        3.518,
+        3.507,
+        3.491
+      ],
+      "cpus": [
+        2.419,
+        2.416,
+        2.404
+      ],
+      "rsss": [
+        181878784,
+        183336960,
+        182730752
+      ],
+      "warmup_wall": 3.585,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_server",
+      "impl": "erlang",
+      "wall_median": 1.726,
+      "cpu_median": 1.81,
+      "rss_median": 86540288,
+      "walls": [
+        1.725,
+        1.729,
+        1.726
+      ],
+      "cpus": [
+        1.799,
+        1.812,
+        1.81
+      ],
+      "rsss": [
+        85671936,
+        87490560,
+        86540288
+      ],
+      "warmup_wall": 1.765,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_server",
+      "impl": "haskell",
+      "wall_median": 1.115,
+      "cpu_median": 0.45,
+      "rss_median": 18087936,
+      "walls": [
+        1.118,
+        1.114,
+        1.115
+      ],
+      "cpus": [
+        0.45,
+        0.453,
+        0.449
+      ],
+      "rsss": [
+        18087936,
+        18087936,
+        18087936
+      ],
+      "warmup_wall": 1.154,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_server",
+      "impl": "python",
+      "wall_median": 2.47,
+      "cpu_median": 1.674,
+      "rss_median": 26181632,
+      "walls": [
+        2.458,
+        2.478,
+        2.47
+      ],
+      "cpus": [
+        1.667,
+        1.681,
+        1.674
+      ],
+      "rsss": [
+        26230784,
+        26181632,
+        26181632
+      ],
+      "warmup_wall": 2.471,
+      "status": "PASS"
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "ocaml",
+      "wall_median": 1.496,
+      "cpu_median": 0.436,
+      "rss_median": 3031040,
+      "walls": [
+        1.496,
+        1.496,
+        1.491
+      ],
+      "cpus": [
+        0.435,
+        0.437,
+        0.436
+      ],
+      "rsss": [
+        3031040,
+        3031040,
+        3031040
+      ],
+      "warmup_wall": 1.783,
+      "status": "PASS"
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "koka",
+      "status": "SKIP",
+      "why": "Koka has no networking: no sockets and no HTTP in its standard library."
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "swift",
+      "wall_median": 1.472,
+      "cpu_median": 0.422,
+      "rss_median": 2080768,
+      "walls": [
+        1.479,
+        1.467,
+        1.472
+      ],
+      "cpus": [
+        0.425,
+        0.422,
+        0.421
+      ],
+      "rsss": [
+        2080768,
+        2080768,
+        2064384
+      ],
+      "warmup_wall": 1.707,
+      "status": "PASS"
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "java",
+      "wall_median": 1.571,
+      "cpu_median": 0.566,
+      "rss_median": 51331072,
+      "walls": [
+        1.567,
+        1.571,
+        1.575
+      ],
+      "cpus": [
+        0.564,
+        0.566,
+        0.576
+      ],
+      "rsss": [
+        51118080,
+        51331072,
+        54296576
+      ],
+      "warmup_wall": 1.584,
+      "status": "PASS"
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "node",
+      "wall_median": 1.651,
+      "cpu_median": 0.672,
+      "rss_median": 53166080,
+      "walls": [
+        1.629,
+        1.651,
+        1.655
+      ],
+      "cpus": [
+        0.668,
+        0.672,
+        0.673
+      ],
+      "rsss": [
+        53166080,
+        53166080,
+        52985856
+      ],
+      "warmup_wall": 1.644,
+      "status": "PASS"
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "racket",
+      "wall_median": 3.218,
+      "cpu_median": 1.121,
+      "rss_median": 84262912,
+      "walls": [
+        3.233,
+        3.207,
+        3.218
+      ],
+      "cpus": [
+        1.133,
+        1.111,
+        1.121
+      ],
+      "rsss": [
+        84262912,
+        84475904,
+        84246528
+      ],
+      "warmup_wall": 3.22,
+      "status": "PASS"
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "erlang",
+      "wall_median": 1.947,
+      "cpu_median": 2.113,
+      "rss_median": 86343680,
+      "walls": [
+        1.963,
+        1.945,
+        1.947
+      ],
+      "cpus": [
+        2.113,
+        2.107,
+        2.123
+      ],
+      "rsss": [
+        86196224,
+        86802432,
+        86343680
+      ],
+      "warmup_wall": 1.994,
+      "status": "PASS"
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "haskell",
+      "wall_median": 1.547,
+      "cpu_median": 0.522,
+      "rss_median": 12746752,
+      "walls": [
+        1.546,
+        1.547,
+        1.555
+      ],
+      "cpus": [
+        0.522,
+        0.522,
+        0.523
+      ],
+      "rsss": [
+        12746752,
+        12746752,
+        12746752
+      ],
+      "warmup_wall": 1.598,
+      "status": "PASS"
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "python",
+      "wall_median": 1.557,
+      "cpu_median": 0.509,
+      "rss_median": 21561344,
+      "walls": [
+        1.558,
+        1.554,
+        1.557
+      ],
+      "cpus": [
+        0.508,
+        0.509,
+        0.509
+      ],
+      "rsss": [
+        21561344,
+        21544960,
+        21643264
+      ],
+      "warmup_wall": 1.558,
+      "status": "PASS"
+    }
+  ]
+}

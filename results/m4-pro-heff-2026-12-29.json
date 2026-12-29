@@ -1,0 +1,7562 @@
+{
+  "meta": {
+    "started": "2026-12-29T14:28:18.220Z",
+    "load_start": "2.92 12.02 9.68",
+    "heff_id": {
+      "sha256": "52aedd83ee7d8649",
+      "version": "0.9.0",
+      "commit": "3bf9a4430a46323c6836d1c1ffc4a73bcddd0f09",
+      "built": null
+    },
+    "workloads": {
+      "commit": "333ab609f0587d2466ed4ed5e5c73e5a95544d7c",
+      "dirty": false
+    },
+    "machine": {
+      "cpu": "Apple M4 Pro",
+      "ncpu": 14,
+      "mem": 51539607552,
+      "system": "macOS 27.0.1",
+      "pinned": false
+    },
+    "label": "2026-12-29",
+    "full": true,
+    "toolchains": "zig 0.17.1, rustc 1.95.0-nightly (474276961 2026-01-26), Go 1.27.5, OCaml 5.5.0, Koka 3.2.2, Swift 6.4.4, Java 24, Node 26.15.1, Racket 9.3, Erlang/OTP 27, Python 3.13.1",
+    "programs": {
+      "ackermann": "628277be9755",
+      "edit_distance": "a703e1314b3f",
+      "fannkuch": "70bcaa4cc4a2",
+      "fib": "cfbc346f2a00",
+      "int-int64-mixed": "e62bd0bbe73f",
+      "int64-bits": "4c895bee189f",
+      "int64-mix": "db6779cd1697",
+      "mandelbrot": "a2b49c60188d",
+      "mandelbrot-f32": "9e7d237cbf7a",
+      "matmul": "250d0033d988",
+      "nbody": "afa6afb25bf8",
+      "primes": "b5d013c25470",
+      "queens": "8bcb3806bdcb",
+      "spectral_norm": "e6f874b25580",
+      "startup": "ac07f4588104",
+      "base64_sha256": "3bab70d2d056",
+      "bigrams": "dc6fe2a3fa7f",
+      "binary_trees": "e57dc5b48f12",
+      "cfold": "41e799140d90",
+      "closures": "db9eda4abe77",
+      "components": "73991aef5d10",
+      "csv": "9c474fdd61b7",
+      "deltablue": "5dc9184ec9a6",
+      "dynarray": "ea6fc5bd0b96",
+      "exn_loop": "0e19ccbea0be",
+      "fasta_revcomp": "538bf9a46cb5",
+      "generator": "cedb5be9a788",
+      "graph": "84ab13ca0a99",
+      "graphemes": "40bba800aef6",
+      "handler_sieve": "1f1217f9850b",
+      "handler_stack": "731f2d466770",
+      "hashmap_int": "efe56d3cd1a4",
+      "int64_tree": "4a76b85837cd",
+      "interp": "cee821fbee64",
+      "json": "d907a48ff5fc",
+      "knucleotide": "6a9eccfccd46",
+      "list_pipeline": "2773888ef6db",
+      "longlived": "decc4157c3ca",
+      "lru_cache": "edb0240fc88f",
+      "map_int": "d3276a8110bf",
+      "map_str": "91e65d1d37f7",
+      "nqueens_amb": "8f16d92573b3",
+      "numfmt": "69ea0b35a56a",
+      "opt_floats": "7de848d0f4f7",
+      "parsing_dollars": "6890d378adb1",
+      "particles": "7aa8d43dc41c",
+      "persistent_map": "6cd2c65404df",
+      "pidigits": "d76bf4dddb24",
+      "product_early": "9e33a93e6fdf",
+      "quicksort": "88d6be509b92",
+      "rbtree": "8b99d9ffd367",
+      "rbtree_ck": "1ac2fae324db",
+      "regex_redux": "05d329f7105b",
+      "resume_nontail": "490850bdf4b6",
+      "richards": "ec2f38d640a9",
+      "shapes": "a24ef6080c99",
+      "simplify": "2622c15bee1e",
+      "sort": "302fe4fb4c09",
+      "state_count": "d366cc168267",
+      "stats_stream": "b10a2245df1c",
+      "str_concat": "4b0d81a4ba81",
+      "str_runes": "4e5d4ebb78e5",
+      "str_words": "c2140182f100",
+      "tree_explore": "b657ba1e0f22",
+      "bigfile": "fb37204d9b3e",
+      "http_bulk": "66d98a6df79c",
+      "http_seq": "9353ba7c1fb5",
+      "http_server": "5406b1cba5a9",
+      "lines": "845e760ae968",
+      "pipe": "381668810e5d",
+      "smallfiles": "52c45ce77d66",
+      "tcp_echo": "30923e2c0a6a"
+    },
+    "cap_secs": 20,
+    "timeout_secs": 600,
+    "finished": "2026-12-29T14:43:56.925Z",
+    "load_end": "4.60 4.66 5.84",
+    "note": "richards, deltablue, tcp_echo and http_server were measured in every language on 2026-12-29."
+  },
+  "results": [
+    {
+      "bench": "ackermann",
+      "impl": "heff-c",
+      "wall_median": 0.13,
+      "cpu_median": 0.128,
+      "rss_median": 2293760,
+      "walls": [
+        0.131,
+        0.13,
+        0.129
+      ],
+      "cpus": [
+        0.129,
+        0.128,
+        0.128
+      ],
+      "rsss": [
+        2293760,
+        2293760,
+        2293760
+      ],
+      "warmup_wall": 0.396,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkAckermann/3_10": {
+          "bytes_per_op": 360,
+          "allocs_per_op": 10,
+          "ns_per_op": 151597292.0
+        }
+      }
+    },
+    {
+      "bench": "ackermann",
+      "impl": "c",
+      "wall_median": 0.115,
+      "cpu_median": 0.113,
+      "rss_median": 2031616,
+      "walls": [
+        0.115,
+        0.115,
+        0.114
+      ],
+      "cpus": [
+        0.113,
+        0.113,
+        0.113
+      ],
+      "rsss": [
+        2031616,
+        2031616,
+        2031616
+      ],
+      "warmup_wall": 0.38,
+      "status": "PASS"
+    },
+    {
+      "bench": "ackermann",
+      "impl": "rust",
+      "wall_median": 0.114,
+      "cpu_median": 0.113,
+      "rss_median": 2195456,
+      "walls": [
+        0.114,
+        0.114,
+        0.115
+      ],
+      "cpus": [
+        0.113,
+        0.112,
+        0.113
+      ],
+      "rsss": [
+        2195456,
+        2195456,
+        2195456
+      ],
+      "warmup_wall": 0.379,
+      "status": "PASS"
+    },
+    {
+      "bench": "ackermann",
+      "impl": "go",
+      "wall_median": 0.114,
+      "cpu_median": 0.113,
+      "rss_median": 5455872,
+      "walls": [
+        0.114,
+        0.115,
+        0.114
+      ],
+      "cpus": [
+        0.113,
+        0.113,
+        0.112
+      ],
+      "rsss": [
+        5455872,
+        5488640,
+        5423104
+      ],
+      "warmup_wall": 0.144,
+      "status": "PASS"
+    },
+    {
+      "bench": "edit_distance",
+      "impl": "heff-c",
+      "wall_median": 0.292,
+      "cpu_median": 0.291,
+      "rss_median": 2457600,
+      "walls": [
+        0.293,
+        0.292,
+        0.292
+      ],
+      "cpus": [
+        0.291,
+        0.291,
+        0.29
+      ],
+      "rsss": [
+        2457600,
+        2457600,
+        2457600
+      ],
+      "warmup_wall": 0.651,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkEdit_distance/15000": {
+          "bytes_per_op": 1540776,
+          "allocs_per_op": 30050,
+          "ns_per_op": 328463708.0
+        }
+      }
+    },
+    {
+      "bench": "edit_distance",
+      "impl": "c",
+      "wall_median": 0.173,
+      "cpu_median": 0.172,
+      "rss_median": 1966080,
+      "walls": [
+        0.174,
+        0.173,
+        0.173
+      ],
+      "cpus": [
+        0.172,
+        0.172,
+        0.172
+      ],
+      "rsss": [
+        1966080,
+        1966080,
+        1966080
+      ],
+      "warmup_wall": 0.444,
+      "status": "PASS"
+    },
+    {
+      "bench": "edit_distance",
+      "impl": "rust",
+      "wall_median": 0.211,
+      "cpu_median": 0.21,
+      "rss_median": 2293760,
+      "walls": [
+        0.298,
+        0.209,
+        0.211
+      ],
+      "cpus": [
+        0.296,
+        0.207,
+        0.21
+      ],
+      "rsss": [
+        2293760,
+        2293760,
+        2293760
+      ],
+      "warmup_wall": 0.546,
+      "status": "PASS"
+    },
+    {
+      "bench": "edit_distance",
+      "impl": "go",
+      "wall_median": 0.181,
+      "cpu_median": 0.18,
+      "rss_median": 4767744,
+      "walls": [
+        0.181,
+        0.181,
+        0.181
+      ],
+      "cpus": [
+        0.18,
+        0.18,
+        0.18
+      ],
+      "rsss": [
+        4767744,
+        4767744,
+        4751360
+      ],
+      "warmup_wall": 0.216,
+      "status": "PASS"
+    },
+    {
+      "bench": "fannkuch",
+      "impl": "heff-c",
+      "wall_median": 0.387,
+      "cpu_median": 0.385,
+      "rss_median": 1949696,
+      "walls": [
+        0.387,
+        0.4,
+        0.384
+      ],
+      "cpus": [
+        0.385,
+        0.397,
+        0.383
+      ],
+      "rsss": [
+        1949696,
+        1966080,
+        1949696
+      ],
+      "warmup_wall": 0.667,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkFannkuch/10": {
+          "bytes_per_op": 313528912,
+          "allocs_per_op": 3265933,
+          "ns_per_op": 415028792.0
+        }
+      }
+    },
+    {
+      "bench": "fannkuch",
+      "impl": "c",
+      "wall_median": 0.131,
+      "cpu_median": 0.13,
+      "rss_median": 1818624,
+      "walls": [
+        0.132,
+        0.131,
+        0.13
+      ],
+      "cpus": [
+        0.13,
+        0.13,
+        0.129
+      ],
+      "rsss": [
+        1818624,
+        1818624,
+        1818624
+      ],
+      "warmup_wall": 0.393,
+      "status": "PASS"
+    },
+    {
+      "bench": "fannkuch",
+      "impl": "rust",
+      "wall_median": 0.146,
+      "cpu_median": 0.144,
+      "rss_median": 1966080,
+      "walls": [
+        0.146,
+        0.146,
+        0.145
+      ],
+      "cpus": [
+        0.144,
+        0.144,
+        0.144
+      ],
+      "rsss": [
+        1966080,
+        1966080,
+        1966080
+      ],
+      "warmup_wall": 0.413,
+      "status": "PASS"
+    },
+    {
+      "bench": "fannkuch",
+      "impl": "go",
+      "wall_median": 0.131,
+      "cpu_median": 0.13,
+      "rss_median": 4571136,
+      "walls": [
+        0.132,
+        0.131,
+        0.131
+      ],
+      "cpus": [
+        0.13,
+        0.13,
+        0.13
+      ],
+      "rsss": [
+        4571136,
+        4571136,
+        4489216
+      ],
+      "warmup_wall": 0.162,
+      "status": "PASS"
+    },
+    {
+      "bench": "fib",
+      "impl": "heff-c",
+      "wall_median": 0.252,
+      "cpu_median": 0.25,
+      "rss_median": 1900544,
+      "walls": [
+        0.253,
+        0.252,
+        0.252
+      ],
+      "cpus": [
+        0.252,
+        0.25,
+        0.25
+      ],
+      "rsss": [
+        1900544,
+        1900544,
+        1900544
+      ],
+      "warmup_wall": 0.521,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkFib/40": {
+          "bytes_per_op": 360,
+          "allocs_per_op": 10,
+          "ns_per_op": 252355250.0
+        }
+      }
+    },
+    {
+      "bench": "fib",
+      "impl": "c",
+      "wall_median": 0.176,
+      "cpu_median": 0.175,
+      "rss_median": 1818624,
+      "walls": [
+        0.173,
+        0.176,
+        0.182
+      ],
+      "cpus": [
+        0.171,
+        0.175,
+        0.181
+      ],
+      "rsss": [
+        1818624,
+        1818624,
+        1818624
+      ],
+      "warmup_wall": 0.441,
+      "status": "PASS"
+    },
+    {
+      "bench": "fib",
+      "impl": "rust",
+      "wall_median": 0.193,
+      "cpu_median": 0.191,
+      "rss_median": 1966080,
+      "walls": [
+        0.193,
+        0.191,
+        0.195
+      ],
+      "cpus": [
+        0.191,
+        0.189,
+        0.194
+      ],
+      "rsss": [
+        1966080,
+        1966080,
+        1966080
+      ],
+      "warmup_wall": 0.46,
+      "status": "PASS"
+    },
+    {
+      "bench": "fib",
+      "impl": "go",
+      "wall_median": 0.225,
+      "cpu_median": 0.224,
+      "rss_median": 4505600,
+      "walls": [
+        0.225,
+        0.222,
+        0.225
+      ],
+      "cpus": [
+        0.224,
+        0.221,
+        0.224
+      ],
+      "rsss": [
+        4505600,
+        4456448,
+        4554752
+      ],
+      "warmup_wall": 0.262,
+      "status": "PASS"
+    },
+    {
+      "bench": "int-int64-mixed",
+      "impl": "heff-c",
+      "wall_median": 0.22,
+      "cpu_median": 0.218,
+      "rss_median": 1933312,
+      "walls": [
+        0.219,
+        0.22,
+        0.22
+      ],
+      "cpus": [
+        0.218,
+        0.218,
+        0.218
+      ],
+      "rsss": [
+        1933312,
+        1933312,
+        1933312
+      ],
+      "warmup_wall": 0.485,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkInt-int64-mixed/200M": {
+          "bytes_per_op": 528,
+          "allocs_per_op": 13,
+          "ns_per_op": 323512000.0
+        }
+      }
+    },
+    {
+      "bench": "int-int64-mixed",
+      "impl": "c",
+      "wall_median": 0.212,
+      "cpu_median": 0.211,
+      "rss_median": 1802240,
+      "walls": [
+        0.212,
+        0.212,
+        0.212
+      ],
+      "cpus": [
+        0.211,
+        0.211,
+        0.211
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 0.475,
+      "status": "PASS"
+    },
+    {
+      "bench": "int-int64-mixed",
+      "impl": "rust",
+      "wall_median": 0.214,
+      "cpu_median": 0.212,
+      "rss_median": 1966080,
+      "walls": [
+        0.214,
+        0.214,
+        0.213
+      ],
+      "cpus": [
+        0.212,
+        0.212,
+        0.212
+      ],
+      "rsss": [
+        1966080,
+        1966080,
+        1966080
+      ],
+      "warmup_wall": 0.478,
+      "status": "PASS"
+    },
+    {
+      "bench": "int-int64-mixed",
+      "impl": "go",
+      "wall_median": 0.214,
+      "cpu_median": 0.213,
+      "rss_median": 4571136,
+      "walls": [
+        0.214,
+        0.214,
+        0.214
+      ],
+      "cpus": [
+        0.213,
+        0.213,
+        0.213
+      ],
+      "rsss": [
+        4571136,
+        4538368,
+        4571136
+      ],
+      "warmup_wall": 0.249,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-bits",
+      "impl": "heff-c",
+      "wall_median": 0.195,
+      "cpu_median": 0.194,
+      "rss_median": 1933312,
+      "walls": [
+        0.195,
+        0.195,
+        0.196
+      ],
+      "cpus": [
+        0.193,
+        0.194,
+        0.194
+      ],
+      "rsss": [
+        1933312,
+        1933312,
+        1933312
+      ],
+      "warmup_wall": 0.459,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkInt64-bits/125M": {
+          "bytes_per_op": 576,
+          "allocs_per_op": 15,
+          "ns_per_op": 214761125.0
+        }
+      }
+    },
+    {
+      "bench": "int64-bits",
+      "impl": "c",
+      "wall_median": 0.195,
+      "cpu_median": 0.193,
+      "rss_median": 1802240,
+      "walls": [
+        0.195,
+        0.194,
+        0.195
+      ],
+      "cpus": [
+        0.193,
+        0.193,
+        0.193
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 0.452,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-bits",
+      "impl": "rust",
+      "wall_median": 0.192,
+      "cpu_median": 0.191,
+      "rss_median": 1949696,
+      "walls": [
+        0.193,
+        0.192,
+        0.192
+      ],
+      "cpus": [
+        0.192,
+        0.19,
+        0.191
+      ],
+      "rsss": [
+        1949696,
+        1949696,
+        1949696
+      ],
+      "warmup_wall": 0.455,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-bits",
+      "impl": "go",
+      "wall_median": 0.295,
+      "cpu_median": 0.294,
+      "rss_median": 4554752,
+      "walls": [
+        0.296,
+        0.295,
+        0.295
+      ],
+      "cpus": [
+        0.294,
+        0.294,
+        0.293
+      ],
+      "rsss": [
+        4554752,
+        4489216,
+        4587520
+      ],
+      "warmup_wall": 0.326,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-mix",
+      "impl": "heff-c",
+      "wall_median": 0.186,
+      "cpu_median": 0.184,
+      "rss_median": 1867776,
+      "walls": [
+        0.186,
+        0.186,
+        0.185
+      ],
+      "cpus": [
+        0.184,
+        0.184,
+        0.184
+      ],
+      "rsss": [
+        1867776,
+        1867776,
+        1867776
+      ],
+      "warmup_wall": 0.45,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkInt64-mix/200M": {
+          "bytes_per_op": 360,
+          "allocs_per_op": 10,
+          "ns_per_op": 208976166.0
+        }
+      }
+    },
+    {
+      "bench": "int64-mix",
+      "impl": "c",
+      "wall_median": 0.19,
+      "cpu_median": 0.188,
+      "rss_median": 1818624,
+      "walls": [
+        0.19,
+        0.19,
+        0.19
+      ],
+      "cpus": [
+        0.189,
+        0.188,
+        0.188
+      ],
+      "rsss": [
+        1818624,
+        1818624,
+        1818624
+      ],
+      "warmup_wall": 0.452,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-mix",
+      "impl": "rust",
+      "wall_median": 0.187,
+      "cpu_median": 0.185,
+      "rss_median": 1949696,
+      "walls": [
+        0.187,
+        0.187,
+        0.186
+      ],
+      "cpus": [
+        0.185,
+        0.185,
+        0.184
+      ],
+      "rsss": [
+        1949696,
+        1949696,
+        1949696
+      ],
+      "warmup_wall": 0.458,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64-mix",
+      "impl": "go",
+      "wall_median": 0.207,
+      "cpu_median": 0.206,
+      "rss_median": 4571136,
+      "walls": [
+        0.207,
+        0.205,
+        0.208
+      ],
+      "cpus": [
+        0.206,
+        0.203,
+        0.206
+      ],
+      "rsss": [
+        4489216,
+        4571136,
+        4571136
+      ],
+      "warmup_wall": 0.241,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot",
+      "impl": "heff-c",
+      "wall_median": 0.405,
+      "cpu_median": 0.403,
+      "rss_median": 1916928,
+      "walls": [
+        0.405,
+        0.405,
+        0.405
+      ],
+      "cpus": [
+        0.403,
+        0.403,
+        0.403
+      ],
+      "rsss": [
+        1916928,
+        1916928,
+        1916928
+      ],
+      "warmup_wall": 0.681,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkMandelbrot/1600": {
+          "bytes_per_op": 163840360,
+          "allocs_per_op": 10240010,
+          "ns_per_op": 441869583.0
+        }
+      }
+    },
+    {
+      "bench": "mandelbrot",
+      "impl": "c",
+      "wall_median": 0.384,
+      "cpu_median": 0.382,
+      "rss_median": 1802240,
+      "walls": [
+        0.384,
+        0.386,
+        0.382
+      ],
+      "cpus": [
+        0.382,
+        0.384,
+        0.38
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 0.649,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot",
+      "impl": "rust",
+      "wall_median": 0.385,
+      "cpu_median": 0.384,
+      "rss_median": 1949696,
+      "walls": [
+        0.385,
+        0.388,
+        0.382
+      ],
+      "cpus": [
+        0.384,
+        0.386,
+        0.38
+      ],
+      "rsss": [
+        1949696,
+        1949696,
+        1949696
+      ],
+      "warmup_wall": 0.656,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot",
+      "impl": "go",
+      "wall_median": 0.39,
+      "cpu_median": 0.389,
+      "rss_median": 4587520,
+      "walls": [
+        0.389,
+        0.39,
+        0.394
+      ],
+      "cpus": [
+        0.387,
+        0.389,
+        0.392
+      ],
+      "rsss": [
+        4505600,
+        4620288,
+        4587520
+      ],
+      "warmup_wall": 0.43,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot-f32",
+      "impl": "heff-c",
+      "wall_median": 0.383,
+      "cpu_median": 0.381,
+      "rss_median": 1884160,
+      "walls": [
+        0.382,
+        0.383,
+        0.383
+      ],
+      "cpus": [
+        0.38,
+        0.381,
+        0.381
+      ],
+      "rsss": [
+        1884160,
+        1884160,
+        1884160
+      ],
+      "warmup_wall": 0.662,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkMandelbrot-f32/1600": {
+          "bytes_per_op": 360,
+          "allocs_per_op": 10,
+          "ns_per_op": 405982583.0
+        }
+      }
+    },
+    {
+      "bench": "mandelbrot-f32",
+      "impl": "c",
+      "wall_median": 0.383,
+      "cpu_median": 0.381,
+      "rss_median": 1818624,
+      "walls": [
+        0.383,
+        0.38,
+        0.384
+      ],
+      "cpus": [
+        0.381,
+        0.378,
+        0.383
+      ],
+      "rsss": [
+        1818624,
+        1818624,
+        1818624
+      ],
+      "warmup_wall": 0.655,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot-f32",
+      "impl": "rust",
+      "wall_median": 0.382,
+      "cpu_median": 0.38,
+      "rss_median": 1949696,
+      "walls": [
+        0.384,
+        0.38,
+        0.382
+      ],
+      "cpus": [
+        0.382,
+        0.378,
+        0.38
+      ],
+      "rsss": [
+        1949696,
+        1949696,
+        1949696
+      ],
+      "warmup_wall": 0.659,
+      "status": "PASS"
+    },
+    {
+      "bench": "mandelbrot-f32",
+      "impl": "go",
+      "wall_median": 0.387,
+      "cpu_median": 0.386,
+      "rss_median": 4489216,
+      "walls": [
+        0.389,
+        0.387,
+        0.386
+      ],
+      "cpus": [
+        0.388,
+        0.386,
+        0.385
+      ],
+      "rsss": [
+        4489216,
+        4489216,
+        4489216
+      ],
+      "warmup_wall": 0.423,
+      "status": "PASS"
+    },
+    {
+      "bench": "matmul",
+      "impl": "heff-c",
+      "wall_median": 0.134,
+      "cpu_median": 0.132,
+      "rss_median": 26001408,
+      "walls": [
+        0.134,
+        0.134,
+        0.134
+      ],
+      "cpus": [
+        0.132,
+        0.132,
+        0.132
+      ],
+      "rsss": [
+        26001408,
+        26001408,
+        26001408
+      ],
+      "warmup_wall": 0.399,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkMatmul/1000": {
+          "bytes_per_op": 24000448,
+          "allocs_per_op": 14,
+          "ns_per_op": 2113537667.0
+        }
+      }
+    },
+    {
+      "bench": "matmul",
+      "impl": "c",
+      "wall_median": 0.132,
+      "cpu_median": 0.13,
+      "rss_median": 25853952,
+      "walls": [
+        0.132,
+        0.132,
+        0.132
+      ],
+      "cpus": [
+        0.13,
+        0.13,
+        0.131
+      ],
+      "rsss": [
+        25853952,
+        25853952,
+        25853952
+      ],
+      "warmup_wall": 0.402,
+      "status": "PASS"
+    },
+    {
+      "bench": "matmul",
+      "impl": "rust",
+      "wall_median": 0.132,
+      "cpu_median": 0.13,
+      "rss_median": 26050560,
+      "walls": [
+        0.132,
+        0.132,
+        0.132
+      ],
+      "cpus": [
+        0.13,
+        0.13,
+        0.13
+      ],
+      "rsss": [
+        26050560,
+        26050560,
+        26050560
+      ],
+      "warmup_wall": 0.406,
+      "status": "PASS"
+    },
+    {
+      "bench": "matmul",
+      "impl": "go",
+      "wall_median": 0.266,
+      "cpu_median": 0.265,
+      "rss_median": 29589504,
+      "walls": [
+        0.267,
+        0.266,
+        0.266
+      ],
+      "cpus": [
+        0.265,
+        0.265,
+        0.265
+      ],
+      "rsss": [
+        29540352,
+        29622272,
+        29589504
+      ],
+      "warmup_wall": 0.301,
+      "status": "PASS"
+    },
+    {
+      "bench": "nbody",
+      "impl": "heff-c",
+      "wall_median": 0.626,
+      "cpu_median": 0.624,
+      "rss_median": 1933312,
+      "walls": [
+        0.627,
+        0.626,
+        0.626
+      ],
+      "cpus": [
+        0.625,
+        0.624,
+        0.624
+      ],
+      "rsss": [
+        1933312,
+        1916928,
+        1933312
+      ],
+      "warmup_wall": 0.897,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkNbody/10M": {
+          "bytes_per_op": 1512,
+          "allocs_per_op": 32,
+          "ns_per_op": 681854083.0
+        }
+      }
+    },
+    {
+      "bench": "nbody",
+      "impl": "c",
+      "wall_median": 0.321,
+      "cpu_median": 0.32,
+      "rss_median": 1802240,
+      "walls": [
+        0.321,
+        0.321,
+        0.322
+      ],
+      "cpus": [
+        0.319,
+        0.32,
+        0.32
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 0.587,
+      "status": "PASS"
+    },
+    {
+      "bench": "nbody",
+      "impl": "rust",
+      "wall_median": 0.217,
+      "cpu_median": 0.215,
+      "rss_median": 1982464,
+      "walls": [
+        0.218,
+        0.217,
+        0.217
+      ],
+      "cpus": [
+        0.216,
+        0.215,
+        0.215
+      ],
+      "rsss": [
+        1982464,
+        1982464,
+        1982464
+      ],
+      "warmup_wall": 0.481,
+      "status": "PASS"
+    },
+    {
+      "bench": "nbody",
+      "impl": "go",
+      "wall_median": 0.343,
+      "cpu_median": 0.342,
+      "rss_median": 4587520,
+      "walls": [
+        0.343,
+        0.343,
+        0.343
+      ],
+      "cpus": [
+        0.342,
+        0.342,
+        0.342
+      ],
+      "rsss": [
+        4587520,
+        4636672,
+        4587520
+      ],
+      "warmup_wall": 0.377,
+      "status": "PASS"
+    },
+    {
+      "bench": "primes",
+      "impl": "heff-c",
+      "wall_median": 0.015,
+      "cpu_median": 0.013,
+      "rss_median": 6930432,
+      "walls": [
+        0.02,
+        0.015,
+        0.015
+      ],
+      "cpus": [
+        0.018,
+        0.013,
+        0.013
+      ],
+      "rsss": [
+        6930432,
+        6930432,
+        6930432
+      ],
+      "warmup_wall": 0.239,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkPrimes/5M": {
+          "bytes_per_op": 5000376,
+          "allocs_per_op": 11,
+          "ns_per_op": 33427500.0
+        }
+      }
+    },
+    {
+      "bench": "primes",
+      "impl": "c",
+      "wall_median": 0.015,
+      "cpu_median": 0.012,
+      "rss_median": 6799360,
+      "walls": [
+        0.023,
+        0.015,
+        0.011
+      ],
+      "cpus": [
+        0.019,
+        0.012,
+        0.009
+      ],
+      "rsss": [
+        6799360,
+        6799360,
+        6799360
+      ],
+      "warmup_wall": 0.259,
+      "status": "PASS"
+    },
+    {
+      "bench": "primes",
+      "impl": "rust",
+      "wall_median": 0.016,
+      "cpu_median": 0.013,
+      "rss_median": 6979584,
+      "walls": [
+        0.024,
+        0.016,
+        0.012
+      ],
+      "cpus": [
+        0.02,
+        0.013,
+        0.01
+      ],
+      "rsss": [
+        6979584,
+        6979584,
+        6979584
+      ],
+      "warmup_wall": 0.253,
+      "status": "PASS"
+    },
+    {
+      "bench": "primes",
+      "impl": "go",
+      "wall_median": 0.012,
+      "cpu_median": 0.011,
+      "rss_median": 10256384,
+      "walls": [
+        0.012,
+        0.012,
+        0.012
+      ],
+      "cpus": [
+        0.011,
+        0.011,
+        0.011
+      ],
+      "rsss": [
+        10256384,
+        10289152,
+        10207232
+      ],
+      "warmup_wall": 0.052,
+      "status": "PASS"
+    },
+    {
+      "bench": "queens",
+      "impl": "heff-c",
+      "wall_median": 0.569,
+      "cpu_median": 0.567,
+      "rss_median": 1900544,
+      "walls": [
+        0.562,
+        0.569,
+        0.57
+      ],
+      "cpus": [
+        0.56,
+        0.567,
+        0.568
+      ],
+      "rsss": [
+        1916928,
+        1900544,
+        1900544
+      ],
+      "warmup_wall": 0.828,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkQueens/13": {
+          "bytes_per_op": 147238024,
+          "allocs_per_op": 4601187,
+          "ns_per_op": 697348750.0
+        }
+      }
+    },
+    {
+      "bench": "queens",
+      "impl": "c",
+      "wall_median": 0.38,
+      "cpu_median": 0.378,
+      "rss_median": 1802240,
+      "walls": [
+        0.38,
+        0.38,
+        0.378
+      ],
+      "cpus": [
+        0.378,
+        0.378,
+        0.377
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1785856
+      ],
+      "warmup_wall": 0.639,
+      "status": "PASS"
+    },
+    {
+      "bench": "queens",
+      "impl": "rust",
+      "wall_median": 0.376,
+      "cpu_median": 0.374,
+      "rss_median": 1966080,
+      "walls": [
+        0.376,
+        0.376,
+        0.375
+      ],
+      "cpus": [
+        0.374,
+        0.374,
+        0.373
+      ],
+      "rsss": [
+        1966080,
+        1966080,
+        1966080
+      ],
+      "warmup_wall": 0.642,
+      "status": "PASS"
+    },
+    {
+      "bench": "queens",
+      "impl": "go",
+      "wall_median": 0.41,
+      "cpu_median": 0.412,
+      "rss_median": 11501568,
+      "walls": [
+        0.41,
+        0.411,
+        0.41
+      ],
+      "cpus": [
+        0.411,
+        0.413,
+        0.412
+      ],
+      "rsss": [
+        11321344,
+        11747328,
+        11501568
+      ],
+      "warmup_wall": 0.446,
+      "status": "PASS"
+    },
+    {
+      "bench": "spectral_norm",
+      "impl": "heff-c",
+      "wall_median": 0.159,
+      "cpu_median": 0.158,
+      "rss_median": 1982464,
+      "walls": [
+        0.16,
+        0.159,
+        0.159
+      ],
+      "cpus": [
+        0.158,
+        0.158,
+        0.157
+      ],
+      "rsss": [
+        1982464,
+        1982464,
+        1982464
+      ],
+      "warmup_wall": 0.422,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkSpectral_norm/2500": {
+          "bytes_per_op": 2441032,
+          "allocs_per_op": 100052,
+          "ns_per_op": 181579500.0
+        }
+      }
+    },
+    {
+      "bench": "spectral_norm",
+      "impl": "c",
+      "wall_median": 0.159,
+      "cpu_median": 0.157,
+      "rss_median": 1851392,
+      "walls": [
+        0.16,
+        0.159,
+        0.159
+      ],
+      "cpus": [
+        0.158,
+        0.157,
+        0.157
+      ],
+      "rsss": [
+        1851392,
+        1851392,
+        1835008
+      ],
+      "warmup_wall": 0.421,
+      "status": "PASS"
+    },
+    {
+      "bench": "spectral_norm",
+      "impl": "rust",
+      "wall_median": 0.16,
+      "cpu_median": 0.158,
+      "rss_median": 2048000,
+      "walls": [
+        0.161,
+        0.16,
+        0.16
+      ],
+      "cpus": [
+        0.159,
+        0.158,
+        0.158
+      ],
+      "rsss": [
+        2048000,
+        2048000,
+        2048000
+      ],
+      "warmup_wall": 0.422,
+      "status": "PASS"
+    },
+    {
+      "bench": "spectral_norm",
+      "impl": "go",
+      "wall_median": 0.152,
+      "cpu_median": 0.151,
+      "rss_median": 4571136,
+      "walls": [
+        0.152,
+        0.152,
+        0.152
+      ],
+      "cpus": [
+        0.151,
+        0.151,
+        0.151
+      ],
+      "rsss": [
+        4669440,
+        4571136,
+        4571136
+      ],
+      "warmup_wall": 0.189,
+      "status": "PASS"
+    },
+    {
+      "bench": "startup",
+      "impl": "heff-c",
+      "wall_median": 0.011,
+      "cpu_median": 0.008,
+      "rss_median": 1818624,
+      "walls": [
+        0.024,
+        0.011,
+        0.008
+      ],
+      "cpus": [
+        0.018,
+        0.008,
+        0.006
+      ],
+      "rsss": [
+        1818624,
+        1818624,
+        1818624
+      ],
+      "warmup_wall": 0.232,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkStartup/hello": {
+          "bytes_per_op": 360,
+          "allocs_per_op": 10,
+          "ns_per_op": 2375.0
+        }
+      }
+    },
+    {
+      "bench": "startup",
+      "impl": "c",
+      "wall_median": 0.011,
+      "cpu_median": 0.008,
+      "rss_median": 1802240,
+      "walls": [
+        0.019,
+        0.011,
+        0.008
+      ],
+      "cpus": [
+        0.014,
+        0.008,
+        0.006
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 0.23,
+      "status": "PASS"
+    },
+    {
+      "bench": "startup",
+      "impl": "rust",
+      "wall_median": 0.013,
+      "cpu_median": 0.009,
+      "rss_median": 1949696,
+      "walls": [
+        0.021,
+        0.013,
+        0.009
+      ],
+      "cpus": [
+        0.015,
+        0.009,
+        0.006
+      ],
+      "rsss": [
+        1949696,
+        1949696,
+        1949696
+      ],
+      "warmup_wall": 0.235,
+      "status": "PASS"
+    },
+    {
+      "bench": "startup",
+      "impl": "go",
+      "wall_median": 0.005,
+      "cpu_median": 0.004,
+      "rss_median": 4538368,
+      "walls": [
+        0.005,
+        0.005,
+        0.005
+      ],
+      "cpus": [
+        0.004,
+        0.004,
+        0.004
+      ],
+      "rsss": [
+        4538368,
+        4521984,
+        4636672
+      ],
+      "warmup_wall": 0.044,
+      "status": "PASS"
+    },
+    {
+      "bench": "base64_sha256",
+      "impl": "heff-c",
+      "wall_median": 0.6,
+      "cpu_median": 0.597,
+      "rss_median": 115916800,
+      "walls": [
+        0.608,
+        0.595,
+        0.6
+      ],
+      "cpus": [
+        0.605,
+        0.592,
+        0.597
+      ],
+      "rsss": [
+        115916800,
+        115916800,
+        115900416
+      ],
+      "warmup_wall": 0.869,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkBase64_sha256/64KiB": {
+          "bytes_per_op": 2927696,
+          "allocs_per_op": 51797,
+          "ns_per_op": 5687875.0
+        }
+      }
+    },
+    {
+      "bench": "base64_sha256",
+      "impl": "c",
+      "wall_median": 0.207,
+      "cpu_median": 0.204,
+      "rss_median": 113704960,
+      "walls": [
+        0.207,
+        0.206,
+        0.207
+      ],
+      "cpus": [
+        0.204,
+        0.204,
+        0.204
+      ],
+      "rsss": [
+        113704960,
+        113704960,
+        113704960
+      ],
+      "warmup_wall": 0.472,
+      "status": "PASS"
+    },
+    {
+      "bench": "base64_sha256",
+      "impl": "rust",
+      "wall_median": 0.243,
+      "cpu_median": 0.241,
+      "rss_median": 113917952,
+      "walls": [
+        0.227,
+        0.25,
+        0.243
+      ],
+      "cpus": [
+        0.225,
+        0.248,
+        0.241
+      ],
+      "rsss": [
+        113917952,
+        113917952,
+        113917952
+      ],
+      "warmup_wall": 0.53,
+      "status": "PASS"
+    },
+    {
+      "bench": "base64_sha256",
+      "impl": "go",
+      "wall_median": 0.056,
+      "cpu_median": 0.055,
+      "rss_median": 117932032,
+      "walls": [
+        0.057,
+        0.056,
+        0.056
+      ],
+      "cpus": [
+        0.055,
+        0.055,
+        0.054
+      ],
+      "rsss": [
+        117932032,
+        117948416,
+        117899264
+      ],
+      "warmup_wall": 0.092,
+      "status": "PASS"
+    },
+    {
+      "bench": "bigrams",
+      "impl": "heff-c",
+      "wall_median": 1.078,
+      "cpu_median": 1.076,
+      "rss_median": 195035136,
+      "walls": [
+        1.074,
+        1.083,
+        1.078
+      ],
+      "cpus": [
+        1.072,
+        1.08,
+        1.076
+      ],
+      "rsss": [
+        195035136,
+        195002368,
+        195035136
+      ],
+      "warmup_wall": 1.35,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkBigrams/4MiB": {
+          "bytes_per_op": 192761872,
+          "allocs_per_op": 4459113,
+          "ns_per_op": 282900750.0
+        }
+      }
+    },
+    {
+      "bench": "bigrams",
+      "impl": "c",
+      "wall_median": 0.345,
+      "cpu_median": 0.343,
+      "rss_median": 133251072,
+      "walls": [
+        0.343,
+        0.345,
+        0.345
+      ],
+      "cpus": [
+        0.341,
+        0.343,
+        0.343
+      ],
+      "rsss": [
+        133251072,
+        133251072,
+        133251072
+      ],
+      "warmup_wall": 0.613,
+      "status": "PASS"
+    },
+    {
+      "bench": "bigrams",
+      "impl": "rust",
+      "wall_median": 0.549,
+      "cpu_median": 0.546,
+      "rss_median": 188416000,
+      "walls": [
+        0.549,
+        0.55,
+        0.547
+      ],
+      "cpus": [
+        0.546,
+        0.548,
+        0.544
+      ],
+      "rsss": [
+        188416000,
+        188416000,
+        188416000
+      ],
+      "warmup_wall": 0.825,
+      "status": "PASS"
+    },
+    {
+      "bench": "bigrams",
+      "impl": "go",
+      "wall_median": 0.491,
+      "cpu_median": 0.559,
+      "rss_median": 149815296,
+      "walls": [
+        0.491,
+        0.493,
+        0.482
+      ],
+      "cpus": [
+        0.559,
+        0.597,
+        0.553
+      ],
+      "rsss": [
+        149815296,
+        136495104,
+        150372352
+      ],
+      "warmup_wall": 0.519,
+      "status": "PASS"
+    },
+    {
+      "bench": "binary_trees",
+      "impl": "heff-c",
+      "wall_median": 0.493,
+      "cpu_median": 0.491,
+      "rss_median": 35717120,
+      "walls": [
+        0.493,
+        0.5,
+        0.49
+      ],
+      "cpus": [
+        0.491,
+        0.498,
+        0.488
+      ],
+      "rsss": [
+        35717120,
+        35717120,
+        35717120
+      ],
+      "warmup_wall": 0.753,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkBinary_trees/18": {
+          "bytes_per_op": 2186630952,
+          "allocs_per_op": 68332216,
+          "ns_per_op": 556111333.0
+        }
+      }
+    },
+    {
+      "bench": "binary_trees",
+      "impl": "c",
+      "wall_median": 0.677,
+      "cpu_median": 0.675,
+      "rss_median": 18677760,
+      "walls": [
+        0.664,
+        0.688,
+        0.677
+      ],
+      "cpus": [
+        0.662,
+        0.686,
+        0.675
+      ],
+      "rsss": [
+        18694144,
+        18677760,
+        18677760
+      ],
+      "warmup_wall": 0.975,
+      "status": "PASS"
+    },
+    {
+      "bench": "binary_trees",
+      "impl": "rust",
+      "wall_median": 0.818,
+      "cpu_median": 0.816,
+      "rss_median": 18874368,
+      "walls": [
+        0.828,
+        0.818,
+        0.787
+      ],
+      "cpus": [
+        0.826,
+        0.816,
+        0.785
+      ],
+      "rsss": [
+        18874368,
+        18874368,
+        18907136
+      ],
+      "warmup_wall": 1.077,
+      "status": "PASS"
+    },
+    {
+      "bench": "binary_trees",
+      "impl": "go",
+      "wall_median": 0.512,
+      "cpu_median": 1.344,
+      "rss_median": 42827776,
+      "walls": [
+        0.512,
+        0.511,
+        0.513
+      ],
+      "cpus": [
+        1.346,
+        1.337,
+        1.344
+      ],
+      "rsss": [
+        42467328,
+        43728896,
+        42827776
+      ],
+      "warmup_wall": 0.547,
+      "status": "PASS"
+    },
+    {
+      "bench": "cfold",
+      "impl": "heff-c",
+      "wall_median": 0.138,
+      "cpu_median": 0.135,
+      "rss_median": 273842176,
+      "walls": [
+        0.138,
+        0.138,
+        0.139
+      ],
+      "cpus": [
+        0.135,
+        0.135,
+        0.136
+      ],
+      "rsss": [
+        273842176,
+        273842176,
+        273842176
+      ],
+      "warmup_wall": 0.4,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkCfold/21": {
+          "bytes_per_op": 285059912,
+          "allocs_per_op": 9780338,
+          "ns_per_op": 161978000.0
+        }
+      }
+    },
+    {
+      "bench": "cfold",
+      "impl": "c",
+      "wall_median": 0.218,
+      "cpu_median": 0.215,
+      "rss_median": 304594944,
+      "walls": [
+        0.219,
+        0.214,
+        0.218
+      ],
+      "cpus": [
+        0.216,
+        0.212,
+        0.215
+      ],
+      "rsss": [
+        304627712,
+        304594944,
+        304594944
+      ],
+      "warmup_wall": 0.504,
+      "status": "PASS"
+    },
+    {
+      "bench": "cfold",
+      "impl": "rust",
+      "wall_median": 0.608,
+      "cpu_median": 0.605,
+      "rss_median": 702398464,
+      "walls": [
+        0.599,
+        0.613,
+        0.608
+      ],
+      "cpus": [
+        0.596,
+        0.61,
+        0.605
+      ],
+      "rsss": [
+        702398464,
+        702398464,
+        674398208
+      ],
+      "warmup_wall": 0.865,
+      "status": "PASS"
+    },
+    {
+      "bench": "cfold",
+      "impl": "go",
+      "wall_median": 0.564,
+      "cpu_median": 1.107,
+      "rss_median": 1296564224,
+      "walls": [
+        0.574,
+        0.556,
+        0.564
+      ],
+      "cpus": [
+        1.106,
+        1.107,
+        1.13
+      ],
+      "rsss": [
+        1296564224,
+        1323712512,
+        1285521408
+      ],
+      "warmup_wall": 0.642,
+      "status": "PASS"
+    },
+    {
+      "bench": "closures",
+      "impl": "heff-c",
+      "wall_median": 0.47,
+      "cpu_median": 0.469,
+      "rss_median": 2162688,
+      "walls": [
+        0.47,
+        0.471,
+        0.47
+      ],
+      "cpus": [
+        0.468,
+        0.469,
+        0.469
+      ],
+      "rsss": [
+        2162688,
+        2162688,
+        2162688
+      ],
+      "warmup_wall": 0.729,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkClosures/20000x1000": {
+          "bytes_per_op": 3040000392,
+          "allocs_per_op": 60000011,
+          "ns_per_op": 524131792.0
+        }
+      }
+    },
+    {
+      "bench": "closures",
+      "impl": "c",
+      "wall_median": 0.54,
+      "cpu_median": 0.538,
+      "rss_median": 1900544,
+      "walls": [
+        0.531,
+        0.555,
+        0.54
+      ],
+      "cpus": [
+        0.529,
+        0.553,
+        0.538
+      ],
+      "rsss": [
+        1900544,
+        1900544,
+        1900544
+      ],
+      "warmup_wall": 0.801,
+      "status": "PASS"
+    },
+    {
+      "bench": "closures",
+      "impl": "rust",
+      "wall_median": 0.751,
+      "cpu_median": 0.749,
+      "rss_median": 2129920,
+      "walls": [
+        0.74,
+        0.767,
+        0.751
+      ],
+      "cpus": [
+        0.738,
+        0.765,
+        0.749
+      ],
+      "rsss": [
+        2129920,
+        2113536,
+        2129920
+      ],
+      "warmup_wall": 1.005,
+      "status": "PASS"
+    },
+    {
+      "bench": "closures",
+      "impl": "go",
+      "wall_median": 0.456,
+      "cpu_median": 0.501,
+      "rss_median": 11665408,
+      "walls": [
+        0.456,
+        0.456,
+        0.458
+      ],
+      "cpus": [
+        0.501,
+        0.501,
+        0.504
+      ],
+      "rsss": [
+        11665408,
+        11649024,
+        11894784
+      ],
+      "warmup_wall": 0.494,
+      "status": "PASS"
+    },
+    {
+      "bench": "components",
+      "impl": "heff-c",
+      "wall_median": 0.394,
+      "cpu_median": 0.392,
+      "rss_median": 1966080,
+      "walls": [
+        0.393,
+        0.394,
+        0.401
+      ],
+      "cpus": [
+        0.392,
+        0.392,
+        0.399
+      ],
+      "rsss": [
+        1966080,
+        1966080,
+        1966080
+      ],
+      "warmup_wall": 0.656,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkComponents/1000x100k": {
+          "bytes_per_op": 75728,
+          "allocs_per_op": 2331,
+          "ns_per_op": 423923625.0
+        }
+      }
+    },
+    {
+      "bench": "components",
+      "impl": "c",
+      "wall_median": 0.251,
+      "cpu_median": 0.25,
+      "rss_median": 1916928,
+      "walls": [
+        0.252,
+        0.251,
+        0.251
+      ],
+      "cpus": [
+        0.25,
+        0.249,
+        0.25
+      ],
+      "rsss": [
+        1916928,
+        1916928,
+        1916928
+      ],
+      "warmup_wall": 0.513,
+      "status": "PASS"
+    },
+    {
+      "bench": "components",
+      "impl": "rust",
+      "wall_median": 0.246,
+      "cpu_median": 0.244,
+      "rss_median": 2129920,
+      "walls": [
+        0.247,
+        0.245,
+        0.246
+      ],
+      "cpus": [
+        0.245,
+        0.244,
+        0.244
+      ],
+      "rsss": [
+        2129920,
+        2113536,
+        2129920
+      ],
+      "warmup_wall": 0.514,
+      "status": "PASS"
+    },
+    {
+      "bench": "components",
+      "impl": "go",
+      "wall_median": 0.311,
+      "cpu_median": 0.31,
+      "rss_median": 4587520,
+      "walls": [
+        0.312,
+        0.311,
+        0.311
+      ],
+      "cpus": [
+        0.31,
+        0.31,
+        0.31
+      ],
+      "rsss": [
+        4685824,
+        4587520,
+        4587520
+      ],
+      "warmup_wall": 0.349,
+      "status": "PASS"
+    },
+    {
+      "bench": "csv",
+      "impl": "heff-c",
+      "wall_median": 0.17,
+      "cpu_median": 0.169,
+      "rss_median": 42909696,
+      "walls": [
+        0.172,
+        0.17,
+        0.168
+      ],
+      "cpus": [
+        0.169,
+        0.169,
+        0.166
+      ],
+      "rsss": [
+        42909696,
+        42909696,
+        42909696
+      ],
+      "warmup_wall": 0.434,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkCsv/20000_rows": {
+          "bytes_per_op": 20200352,
+          "allocs_per_op": 340674,
+          "ns_per_op": 12947292.0
+        }
+      }
+    },
+    {
+      "bench": "csv",
+      "impl": "c",
+      "wall_median": 0.107,
+      "cpu_median": 0.105,
+      "rss_median": 42565632,
+      "walls": [
+        0.107,
+        0.107,
+        0.106
+      ],
+      "cpus": [
+        0.105,
+        0.105,
+        0.104
+      ],
+      "rsss": [
+        42565632,
+        42565632,
+        42565632
+      ],
+      "warmup_wall": 0.371,
+      "status": "PASS"
+    },
+    {
+      "bench": "csv",
+      "impl": "rust",
+      "wall_median": 0.078,
+      "cpu_median": 0.076,
+      "rss_median": 42827776,
+      "walls": [
+        0.078,
+        0.078,
+        0.077
+      ],
+      "cpus": [
+        0.076,
+        0.077,
+        0.076
+      ],
+      "rsss": [
+        42827776,
+        42827776,
+        42827776
+      ],
+      "warmup_wall": 0.349,
+      "status": "PASS"
+    },
+    {
+      "bench": "csv",
+      "impl": "go",
+      "wall_median": 0.137,
+      "cpu_median": 0.137,
+      "rss_median": 10977280,
+      "walls": [
+        0.137,
+        0.137,
+        0.137
+      ],
+      "cpus": [
+        0.137,
+        0.137,
+        0.138
+      ],
+      "rsss": [
+        10977280,
+        10747904,
+        11124736
+      ],
+      "warmup_wall": 0.171,
+      "status": "PASS"
+    },
+    {
+      "bench": "deltablue",
+      "impl": "heff-c",
+      "wall_median": 1.078,
+      "cpu_median": 1.076,
+      "rss_median": 2834432,
+      "walls": [
+        1.118,
+        1.052,
+        1.078
+      ],
+      "cpus": [
+        1.116,
+        1.051,
+        1.076
+      ],
+      "rsss": [
+        2834432,
+        2932736,
+        2818048
+      ],
+      "warmup_wall": 1.339,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkDeltablue/chain-1000": {
+          "bytes_per_op": 788848,
+          "allocs_per_op": 20098,
+          "ns_per_op": 2227417.0
+        },
+        "BenchmarkDeltablue/projection-1000": {
+          "bytes_per_op": 1265144,
+          "allocs_per_op": 27145,
+          "ns_per_op": 1129916.0
+        }
+      }
+    },
+    {
+      "bench": "deltablue",
+      "impl": "c",
+      "wall_median": 0.336,
+      "cpu_median": 0.334,
+      "rss_median": 2818048,
+      "walls": [
+        0.336,
+        0.337,
+        0.334
+      ],
+      "cpus": [
+        0.334,
+        0.336,
+        0.333
+      ],
+      "rsss": [
+        2818048,
+        2752512,
+        2834432
+      ],
+      "warmup_wall": 0.602,
+      "status": "PASS"
+    },
+    {
+      "bench": "deltablue",
+      "impl": "rust",
+      "wall_median": 0.377,
+      "cpu_median": 0.376,
+      "rss_median": 2932736,
+      "walls": [
+        0.377,
+        0.374,
+        0.377
+      ],
+      "cpus": [
+        0.376,
+        0.373,
+        0.376
+      ],
+      "rsss": [
+        2932736,
+        2916352,
+        2932736
+      ],
+      "warmup_wall": 0.661,
+      "status": "PASS"
+    },
+    {
+      "bench": "deltablue",
+      "impl": "go",
+      "wall_median": 0.531,
+      "cpu_median": 0.573,
+      "rss_median": 11829248,
+      "walls": [
+        0.531,
+        0.531,
+        0.531
+      ],
+      "cpus": [
+        0.574,
+        0.573,
+        0.573
+      ],
+      "rsss": [
+        11829248,
+        12075008,
+        11272192
+      ],
+      "warmup_wall": 0.567,
+      "status": "PASS"
+    },
+    {
+      "bench": "dynarray",
+      "impl": "heff-c",
+      "wall_median": 0.43,
+      "cpu_median": 0.426,
+      "rss_median": 540737536,
+      "walls": [
+        0.436,
+        0.43,
+        0.43
+      ],
+      "cpus": [
+        0.432,
+        0.426,
+        0.426
+      ],
+      "rsss": [
+        540737536,
+        540803072,
+        540721152
+      ],
+      "warmup_wall": 0.691,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkDynarray/20M": {
+          "bytes_per_op": 805307552,
+          "allocs_per_op": 61,
+          "ns_per_op": 502541417.0
+        }
+      }
+    },
+    {
+      "bench": "dynarray",
+      "impl": "c",
+      "wall_median": 0.175,
+      "cpu_median": 0.173,
+      "rss_median": 163987456,
+      "walls": [
+        0.175,
+        0.175,
+        0.175
+      ],
+      "cpus": [
+        0.173,
+        0.173,
+        0.173
+      ],
+      "rsss": [
+        163987456,
+        163987456,
+        164003840
+      ],
+      "warmup_wall": 0.442,
+      "status": "PASS"
+    },
+    {
+      "bench": "dynarray",
+      "impl": "rust",
+      "wall_median": 0.188,
+      "cpu_median": 0.186,
+      "rss_median": 164184064,
+      "walls": [
+        0.188,
+        0.189,
+        0.188
+      ],
+      "cpus": [
+        0.186,
+        0.186,
+        0.186
+      ],
+      "rsss": [
+        164184064,
+        164184064,
+        164184064
+      ],
+      "warmup_wall": 0.457,
+      "status": "PASS"
+    },
+    {
+      "bench": "dynarray",
+      "impl": "go",
+      "wall_median": 0.236,
+      "cpu_median": 0.276,
+      "rss_median": 385515520,
+      "walls": [
+        0.233,
+        0.236,
+        0.236
+      ],
+      "cpus": [
+        0.274,
+        0.276,
+        0.28
+      ],
+      "rsss": [
+        356270080,
+        386416640,
+        385515520
+      ],
+      "warmup_wall": 0.273,
+      "status": "PASS"
+    },
+    {
+      "bench": "exn_loop",
+      "impl": "heff-c",
+      "wall_median": 0.122,
+      "cpu_median": 0.12,
+      "rss_median": 1884160,
+      "walls": [
+        0.123,
+        0.122,
+        0.121
+      ],
+      "cpus": [
+        0.121,
+        0.12,
+        0.119
+      ],
+      "rsss": [
+        1884160,
+        1884160,
+        1884160
+      ],
+      "warmup_wall": 0.383,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkExn_loop/200M": {
+          "bytes_per_op": 384,
+          "allocs_per_op": 11,
+          "ns_per_op": 246348333.0
+        }
+      }
+    },
+    {
+      "bench": "exn_loop",
+      "impl": "c",
+      "wall_median": 0.243,
+      "cpu_median": 0.241,
+      "rss_median": 1802240,
+      "walls": [
+        0.243,
+        0.243,
+        0.243
+      ],
+      "cpus": [
+        0.241,
+        0.241,
+        0.241
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 0.509,
+      "status": "PASS"
+    },
+    {
+      "bench": "exn_loop",
+      "impl": "rust",
+      "wall_median": 0.253,
+      "cpu_median": 0.251,
+      "rss_median": 1966080,
+      "walls": [
+        0.253,
+        0.253,
+        0.252
+      ],
+      "cpus": [
+        0.251,
+        0.251,
+        0.251
+      ],
+      "rsss": [
+        1966080,
+        1966080,
+        1966080
+      ],
+      "warmup_wall": 0.527,
+      "status": "PASS"
+    },
+    {
+      "bench": "exn_loop",
+      "impl": "go",
+      "wall_median": 2.46,
+      "cpu_median": 2.503,
+      "rss_median": 12173312,
+      "walls": [
+        2.454,
+        2.46,
+        2.46
+      ],
+      "cpus": [
+        2.498,
+        2.504,
+        2.503
+      ],
+      "rsss": [
+        12173312,
+        12369920,
+        12107776
+      ],
+      "warmup_wall": 2.488,
+      "status": "PASS"
+    },
+    {
+      "bench": "fasta_revcomp",
+      "impl": "heff-c",
+      "wall_median": 0.219,
+      "cpu_median": 0.217,
+      "rss_median": 29507584,
+      "walls": [
+        0.219,
+        0.222,
+        0.218
+      ],
+      "cpus": [
+        0.217,
+        0.221,
+        0.216
+      ],
+      "rsss": [
+        29507584,
+        29507584,
+        29523968
+      ],
+      "warmup_wall": 0.486,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkFasta_revcomp/10000": {
+          "bytes_per_op": 1217504,
+          "allocs_per_op": 1803,
+          "ns_per_op": 5261083.0
+        }
+      }
+    },
+    {
+      "bench": "fasta_revcomp",
+      "impl": "c",
+      "wall_median": 0.144,
+      "cpu_median": 0.142,
+      "rss_median": 32505856,
+      "walls": [
+        0.145,
+        0.144,
+        0.143
+      ],
+      "cpus": [
+        0.143,
+        0.142,
+        0.141
+      ],
+      "rsss": [
+        32505856,
+        32505856,
+        32505856
+      ],
+      "warmup_wall": 0.406,
+      "status": "PASS"
+    },
+    {
+      "bench": "fasta_revcomp",
+      "impl": "rust",
+      "wall_median": 0.146,
+      "cpu_median": 0.144,
+      "rss_median": 29507584,
+      "walls": [
+        0.146,
+        0.145,
+        0.146
+      ],
+      "cpus": [
+        0.144,
+        0.143,
+        0.144
+      ],
+      "rsss": [
+        29507584,
+        29507584,
+        29507584
+      ],
+      "warmup_wall": 0.412,
+      "status": "PASS"
+    },
+    {
+      "bench": "fasta_revcomp",
+      "impl": "go",
+      "wall_median": 0.207,
+      "cpu_median": 0.208,
+      "rss_median": 58310656,
+      "walls": [
+        0.208,
+        0.207,
+        0.207
+      ],
+      "cpus": [
+        0.208,
+        0.208,
+        0.207
+      ],
+      "rsss": [
+        58015744,
+        59899904,
+        58310656
+      ],
+      "warmup_wall": 0.241,
+      "status": "PASS"
+    },
+    {
+      "bench": "generator",
+      "impl": "heff-c",
+      "wall_median": 0.844,
+      "cpu_median": 0.842,
+      "rss_median": 1933312,
+      "walls": [
+        0.848,
+        0.844,
+        0.842
+      ],
+      "cpus": [
+        0.846,
+        0.842,
+        0.84
+      ],
+      "rsss": [
+        1933312,
+        1949696,
+        1933312
+      ],
+      "warmup_wall": 1.107,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkGenerator/80M": {
+          "bytes_per_op": 13440000440,
+          "allocs_per_op": 320000013,
+          "ns_per_op": 998006750.0
+        }
+      }
+    },
+    {
+      "bench": "generator",
+      "impl": "c",
+      "wall_median": 0.26,
+      "cpu_median": 0.258,
+      "rss_median": 1802240,
+      "walls": [
+        0.26,
+        0.26,
+        0.259
+      ],
+      "cpus": [
+        0.258,
+        0.258,
+        0.258
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 0.532,
+      "status": "PASS"
+    },
+    {
+      "bench": "generator",
+      "impl": "rust",
+      "wall_median": 0.273,
+      "cpu_median": 0.271,
+      "rss_median": 1949696,
+      "walls": [
+        0.273,
+        0.273,
+        0.273
+      ],
+      "cpus": [
+        0.271,
+        0.271,
+        0.271
+      ],
+      "rsss": [
+        1949696,
+        1949696,
+        1949696
+      ],
+      "warmup_wall": 0.538,
+      "status": "PASS"
+    },
+    {
+      "bench": "generator",
+      "impl": "go",
+      "wall_median": 6.33,
+      "cpu_median": 6.331,
+      "rss_median": 4554752,
+      "walls": [
+        6.33,
+        6.361,
+        6.313
+      ],
+      "cpus": [
+        6.331,
+        6.362,
+        6.315
+      ],
+      "rsss": [
+        4554752,
+        4554752,
+        4505600
+      ],
+      "warmup_wall": 6.117,
+      "status": "PASS"
+    },
+    {
+      "bench": "graph",
+      "impl": "heff-c",
+      "wall_median": 0.83,
+      "cpu_median": 0.827,
+      "rss_median": 226263040,
+      "walls": [
+        0.83,
+        0.818,
+        0.831
+      ],
+      "cpus": [
+        0.827,
+        0.815,
+        0.828
+      ],
+      "rsss": [
+        226263040,
+        226263040,
+        226279424
+      ],
+      "warmup_wall": 1.091,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkGraph/20k_100k": {
+          "bytes_per_op": 7673160,
+          "allocs_per_op": 39777,
+          "ns_per_op": 16955167.0
+        }
+      }
+    },
+    {
+      "bench": "graph",
+      "impl": "c",
+      "wall_median": 0.256,
+      "cpu_median": 0.253,
+      "rss_median": 137150464,
+      "walls": [
+        0.256,
+        0.255,
+        0.26
+      ],
+      "cpus": [
+        0.253,
+        0.253,
+        0.257
+      ],
+      "rsss": [
+        137150464,
+        137150464,
+        137150464
+      ],
+      "warmup_wall": 0.519,
+      "status": "PASS"
+    },
+    {
+      "bench": "graph",
+      "impl": "rust",
+      "wall_median": 0.478,
+      "cpu_median": 0.476,
+      "rss_median": 142196736,
+      "walls": [
+        0.477,
+        0.478,
+        0.488
+      ],
+      "cpus": [
+        0.474,
+        0.476,
+        0.486
+      ],
+      "rsss": [
+        142196736,
+        142196736,
+        142196736
+      ],
+      "warmup_wall": 0.76,
+      "status": "PASS"
+    },
+    {
+      "bench": "graph",
+      "impl": "go",
+      "wall_median": 0.735,
+      "cpu_median": 0.867,
+      "rss_median": 200392704,
+      "walls": [
+        0.734,
+        0.766,
+        0.735
+      ],
+      "cpus": [
+        0.866,
+        0.901,
+        0.867
+      ],
+      "rsss": [
+        200441856,
+        200130560,
+        200392704
+      ],
+      "warmup_wall": 0.764,
+      "status": "PASS"
+    },
+    {
+      "bench": "graphemes",
+      "impl": "heff-c",
+      "wall_median": 0.797,
+      "cpu_median": 0.795,
+      "rss_median": 71041024,
+      "walls": [
+        0.795,
+        0.809,
+        0.797
+      ],
+      "cpus": [
+        0.793,
+        0.807,
+        0.795
+      ],
+      "rsss": [
+        71041024,
+        71041024,
+        71024640
+      ],
+      "warmup_wall": 1.042,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkGraphemes/4MiB": {
+          "bytes_per_op": 126948144,
+          "allocs_per_op": 3160615,
+          "ns_per_op": 88401500.0
+        }
+      }
+    },
+    {
+      "bench": "graphemes",
+      "impl": "c",
+      "wall_median": 0.272,
+      "cpu_median": 0.27,
+      "rss_median": 68993024,
+      "walls": [
+        0.269,
+        0.273,
+        0.272
+      ],
+      "cpus": [
+        0.267,
+        0.271,
+        0.27
+      ],
+      "rsss": [
+        68993024,
+        68993024,
+        68993024
+      ],
+      "warmup_wall": 0.531,
+      "status": "PASS"
+    },
+    {
+      "bench": "graphemes",
+      "impl": "rust",
+      "wall_median": 0.438,
+      "cpu_median": 0.436,
+      "rss_median": 69156864,
+      "walls": [
+        0.439,
+        0.438,
+        0.435
+      ],
+      "cpus": [
+        0.437,
+        0.436,
+        0.433
+      ],
+      "rsss": [
+        69156864,
+        69156864,
+        69156864
+      ],
+      "warmup_wall": 0.705,
+      "status": "PASS"
+    },
+    {
+      "bench": "graphemes",
+      "impl": "go",
+      "wall_median": 0.431,
+      "cpu_median": 0.436,
+      "rss_median": 139509760,
+      "walls": [
+        0.431,
+        0.432,
+        0.431
+      ],
+      "cpus": [
+        0.436,
+        0.436,
+        0.433
+      ],
+      "rsss": [
+        139509760,
+        139362304,
+        140410880
+      ],
+      "warmup_wall": 0.467,
+      "status": "PASS"
+    },
+    {
+      "bench": "handler_sieve",
+      "impl": "heff-c",
+      "wall_median": 0.5,
+      "cpu_median": 0.498,
+      "rss_median": 2785280,
+      "walls": [
+        0.502,
+        0.5,
+        0.499
+      ],
+      "cpus": [
+        0.5,
+        0.498,
+        0.497
+      ],
+      "rsss": [
+        2785280,
+        2785280,
+        2785280
+      ],
+      "warmup_wall": 0.775,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkHandler_sieve/40000": {
+          "bytes_per_op": 1948292440,
+          "allocs_per_op": 80976737,
+          "ns_per_op": 550849166.0
+        }
+      }
+    },
+    {
+      "bench": "handler_sieve",
+      "impl": "c",
+      "wall_median": 0.456,
+      "cpu_median": 0.454,
+      "rss_median": 1998848,
+      "walls": [
+        0.457,
+        0.456,
+        0.453
+      ],
+      "cpus": [
+        0.455,
+        0.454,
+        0.452
+      ],
+      "rsss": [
+        1998848,
+        1998848,
+        1998848
+      ],
+      "warmup_wall": 0.757,
+      "status": "PASS"
+    },
+    {
+      "bench": "handler_sieve",
+      "impl": "rust",
+      "wall_median": 0.072,
+      "cpu_median": 0.071,
+      "rss_median": 2228224,
+      "walls": [
+        0.073,
+        0.072,
+        0.072
+      ],
+      "cpus": [
+        0.071,
+        0.071,
+        0.07
+      ],
+      "rsss": [
+        2228224,
+        2228224,
+        2228224
+      ],
+      "warmup_wall": 0.372,
+      "status": "PASS"
+    },
+    {
+      "bench": "handler_sieve",
+      "impl": "go",
+      "wall_median": 0.408,
+      "cpu_median": 0.407,
+      "rss_median": 5079040,
+      "walls": [
+        0.411,
+        0.408,
+        0.406
+      ],
+      "cpus": [
+        0.409,
+        0.407,
+        0.404
+      ],
+      "rsss": [
+        5079040,
+        5062656,
+        5193728
+      ],
+      "warmup_wall": 0.441,
+      "status": "PASS"
+    },
+    {
+      "bench": "handler_stack",
+      "impl": "heff-c",
+      "wall_median": 0.204,
+      "cpu_median": 0.202,
+      "rss_median": 1949696,
+      "walls": [
+        0.21,
+        0.203,
+        0.204
+      ],
+      "cpus": [
+        0.208,
+        0.201,
+        0.202
+      ],
+      "rsss": [
+        1949696,
+        1949696,
+        1949696
+      ],
+      "warmup_wall": 0.483,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkHandler_stack/30M": {
+          "bytes_per_op": 1550771616,
+          "allocs_per_op": 55384696,
+          "ns_per_op": 273432084.0
+        }
+      }
+    },
+    {
+      "bench": "handler_stack",
+      "impl": "c",
+      "wall_median": 0.195,
+      "cpu_median": 0.194,
+      "rss_median": 1818624,
+      "walls": [
+        0.197,
+        0.195,
+        0.195
+      ],
+      "cpus": [
+        0.194,
+        0.194,
+        0.194
+      ],
+      "rsss": [
+        1818624,
+        1818624,
+        1818624
+      ],
+      "warmup_wall": 0.456,
+      "status": "PASS"
+    },
+    {
+      "bench": "handler_stack",
+      "impl": "rust",
+      "wall_median": 0.193,
+      "cpu_median": 0.192,
+      "rss_median": 1949696,
+      "walls": [
+        0.194,
+        0.193,
+        0.193
+      ],
+      "cpus": [
+        0.192,
+        0.192,
+        0.192
+      ],
+      "rsss": [
+        1949696,
+        1949696,
+        1949696
+      ],
+      "warmup_wall": 0.461,
+      "status": "PASS"
+    },
+    {
+      "bench": "handler_stack",
+      "impl": "go",
+      "wall_median": 0.207,
+      "cpu_median": 0.207,
+      "rss_median": 11124736,
+      "walls": [
+        0.207,
+        0.207,
+        0.207
+      ],
+      "cpus": [
+        0.206,
+        0.207,
+        0.207
+      ],
+      "rsss": [
+        10731520,
+        11403264,
+        11124736
+      ],
+      "warmup_wall": 0.243,
+      "status": "PASS"
+    },
+    {
+      "bench": "hashmap_int",
+      "impl": "heff-c",
+      "wall_median": 0.826,
+      "cpu_median": 0.823,
+      "rss_median": 203456512,
+      "walls": [
+        0.826,
+        0.823,
+        0.829
+      ],
+      "cpus": [
+        0.823,
+        0.82,
+        0.826
+      ],
+      "rsss": [
+        203554816,
+        203456512,
+        203456512
+      ],
+      "warmup_wall": 1.091,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkHashmap_int/4M": {
+          "bytes_per_op": 234704488,
+          "allocs_per_op": 695413,
+          "ns_per_op": 876384083.0
+        }
+      }
+    },
+    {
+      "bench": "hashmap_int",
+      "impl": "c",
+      "wall_median": 0.242,
+      "cpu_median": 0.239,
+      "rss_median": 270450688,
+      "walls": [
+        0.242,
+        0.241,
+        0.243
+      ],
+      "cpus": [
+        0.239,
+        0.238,
+        0.24
+      ],
+      "rsss": [
+        270450688,
+        270450688,
+        270450688
+      ],
+      "warmup_wall": 0.514,
+      "status": "PASS"
+    },
+    {
+      "bench": "hashmap_int",
+      "impl": "rust",
+      "wall_median": 0.268,
+      "cpu_median": 0.266,
+      "rss_median": 144916480,
+      "walls": [
+        0.271,
+        0.268,
+        0.267
+      ],
+      "cpus": [
+        0.268,
+        0.266,
+        0.265
+      ],
+      "rsss": [
+        144916480,
+        144916480,
+        144916480
+      ],
+      "warmup_wall": 0.528,
+      "status": "PASS"
+    },
+    {
+      "bench": "hashmap_int",
+      "impl": "go",
+      "wall_median": 0.459,
+      "cpu_median": 0.46,
+      "rss_median": 104873984,
+      "walls": [
+        0.459,
+        0.461,
+        0.459
+      ],
+      "cpus": [
+        0.46,
+        0.461,
+        0.459
+      ],
+      "rsss": [
+        104873984,
+        106381312,
+        102563840
+      ],
+      "warmup_wall": 0.494,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64_tree",
+      "impl": "heff-c",
+      "wall_median": 0.883,
+      "cpu_median": 0.881,
+      "rss_median": 42139648,
+      "walls": [
+        0.883,
+        0.888,
+        0.881
+      ],
+      "cpus": [
+        0.881,
+        0.886,
+        0.879
+      ],
+      "rsss": [
+        42139648,
+        42139648,
+        42139648
+      ],
+      "warmup_wall": 1.171,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkInt64_tree/1M": {
+          "bytes_per_op": 295708832,
+          "allocs_per_op": 7392722,
+          "ns_per_op": 926849958.0
+        }
+      }
+    },
+    {
+      "bench": "int64_tree",
+      "impl": "c",
+      "wall_median": 0.596,
+      "cpu_median": 0.594,
+      "rss_median": 33931264,
+      "walls": [
+        0.596,
+        0.596,
+        0.597
+      ],
+      "cpus": [
+        0.594,
+        0.594,
+        0.595
+      ],
+      "rsss": [
+        33914880,
+        33931264,
+        33931264
+      ],
+      "warmup_wall": 0.859,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64_tree",
+      "impl": "rust",
+      "wall_median": 0.628,
+      "cpu_median": 0.625,
+      "rss_median": 34111488,
+      "walls": [
+        0.624,
+        0.628,
+        0.671
+      ],
+      "cpus": [
+        0.622,
+        0.625,
+        0.669
+      ],
+      "rsss": [
+        34111488,
+        34111488,
+        34111488
+      ],
+      "warmup_wall": 0.9,
+      "status": "PASS"
+    },
+    {
+      "bench": "int64_tree",
+      "impl": "go",
+      "wall_median": 0.557,
+      "cpu_median": 0.611,
+      "rss_median": 32145408,
+      "walls": [
+        0.561,
+        0.557,
+        0.55
+      ],
+      "cpus": [
+        0.624,
+        0.607,
+        0.611
+      ],
+      "rsss": [
+        32030720,
+        32145408,
+        32194560
+      ],
+      "warmup_wall": 0.584,
+      "status": "PASS"
+    },
+    {
+      "bench": "interp",
+      "impl": "heff-c",
+      "wall_median": 0.287,
+      "cpu_median": 0.286,
+      "rss_median": 1949696,
+      "walls": [
+        0.289,
+        0.287,
+        0.285
+      ],
+      "cpus": [
+        0.287,
+        0.286,
+        0.283
+      ],
+      "rsss": [
+        1949696,
+        1949696,
+        1949696
+      ],
+      "warmup_wall": 0.546,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkInterp/fib_20": {
+          "bytes_per_op": 5167208,
+          "allocs_per_op": 186103,
+          "ns_per_op": 3996750.0
+        },
+        "BenchmarkInterp/tak_18_12_6": {
+          "bytes_per_op": 26208536,
+          "allocs_per_op": 795167,
+          "ns_per_op": 17402708.0
+        }
+      }
+    },
+    {
+      "bench": "interp",
+      "impl": "c",
+      "wall_median": 0.206,
+      "cpu_median": 0.205,
+      "rss_median": 1900544,
+      "walls": [
+        0.205,
+        0.208,
+        0.206
+      ],
+      "cpus": [
+        0.203,
+        0.206,
+        0.205
+      ],
+      "rsss": [
+        1900544,
+        1900544,
+        1851392
+      ],
+      "warmup_wall": 0.478,
+      "status": "PASS"
+    },
+    {
+      "bench": "interp",
+      "impl": "rust",
+      "wall_median": 0.228,
+      "cpu_median": 0.226,
+      "rss_median": 2064384,
+      "walls": [
+        0.228,
+        0.228,
+        0.231
+      ],
+      "cpus": [
+        0.226,
+        0.226,
+        0.229
+      ],
+      "rsss": [
+        2064384,
+        2064384,
+        2064384
+      ],
+      "warmup_wall": 0.489,
+      "status": "PASS"
+    },
+    {
+      "bench": "interp",
+      "impl": "go",
+      "wall_median": 0.164,
+      "cpu_median": 0.188,
+      "rss_median": 11599872,
+      "walls": [
+        0.166,
+        0.164,
+        0.164
+      ],
+      "cpus": [
+        0.19,
+        0.187,
+        0.188
+      ],
+      "rsss": [
+        11862016,
+        11599872,
+        11157504
+      ],
+      "warmup_wall": 0.193,
+      "status": "PASS"
+    },
+    {
+      "bench": "json",
+      "impl": "heff-c",
+      "wall_median": 0.127,
+      "cpu_median": 0.125,
+      "rss_median": 207306752,
+      "walls": [
+        0.127,
+        0.129,
+        0.126
+      ],
+      "cpus": [
+        0.125,
+        0.126,
+        0.123
+      ],
+      "rsss": [
+        207306752,
+        207306752,
+        207306752
+      ],
+      "warmup_wall": 0.382,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkJson/2000_users": {
+          "bytes_per_op": 11025304,
+          "allocs_per_op": 237989,
+          "ns_per_op": 7149584.0
+        }
+      }
+    },
+    {
+      "bench": "json",
+      "impl": "c",
+      "wall_median": 0.098,
+      "cpu_median": 0.095,
+      "rss_median": 317915136,
+      "walls": [
+        0.098,
+        0.098,
+        0.098
+      ],
+      "cpus": [
+        0.095,
+        0.095,
+        0.094
+      ],
+      "rsss": [
+        317931520,
+        317915136,
+        317915136
+      ],
+      "warmup_wall": 0.364,
+      "status": "PASS"
+    },
+    {
+      "bench": "json",
+      "impl": "rust",
+      "wall_median": 0.102,
+      "cpu_median": 0.099,
+      "rss_median": 182878208,
+      "walls": [
+        0.104,
+        0.102,
+        0.101
+      ],
+      "cpus": [
+        0.101,
+        0.099,
+        0.099
+      ],
+      "rsss": [
+        182894592,
+        182878208,
+        182878208
+      ],
+      "warmup_wall": 0.373,
+      "status": "PASS"
+    },
+    {
+      "bench": "json",
+      "impl": "go",
+      "wall_median": 0.304,
+      "cpu_median": 0.406,
+      "rss_median": 285081600,
+      "walls": [
+        0.304,
+        0.306,
+        0.303
+      ],
+      "cpus": [
+        0.403,
+        0.406,
+        0.41
+      ],
+      "rsss": [
+        285081600,
+        284098560,
+        285933568
+      ],
+      "warmup_wall": 0.343,
+      "status": "PASS"
+    },
+    {
+      "bench": "knucleotide",
+      "impl": "heff-c",
+      "wall_median": 1.495,
+      "cpu_median": 1.492,
+      "rss_median": 58982400,
+      "walls": [
+        1.507,
+        1.495,
+        1.45
+      ],
+      "cpus": [
+        1.505,
+        1.492,
+        1.448
+      ],
+      "rsss": [
+        58982400,
+        58982400,
+        58982400
+      ],
+      "warmup_wall": 1.767,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkKnucleotide/60_lines": {
+          "bytes_per_op": 73296,
+          "allocs_per_op": 631,
+          "ns_per_op": 1675125.0
+        }
+      }
+    },
+    {
+      "bench": "knucleotide",
+      "impl": "c",
+      "wall_median": 0.23,
+      "cpu_median": 0.228,
+      "rss_median": 59604992,
+      "walls": [
+        0.23,
+        0.23,
+        0.231
+      ],
+      "cpus": [
+        0.228,
+        0.228,
+        0.229
+      ],
+      "rsss": [
+        59604992,
+        59621376,
+        59604992
+      ],
+      "warmup_wall": 0.498,
+      "status": "PASS"
+    },
+    {
+      "bench": "knucleotide",
+      "impl": "rust",
+      "wall_median": 0.855,
+      "cpu_median": 0.853,
+      "rss_median": 45809664,
+      "walls": [
+        0.855,
+        0.913,
+        0.85
+      ],
+      "cpus": [
+        0.853,
+        0.911,
+        0.848
+      ],
+      "rsss": [
+        45809664,
+        45809664,
+        45809664
+      ],
+      "warmup_wall": 1.096,
+      "status": "PASS"
+    },
+    {
+      "bench": "knucleotide",
+      "impl": "go",
+      "wall_median": 1.128,
+      "cpu_median": 1.267,
+      "rss_median": 88080384,
+      "walls": [
+        1.113,
+        1.145,
+        1.128
+      ],
+      "cpus": [
+        1.243,
+        1.278,
+        1.267
+      ],
+      "rsss": [
+        88080384,
+        88080384,
+        87785472
+      ],
+      "warmup_wall": 1.169,
+      "status": "PASS"
+    },
+    {
+      "bench": "list_pipeline",
+      "impl": "heff-c",
+      "wall_median": 0.459,
+      "cpu_median": 0.457,
+      "rss_median": 23347200,
+      "walls": [
+        0.459,
+        0.459,
+        0.459
+      ],
+      "cpus": [
+        0.457,
+        0.457,
+        0.457
+      ],
+      "rsss": [
+        23347200,
+        23347200,
+        23347200
+      ],
+      "warmup_wall": 0.727,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkList_pipeline/100x1M": {
+          "bytes_per_op": 2133338024,
+          "allocs_per_op": 66666812,
+          "ns_per_op": 488971667.0
+        }
+      }
+    },
+    {
+      "bench": "list_pipeline",
+      "impl": "c",
+      "wall_median": 0.116,
+      "cpu_median": 0.114,
+      "rss_median": 31244288,
+      "walls": [
+        0.116,
+        0.116,
+        0.116
+      ],
+      "cpus": [
+        0.114,
+        0.114,
+        0.113
+      ],
+      "rsss": [
+        31244288,
+        31244288,
+        31244288
+      ],
+      "warmup_wall": 0.382,
+      "status": "PASS"
+    },
+    {
+      "bench": "list_pipeline",
+      "impl": "rust",
+      "wall_median": 0.122,
+      "cpu_median": 0.12,
+      "rss_median": 23379968,
+      "walls": [
+        0.122,
+        0.122,
+        0.122
+      ],
+      "cpus": [
+        0.12,
+        0.12,
+        0.12
+      ],
+      "rsss": [
+        23379968,
+        23379968,
+        23379968
+      ],
+      "warmup_wall": 0.385,
+      "status": "PASS"
+    },
+    {
+      "bench": "list_pipeline",
+      "impl": "go",
+      "wall_median": 0.389,
+      "cpu_median": 0.448,
+      "rss_median": 52297728,
+      "walls": [
+        0.389,
+        0.393,
+        0.384
+      ],
+      "cpus": [
+        0.448,
+        0.463,
+        0.448
+      ],
+      "rsss": [
+        66977792,
+        52297728,
+        47710208
+      ],
+      "warmup_wall": 0.419,
+      "status": "PASS"
+    },
+    {
+      "bench": "longlived",
+      "impl": "heff-c",
+      "wall_median": 0.057,
+      "cpu_median": 0.055,
+      "rss_median": 116555776,
+      "walls": [
+        0.057,
+        0.057,
+        0.058
+      ],
+      "cpus": [
+        0.055,
+        0.054,
+        0.055
+      ],
+      "rsss": [
+        116555776,
+        116555776,
+        116555776
+      ],
+      "warmup_wall": 0.319,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkLonglived/100k": {
+          "bytes_per_op": 14320872,
+          "allocs_per_op": 300020,
+          "ns_per_op": 14368125.0
+        }
+      }
+    },
+    {
+      "bench": "longlived",
+      "impl": "c",
+      "wall_median": 0.145,
+      "cpu_median": 0.143,
+      "rss_median": 58048512,
+      "walls": [
+        0.145,
+        0.143,
+        0.15
+      ],
+      "cpus": [
+        0.143,
+        0.141,
+        0.148
+      ],
+      "rsss": [
+        58032128,
+        58048512,
+        90226688
+      ],
+      "warmup_wall": 0.403,
+      "status": "PASS"
+    },
+    {
+      "bench": "longlived",
+      "impl": "rust",
+      "wall_median": 0.172,
+      "cpu_median": 0.169,
+      "rss_median": 122634240,
+      "walls": [
+        0.173,
+        0.172,
+        0.171
+      ],
+      "cpus": [
+        0.171,
+        0.169,
+        0.169
+      ],
+      "rsss": [
+        122634240,
+        122634240,
+        122650624
+      ],
+      "warmup_wall": 0.438,
+      "status": "PASS"
+    },
+    {
+      "bench": "longlived",
+      "impl": "go",
+      "wall_median": 0.13,
+      "cpu_median": 0.252,
+      "rss_median": 130318336,
+      "walls": [
+        0.131,
+        0.129,
+        0.13
+      ],
+      "cpus": [
+        0.252,
+        0.251,
+        0.254
+      ],
+      "rsss": [
+        130613248,
+        129515520,
+        130318336
+      ],
+      "warmup_wall": 0.16,
+      "status": "PASS"
+    },
+    {
+      "bench": "lru_cache",
+      "impl": "heff-c",
+      "wall_median": 0.639,
+      "cpu_median": 0.637,
+      "rss_median": 14876672,
+      "walls": [
+        0.639,
+        0.639,
+        0.635
+      ],
+      "cpus": [
+        0.637,
+        0.638,
+        0.633
+      ],
+      "rsss": [
+        14876672,
+        14893056,
+        14876672
+      ],
+      "warmup_wall": 0.892,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkLru_cache/200kx10M": {
+          "bytes_per_op": 112119064,
+          "allocs_per_op": 2071424,
+          "ns_per_op": 632521000.0
+        }
+      }
+    },
+    {
+      "bench": "lru_cache",
+      "impl": "c",
+      "wall_median": 0.199,
+      "cpu_median": 0.197,
+      "rss_median": 13533184,
+      "walls": [
+        0.2,
+        0.199,
+        0.199
+      ],
+      "cpus": [
+        0.198,
+        0.197,
+        0.197
+      ],
+      "rsss": [
+        13549568,
+        13533184,
+        13533184
+      ],
+      "warmup_wall": 0.469,
+      "status": "PASS"
+    },
+    {
+      "bench": "lru_cache",
+      "impl": "rust",
+      "wall_median": 0.226,
+      "cpu_median": 0.225,
+      "rss_median": 21872640,
+      "walls": [
+        0.229,
+        0.225,
+        0.226
+      ],
+      "cpus": [
+        0.227,
+        0.224,
+        0.225
+      ],
+      "rsss": [
+        21872640,
+        21872640,
+        21872640
+      ],
+      "warmup_wall": 0.496,
+      "status": "PASS"
+    },
+    {
+      "bench": "lru_cache",
+      "impl": "go",
+      "wall_median": 0.592,
+      "cpu_median": 0.751,
+      "rss_median": 54853632,
+      "walls": [
+        0.592,
+        0.591,
+        0.598
+      ],
+      "cpus": [
+        0.755,
+        0.736,
+        0.751
+      ],
+      "rsss": [
+        54886400,
+        54853632,
+        54673408
+      ],
+      "warmup_wall": 0.624,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_int",
+      "impl": "heff-c",
+      "wall_median": 0.572,
+      "cpu_median": 0.57,
+      "rss_median": 46235648,
+      "walls": [
+        0.565,
+        0.574,
+        0.572
+      ],
+      "cpus": [
+        0.563,
+        0.572,
+        0.57
+      ],
+      "rsss": [
+        46235648,
+        46235648,
+        46235648
+      ],
+      "warmup_wall": 0.82,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkMap_int/1M": {
+          "bytes_per_op": 44083272,
+          "allocs_per_op": 787205,
+          "ns_per_op": 555822459.0
+        }
+      }
+    },
+    {
+      "bench": "map_int",
+      "impl": "c",
+      "wall_median": 0.454,
+      "cpu_median": 0.452,
+      "rss_median": 39763968,
+      "walls": [
+        0.454,
+        0.45,
+        0.454
+      ],
+      "cpus": [
+        0.452,
+        0.448,
+        0.452
+      ],
+      "rsss": [
+        39763968,
+        39763968,
+        39780352
+      ],
+      "warmup_wall": 0.714,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_int",
+      "impl": "rust",
+      "wall_median": 0.217,
+      "cpu_median": 0.215,
+      "rss_median": 23953408,
+      "walls": [
+        0.216,
+        0.217,
+        0.218
+      ],
+      "cpus": [
+        0.214,
+        0.215,
+        0.216
+      ],
+      "rsss": [
+        23953408,
+        23937024,
+        23953408
+      ],
+      "warmup_wall": 0.486,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_int",
+      "impl": "go",
+      "wall_median": 0.489,
+      "cpu_median": 0.563,
+      "rss_median": 46661632,
+      "walls": [
+        0.489,
+        0.508,
+        0.479
+      ],
+      "cpus": [
+        0.563,
+        0.584,
+        0.549
+      ],
+      "rsss": [
+        46661632,
+        46579712,
+        46678016
+      ],
+      "warmup_wall": 0.52,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_str",
+      "impl": "heff-c",
+      "wall_median": 1.153,
+      "cpu_median": 1.151,
+      "rss_median": 77889536,
+      "walls": [
+        1.153,
+        1.157,
+        1.152
+      ],
+      "cpus": [
+        1.151,
+        1.154,
+        1.15
+      ],
+      "rsss": [
+        77889536,
+        77889536,
+        77889536
+      ],
+      "warmup_wall": 1.433,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkMap_str/1M": {
+          "bytes_per_op": 204083272,
+          "allocs_per_op": 4787205,
+          "ns_per_op": 1179262916.0
+        }
+      }
+    },
+    {
+      "bench": "map_str",
+      "impl": "c",
+      "wall_median": 0.996,
+      "cpu_median": 0.994,
+      "rss_median": 52445184,
+      "walls": [
+        0.994,
+        1.029,
+        0.996
+      ],
+      "cpus": [
+        0.991,
+        1.027,
+        0.994
+      ],
+      "rsss": [
+        52445184,
+        52445184,
+        52445184
+      ],
+      "warmup_wall": 1.25,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_str",
+      "impl": "rust",
+      "wall_median": 0.6,
+      "cpu_median": 0.598,
+      "rss_median": 57360384,
+      "walls": [
+        0.604,
+        0.6,
+        0.596
+      ],
+      "cpus": [
+        0.602,
+        0.598,
+        0.594
+      ],
+      "rsss": [
+        57376768,
+        57360384,
+        57344000
+      ],
+      "warmup_wall": 0.876,
+      "status": "PASS"
+    },
+    {
+      "bench": "map_str",
+      "impl": "go",
+      "wall_median": 0.93,
+      "cpu_median": 1.069,
+      "rss_median": 68812800,
+      "walls": [
+        0.924,
+        0.946,
+        0.93
+      ],
+      "cpus": [
+        1.058,
+        1.087,
+        1.069
+      ],
+      "rsss": [
+        68976640,
+        68812800,
+        68714496
+      ],
+      "warmup_wall": 0.968,
+      "status": "PASS"
+    },
+    {
+      "bench": "nqueens_amb",
+      "impl": "heff-c",
+      "wall_median": 0.765,
+      "cpu_median": 0.763,
+      "rss_median": 1933312,
+      "walls": [
+        0.765,
+        0.783,
+        0.759
+      ],
+      "cpus": [
+        0.763,
+        0.781,
+        0.757
+      ],
+      "rsss": [
+        1933312,
+        1933312,
+        1933312
+      ],
+      "warmup_wall": 1.026,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkNqueens_amb/13": {
+          "bytes_per_op": 404461112,
+          "allocs_per_op": 9276091,
+          "ns_per_op": 868417417.0
+        }
+      }
+    },
+    {
+      "bench": "nqueens_amb",
+      "impl": "c",
+      "wall_median": 0.388,
+      "cpu_median": 0.386,
+      "rss_median": 1802240,
+      "walls": [
+        0.388,
+        0.388,
+        0.388
+      ],
+      "cpus": [
+        0.386,
+        0.386,
+        0.386
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 0.655,
+      "status": "PASS"
+    },
+    {
+      "bench": "nqueens_amb",
+      "impl": "rust",
+      "wall_median": 0.396,
+      "cpu_median": 0.394,
+      "rss_median": 1966080,
+      "walls": [
+        0.396,
+        0.396,
+        0.396
+      ],
+      "cpus": [
+        0.395,
+        0.394,
+        0.394
+      ],
+      "rsss": [
+        1966080,
+        1966080,
+        1966080
+      ],
+      "warmup_wall": 0.662,
+      "status": "PASS"
+    },
+    {
+      "bench": "nqueens_amb",
+      "impl": "go",
+      "wall_median": 0.414,
+      "cpu_median": 0.415,
+      "rss_median": 11337728,
+      "walls": [
+        0.414,
+        0.413,
+        0.414
+      ],
+      "cpus": [
+        0.415,
+        0.415,
+        0.416
+      ],
+      "rsss": [
+        10797056,
+        11337728,
+        11780096
+      ],
+      "warmup_wall": 0.445,
+      "status": "PASS"
+    },
+    {
+      "bench": "numfmt",
+      "impl": "heff-c",
+      "wall_median": 0.11,
+      "cpu_median": 0.108,
+      "rss_median": 27033600,
+      "walls": [
+        0.114,
+        0.11,
+        0.11
+      ],
+      "cpus": [
+        0.112,
+        0.108,
+        0.108
+      ],
+      "rsss": [
+        27033600,
+        27017216,
+        27033600
+      ],
+      "warmup_wall": 0.366,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkNumfmt/20000": {
+          "bytes_per_op": 4592376,
+          "allocs_per_op": 81677,
+          "ns_per_op": 4274333.0
+        }
+      }
+    },
+    {
+      "bench": "numfmt",
+      "impl": "c",
+      "wall_median": 0.179,
+      "cpu_median": 0.177,
+      "rss_median": 27197440,
+      "walls": [
+        0.179,
+        0.184,
+        0.179
+      ],
+      "cpus": [
+        0.177,
+        0.182,
+        0.177
+      ],
+      "rsss": [
+        27197440,
+        27197440,
+        27197440
+      ],
+      "warmup_wall": 0.45,
+      "status": "PASS"
+    },
+    {
+      "bench": "numfmt",
+      "impl": "rust",
+      "wall_median": 0.101,
+      "cpu_median": 0.099,
+      "rss_median": 27394048,
+      "walls": [
+        0.102,
+        0.101,
+        0.1
+      ],
+      "cpus": [
+        0.1,
+        0.099,
+        0.098
+      ],
+      "rsss": [
+        27394048,
+        27394048,
+        27394048
+      ],
+      "warmup_wall": 0.366,
+      "status": "PASS"
+    },
+    {
+      "bench": "numfmt",
+      "impl": "go",
+      "wall_median": 0.074,
+      "cpu_median": 0.076,
+      "rss_median": 53297152,
+      "walls": [
+        0.074,
+        0.075,
+        0.074
+      ],
+      "cpus": [
+        0.076,
+        0.077,
+        0.076
+      ],
+      "rsss": [
+        53297152,
+        56950784,
+        53280768
+      ],
+      "warmup_wall": 0.11,
+      "status": "PASS"
+    },
+    {
+      "bench": "opt_floats",
+      "impl": "heff-c",
+      "wall_median": 0.056,
+      "cpu_median": 0.054,
+      "rss_median": 1982464,
+      "walls": [
+        0.056,
+        0.055,
+        0.056
+      ],
+      "cpus": [
+        0.054,
+        0.054,
+        0.054
+      ],
+      "rsss": [
+        1982464,
+        1982464,
+        1982464
+      ],
+      "warmup_wall": 0.321,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkOpt_floats/50M": {
+          "bytes_per_op": 768,
+          "allocs_per_op": 18,
+          "ns_per_op": 111465958.0
+        }
+      }
+    },
+    {
+      "bench": "opt_floats",
+      "impl": "c",
+      "wall_median": 0.094,
+      "cpu_median": 0.093,
+      "rss_median": 1818624,
+      "walls": [
+        0.096,
+        0.094,
+        0.094
+      ],
+      "cpus": [
+        0.094,
+        0.093,
+        0.093
+      ],
+      "rsss": [
+        1818624,
+        1818624,
+        1818624
+      ],
+      "warmup_wall": 0.386,
+      "status": "PASS"
+    },
+    {
+      "bench": "opt_floats",
+      "impl": "rust",
+      "wall_median": 0.095,
+      "cpu_median": 0.094,
+      "rss_median": 1966080,
+      "walls": [
+        0.097,
+        0.095,
+        0.095
+      ],
+      "cpus": [
+        0.095,
+        0.094,
+        0.094
+      ],
+      "rsss": [
+        1966080,
+        1949696,
+        1966080
+      ],
+      "warmup_wall": 0.362,
+      "status": "PASS"
+    },
+    {
+      "bench": "opt_floats",
+      "impl": "go",
+      "wall_median": 0.095,
+      "cpu_median": 0.094,
+      "rss_median": 4489216,
+      "walls": [
+        0.095,
+        0.095,
+        0.096
+      ],
+      "cpus": [
+        0.093,
+        0.094,
+        0.094
+      ],
+      "rsss": [
+        4489216,
+        4489216,
+        4636672
+      ],
+      "warmup_wall": 0.127,
+      "status": "PASS"
+    },
+    {
+      "bench": "parsing_dollars",
+      "impl": "heff-c",
+      "wall_median": 0.281,
+      "cpu_median": 0.279,
+      "rss_median": 1900544,
+      "walls": [
+        0.281,
+        0.251,
+        0.281
+      ],
+      "cpus": [
+        0.279,
+        0.249,
+        0.28
+      ],
+      "rsss": [
+        1900544,
+        1900544,
+        1900544
+      ],
+      "warmup_wall": 0.542,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkParsing_dollars/30000": {
+          "bytes_per_op": 360,
+          "allocs_per_op": 10,
+          "ns_per_op": 406312250.0
+        }
+      }
+    },
+    {
+      "bench": "parsing_dollars",
+      "impl": "c",
+      "wall_median": 0.452,
+      "cpu_median": 0.45,
+      "rss_median": 1802240,
+      "walls": [
+        0.456,
+        0.452,
+        0.452
+      ],
+      "cpus": [
+        0.454,
+        0.45,
+        0.45
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 0.721,
+      "status": "PASS"
+    },
+    {
+      "bench": "parsing_dollars",
+      "impl": "rust",
+      "wall_median": 0.452,
+      "cpu_median": 0.45,
+      "rss_median": 1966080,
+      "walls": [
+        0.456,
+        0.452,
+        0.452
+      ],
+      "cpus": [
+        0.454,
+        0.45,
+        0.45
+      ],
+      "rsss": [
+        1966080,
+        1966080,
+        1966080
+      ],
+      "warmup_wall": 0.72,
+      "status": "PASS"
+    },
+    {
+      "bench": "parsing_dollars",
+      "impl": "go",
+      "wall_median": 0.457,
+      "cpu_median": 0.456,
+      "rss_median": 4587520,
+      "walls": [
+        0.457,
+        0.453,
+        0.466
+      ],
+      "cpus": [
+        0.456,
+        0.452,
+        0.465
+      ],
+      "rsss": [
+        4702208,
+        4587520,
+        4587520
+      ],
+      "warmup_wall": 0.489,
+      "status": "PASS"
+    },
+    {
+      "bench": "particles",
+      "impl": "heff-c",
+      "wall_median": 0.932,
+      "cpu_median": 0.93,
+      "rss_median": 1982464,
+      "walls": [
+        0.93,
+        0.935,
+        0.932
+      ],
+      "cpus": [
+        0.928,
+        0.933,
+        0.93
+      ],
+      "rsss": [
+        1982464,
+        1982464,
+        1982464
+      ],
+      "warmup_wall": 1.257,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkParticles/1000x400k": {
+          "bytes_per_op": 96360,
+          "allocs_per_op": 2010,
+          "ns_per_op": 1026059875.0
+        }
+      }
+    },
+    {
+      "bench": "particles",
+      "impl": "c",
+      "wall_median": 0.345,
+      "cpu_median": 0.344,
+      "rss_median": 1835008,
+      "walls": [
+        0.345,
+        0.346,
+        0.345
+      ],
+      "cpus": [
+        0.344,
+        0.344,
+        0.343
+      ],
+      "rsss": [
+        1835008,
+        1835008,
+        1835008
+      ],
+      "warmup_wall": 0.614,
+      "status": "PASS"
+    },
+    {
+      "bench": "particles",
+      "impl": "rust",
+      "wall_median": 0.302,
+      "cpu_median": 0.3,
+      "rss_median": 2031616,
+      "walls": [
+        0.303,
+        0.302,
+        0.302
+      ],
+      "cpus": [
+        0.301,
+        0.3,
+        0.3
+      ],
+      "rsss": [
+        2031616,
+        2031616,
+        2031616
+      ],
+      "warmup_wall": 0.6,
+      "status": "PASS"
+    },
+    {
+      "bench": "particles",
+      "impl": "go",
+      "wall_median": 0.636,
+      "cpu_median": 0.635,
+      "rss_median": 4620288,
+      "walls": [
+        0.635,
+        0.636,
+        0.637
+      ],
+      "cpus": [
+        0.634,
+        0.635,
+        0.635
+      ],
+      "rsss": [
+        4620288,
+        4620288,
+        4538368
+      ],
+      "warmup_wall": 0.667,
+      "status": "PASS"
+    },
+    {
+      "bench": "persistent_map",
+      "impl": "heff-c",
+      "wall_median": 0.196,
+      "cpu_median": 0.194,
+      "rss_median": 42467328,
+      "walls": [
+        0.196,
+        0.196,
+        0.194
+      ],
+      "cpus": [
+        0.194,
+        0.194,
+        0.192
+      ],
+      "rsss": [
+        42467328,
+        42450944,
+        42467328
+      ],
+      "warmup_wall": 0.457,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkPersistent_map/300k": {
+          "bytes_per_op": 39721984,
+          "allocs_per_op": 900498,
+          "ns_per_op": 213540125.0
+        }
+      }
+    },
+    {
+      "bench": "persistent_map",
+      "impl": "c",
+      "wall_median": 0.27,
+      "cpu_median": 0.267,
+      "rss_median": 329318400,
+      "walls": [
+        0.266,
+        0.27,
+        0.273
+      ],
+      "cpus": [
+        0.263,
+        0.267,
+        0.269
+      ],
+      "rsss": [
+        329318400,
+        329318400,
+        329318400
+      ],
+      "warmup_wall": 0.541,
+      "status": "PASS"
+    },
+    {
+      "bench": "persistent_map",
+      "impl": "rust",
+      "wall_median": 0.423,
+      "cpu_median": 0.421,
+      "rss_median": 29605888,
+      "walls": [
+        0.436,
+        0.423,
+        0.421
+      ],
+      "cpus": [
+        0.434,
+        0.421,
+        0.419
+      ],
+      "rsss": [
+        29605888,
+        29589504,
+        29622272
+      ],
+      "warmup_wall": 0.712,
+      "status": "PASS"
+    },
+    {
+      "bench": "persistent_map",
+      "impl": "go",
+      "wall_median": 0.334,
+      "cpu_median": 0.968,
+      "rss_median": 48234496,
+      "walls": [
+        0.334,
+        0.336,
+        0.331
+      ],
+      "cpus": [
+        0.968,
+        0.982,
+        0.964
+      ],
+      "rsss": [
+        48250880,
+        47939584,
+        48234496
+      ],
+      "warmup_wall": 0.367,
+      "status": "PASS"
+    },
+    {
+      "bench": "pidigits",
+      "impl": "heff-c",
+      "wall_median": 0.169,
+      "cpu_median": 0.167,
+      "rss_median": 3620864,
+      "walls": [
+        0.169,
+        0.169,
+        0.169
+      ],
+      "cpus": [
+        0.168,
+        0.167,
+        0.167
+      ],
+      "rsss": [
+        3620864,
+        3653632,
+        3620864
+      ],
+      "warmup_wall": 0.435,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkPidigits/1000": {
+          "bytes_per_op": 70700784,
+          "allocs_per_op": 36178,
+          "ns_per_op": 14661833.0
+        }
+      }
+    },
+    {
+      "bench": "pidigits",
+      "impl": "c",
+      "wall_median": 0.41,
+      "cpu_median": 0.409,
+      "rss_median": 2277376,
+      "walls": [
+        0.411,
+        0.41,
+        0.409
+      ],
+      "cpus": [
+        0.409,
+        0.409,
+        0.408
+      ],
+      "rsss": [
+        2293760,
+        2277376,
+        2277376
+      ],
+      "warmup_wall": 0.675,
+      "status": "PASS"
+    },
+    {
+      "bench": "pidigits",
+      "impl": "rust",
+      "wall_median": 0.412,
+      "cpu_median": 0.411,
+      "rss_median": 4554752,
+      "walls": [
+        0.412,
+        0.413,
+        0.412
+      ],
+      "cpus": [
+        0.411,
+        0.411,
+        0.41
+      ],
+      "rsss": [
+        4440064,
+        4571136,
+        4554752
+      ],
+      "warmup_wall": 0.687,
+      "status": "PASS"
+    },
+    {
+      "bench": "pidigits",
+      "impl": "go",
+      "wall_median": 0.12,
+      "cpu_median": 0.121,
+      "rss_median": 11124736,
+      "walls": [
+        0.12,
+        0.119,
+        0.12
+      ],
+      "cpus": [
+        0.121,
+        0.12,
+        0.121
+      ],
+      "rsss": [
+        11124736,
+        10354688,
+        11501568
+      ],
+      "warmup_wall": 0.153,
+      "status": "PASS"
+    },
+    {
+      "bench": "product_early",
+      "impl": "heff-c",
+      "wall_median": 0.386,
+      "cpu_median": 0.384,
+      "rss_median": 2752512,
+      "walls": [
+        0.386,
+        0.362,
+        0.386
+      ],
+      "cpus": [
+        0.384,
+        0.361,
+        0.384
+      ],
+      "rsss": [
+        2752512,
+        2752512,
+        2752512
+      ],
+      "warmup_wall": 0.654,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkProduct_early/10000x10000": {
+          "bytes_per_op": 4800560392,
+          "allocs_per_op": 100020011,
+          "ns_per_op": 426291916.0
+        }
+      }
+    },
+    {
+      "bench": "product_early",
+      "impl": "c",
+      "wall_median": 0.605,
+      "cpu_median": 0.603,
+      "rss_median": 2424832,
+      "walls": [
+        0.658,
+        0.605,
+        0.598
+      ],
+      "cpus": [
+        0.657,
+        0.603,
+        0.596
+      ],
+      "rsss": [
+        2424832,
+        2424832,
+        2424832
+      ],
+      "warmup_wall": 0.858,
+      "status": "PASS"
+    },
+    {
+      "bench": "product_early",
+      "impl": "rust",
+      "wall_median": 0.585,
+      "cpu_median": 0.584,
+      "rss_median": 2441216,
+      "walls": [
+        0.582,
+        0.592,
+        0.585
+      ],
+      "cpus": [
+        0.58,
+        0.59,
+        0.584
+      ],
+      "rsss": [
+        2441216,
+        2441216,
+        2457600
+      ],
+      "warmup_wall": 0.845,
+      "status": "PASS"
+    },
+    {
+      "bench": "product_early",
+      "impl": "go",
+      "wall_median": 0.514,
+      "cpu_median": 0.513,
+      "rss_median": 6569984,
+      "walls": [
+        0.514,
+        0.525,
+        0.514
+      ],
+      "cpus": [
+        0.513,
+        0.523,
+        0.513
+      ],
+      "rsss": [
+        6569984,
+        6569984,
+        6488064
+      ],
+      "warmup_wall": 0.547,
+      "status": "PASS"
+    },
+    {
+      "bench": "quicksort",
+      "impl": "heff-c",
+      "wall_median": 0.557,
+      "cpu_median": 0.555,
+      "rss_median": 42024960,
+      "walls": [
+        0.56,
+        0.55,
+        0.557
+      ],
+      "cpus": [
+        0.557,
+        0.547,
+        0.555
+      ],
+      "rsss": [
+        42024960,
+        42024960,
+        42024960
+      ],
+      "warmup_wall": 0.804,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkQuicksort/5M": {
+          "bytes_per_op": 55982456,
+          "allocs_per_op": 499450,
+          "ns_per_op": 584563958.0
+        }
+      }
+    },
+    {
+      "bench": "quicksort",
+      "impl": "c",
+      "wall_median": 0.309,
+      "cpu_median": 0.307,
+      "rss_median": 41795584,
+      "walls": [
+        0.309,
+        0.31,
+        0.309
+      ],
+      "cpus": [
+        0.307,
+        0.307,
+        0.306
+      ],
+      "rsss": [
+        41795584,
+        41795584,
+        41795584
+      ],
+      "warmup_wall": 0.573,
+      "status": "PASS"
+    },
+    {
+      "bench": "quicksort",
+      "impl": "rust",
+      "wall_median": 0.301,
+      "cpu_median": 0.299,
+      "rss_median": 41975808,
+      "walls": [
+        0.301,
+        0.301,
+        0.3
+      ],
+      "cpus": [
+        0.299,
+        0.299,
+        0.298
+      ],
+      "rsss": [
+        41975808,
+        41975808,
+        41975808
+      ],
+      "warmup_wall": 0.556,
+      "status": "PASS"
+    },
+    {
+      "bench": "quicksort",
+      "impl": "go",
+      "wall_median": 0.3,
+      "cpu_median": 0.298,
+      "rss_median": 45350912,
+      "walls": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "cpus": [
+        0.299,
+        0.298,
+        0.298
+      ],
+      "rsss": [
+        45400064,
+        45350912,
+        45350912
+      ],
+      "warmup_wall": 0.327,
+      "status": "PASS"
+    },
+    {
+      "bench": "rbtree",
+      "impl": "heff-c",
+      "wall_median": 0.753,
+      "cpu_median": 0.75,
+      "rss_median": 238305280,
+      "walls": [
+        0.773,
+        0.753,
+        0.713
+      ],
+      "cpus": [
+        0.77,
+        0.75,
+        0.71
+      ],
+      "rsss": [
+        238305280,
+        238288896,
+        238305280
+      ],
+      "warmup_wall": 1.005,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkRbtree/4.2M": {
+          "bytes_per_op": 235200360,
+          "allocs_per_op": 4200010,
+          "ns_per_op": 793247583.0
+        }
+      }
+    },
+    {
+      "bench": "rbtree",
+      "impl": "c",
+      "wall_median": 0.898,
+      "cpu_median": 0.895,
+      "rss_median": 136740864,
+      "walls": [
+        0.86,
+        0.898,
+        0.911
+      ],
+      "cpus": [
+        0.858,
+        0.895,
+        0.909
+      ],
+      "rsss": [
+        136724480,
+        136740864,
+        136740864
+      ],
+      "warmup_wall": 1.131,
+      "status": "PASS"
+    },
+    {
+      "bench": "rbtree",
+      "impl": "rust",
+      "wall_median": 1.025,
+      "cpu_median": 1.023,
+      "rss_median": 136986624,
+      "walls": [
+        1.001,
+        1.029,
+        1.025
+      ],
+      "cpus": [
+        0.998,
+        1.026,
+        1.023
+      ],
+      "rsss": [
+        136986624,
+        137003008,
+        136986624
+      ],
+      "warmup_wall": 1.305,
+      "status": "PASS"
+    },
+    {
+      "bench": "rbtree",
+      "impl": "go",
+      "wall_median": 2.171,
+      "cpu_median": 11.67,
+      "rss_median": 316325888,
+      "walls": [
+        2.171,
+        2.167,
+        2.181
+      ],
+      "cpus": [
+        11.67,
+        11.588,
+        11.795
+      ],
+      "rsss": [
+        299909120,
+        316325888,
+        317915136
+      ],
+      "warmup_wall": 2.185,
+      "status": "PASS"
+    },
+    {
+      "bench": "rbtree_ck",
+      "impl": "heff-c",
+      "wall_median": 0.198,
+      "cpu_median": 0.195,
+      "rss_median": 210567168,
+      "walls": [
+        0.196,
+        0.202,
+        0.198
+      ],
+      "cpus": [
+        0.194,
+        0.199,
+        0.195
+      ],
+      "rsss": [
+        210567168,
+        210550784,
+        210567168
+      ],
+      "warmup_wall": 0.477,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkRbtree_ck/1M": {
+          "bytes_per_op": 206684256,
+          "allocs_per_op": 3733652,
+          "ns_per_op": 220884125.0
+        }
+      }
+    },
+    {
+      "bench": "rbtree_ck",
+      "impl": "c",
+      "wall_median": 0.14,
+      "cpu_median": 0.134,
+      "rss_median": 909623296,
+      "walls": [
+        0.14,
+        0.14,
+        0.14
+      ],
+      "cpus": [
+        0.134,
+        0.134,
+        0.134
+      ],
+      "rsss": [
+        909623296,
+        909606912,
+        909623296
+      ],
+      "warmup_wall": 0.413,
+      "status": "PASS"
+    },
+    {
+      "bench": "rbtree_ck",
+      "impl": "rust",
+      "wall_median": 0.517,
+      "cpu_median": 0.514,
+      "rss_median": 178323456,
+      "walls": [
+        0.517,
+        0.509,
+        0.527
+      ],
+      "cpus": [
+        0.514,
+        0.506,
+        0.524
+      ],
+      "rsss": [
+        178307072,
+        178323456,
+        178339840
+      ],
+      "warmup_wall": 0.809,
+      "status": "PASS"
+    },
+    {
+      "bench": "rbtree_ck",
+      "impl": "go",
+      "wall_median": 0.935,
+      "cpu_median": 2.234,
+      "rss_median": 280346624,
+      "walls": [
+        0.935,
+        0.969,
+        0.922
+      ],
+      "cpus": [
+        2.278,
+        2.218,
+        2.234
+      ],
+      "rsss": [
+        280346624,
+        272564224,
+        285016064
+      ],
+      "warmup_wall": 0.985,
+      "status": "PASS"
+    },
+    {
+      "bench": "regex_redux",
+      "impl": "heff-c",
+      "wall_median": 0.495,
+      "cpu_median": 0.493,
+      "rss_median": 16007168,
+      "walls": [
+        0.498,
+        0.488,
+        0.495
+      ],
+      "cpus": [
+        0.497,
+        0.487,
+        0.493
+      ],
+      "rsss": [
+        16023552,
+        16007168,
+        16007168
+      ],
+      "warmup_wall": 0.762,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkRegex_redux/60_lines": {
+          "bytes_per_op": 161992,
+          "allocs_per_op": 1236,
+          "ns_per_op": 1522083.0
+        }
+      }
+    },
+    {
+      "bench": "regex_redux",
+      "impl": "c",
+      "wall_median": 0.652,
+      "cpu_median": 0.649,
+      "rss_median": 18661376,
+      "walls": [
+        0.646,
+        0.652,
+        0.653
+      ],
+      "cpus": [
+        0.644,
+        0.649,
+        0.651
+      ],
+      "rsss": [
+        18661376,
+        18661376,
+        18661376
+      ],
+      "warmup_wall": 0.909,
+      "status": "PASS"
+    },
+    {
+      "bench": "regex_redux",
+      "impl": "rust",
+      "wall_median": 0.206,
+      "cpu_median": 0.205,
+      "rss_median": 14729216,
+      "walls": [
+        0.206,
+        0.207,
+        0.206
+      ],
+      "cpus": [
+        0.205,
+        0.205,
+        0.204
+      ],
+      "rsss": [
+        14729216,
+        14729216,
+        14729216
+      ],
+      "warmup_wall": 0.481,
+      "status": "PASS"
+    },
+    {
+      "bench": "regex_redux",
+      "impl": "go",
+      "wall_median": 0.854,
+      "cpu_median": 0.855,
+      "rss_median": 25575424,
+      "walls": [
+        0.861,
+        0.847,
+        0.854
+      ],
+      "cpus": [
+        0.862,
+        0.848,
+        0.855
+      ],
+      "rsss": [
+        25575424,
+        25575424,
+        25559040
+      ],
+      "warmup_wall": 0.893,
+      "status": "PASS"
+    },
+    {
+      "bench": "resume_nontail",
+      "impl": "heff-c",
+      "wall_median": 1.205,
+      "cpu_median": 1.203,
+      "rss_median": 2195456,
+      "walls": [
+        1.202,
+        1.227,
+        1.205
+      ],
+      "cpus": [
+        1.199,
+        1.225,
+        1.203
+      ],
+      "rsss": [
+        2211840,
+        2195456,
+        2195456
+      ],
+      "warmup_wall": 1.466,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkResume_nontail/10000x20000": {
+          "bytes_per_op": 360,
+          "allocs_per_op": 10,
+          "ns_per_op": 1216072583.0
+        }
+      }
+    },
+    {
+      "bench": "resume_nontail",
+      "impl": "c",
+      "wall_median": 1.088,
+      "cpu_median": 1.086,
+      "rss_median": 2097152,
+      "walls": [
+        1.088,
+        1.085,
+        1.091
+      ],
+      "cpus": [
+        1.086,
+        1.083,
+        1.089
+      ],
+      "rsss": [
+        2097152,
+        2097152,
+        2097152
+      ],
+      "warmup_wall": 1.333,
+      "status": "PASS"
+    },
+    {
+      "bench": "resume_nontail",
+      "impl": "rust",
+      "wall_median": 1.145,
+      "cpu_median": 1.144,
+      "rss_median": 2260992,
+      "walls": [
+        1.145,
+        1.153,
+        1.142
+      ],
+      "cpus": [
+        1.144,
+        1.151,
+        1.14
+      ],
+      "rsss": [
+        2244608,
+        2260992,
+        2260992
+      ],
+      "warmup_wall": 1.407,
+      "status": "PASS"
+    },
+    {
+      "bench": "resume_nontail",
+      "impl": "go",
+      "wall_median": 0.959,
+      "cpu_median": 0.958,
+      "rss_median": 5472256,
+      "walls": [
+        0.956,
+        0.96,
+        0.959
+      ],
+      "cpus": [
+        0.955,
+        0.959,
+        0.958
+      ],
+      "rsss": [
+        5472256,
+        5472256,
+        5357568
+      ],
+      "warmup_wall": 0.996,
+      "status": "PASS"
+    },
+    {
+      "bench": "richards",
+      "impl": "heff-c",
+      "wall_median": 1.698,
+      "cpu_median": 1.696,
+      "rss_median": 2015232,
+      "walls": [
+        1.698,
+        1.708,
+        1.681
+      ],
+      "cpus": [
+        1.696,
+        1.705,
+        1.679
+      ],
+      "rsss": [
+        2031616,
+        2015232,
+        2015232
+      ],
+      "warmup_wall": 1.951,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkRichards/1000": {
+          "bytes_per_op": 5545088408,
+          "allocs_per_op": 154658011,
+          "ns_per_op": 1777418375.0
+        }
+      }
+    },
+    {
+      "bench": "richards",
+      "impl": "c",
+      "wall_median": 0.22,
+      "cpu_median": 0.218,
+      "rss_median": 1916928,
+      "walls": [
+        0.22,
+        0.219,
+        0.236
+      ],
+      "cpus": [
+        0.218,
+        0.217,
+        0.234
+      ],
+      "rsss": [
+        1916928,
+        1916928,
+        1916928
+      ],
+      "warmup_wall": 0.49,
+      "status": "PASS"
+    },
+    {
+      "bench": "richards",
+      "impl": "rust",
+      "wall_median": 0.393,
+      "cpu_median": 0.391,
+      "rss_median": 2146304,
+      "walls": [
+        0.4,
+        0.393,
+        0.383
+      ],
+      "cpus": [
+        0.398,
+        0.391,
+        0.381
+      ],
+      "rsss": [
+        2146304,
+        2146304,
+        2146304
+      ],
+      "warmup_wall": 0.693,
+      "status": "PASS"
+    },
+    {
+      "bench": "richards",
+      "impl": "go",
+      "wall_median": 0.271,
+      "cpu_median": 0.27,
+      "rss_median": 5619712,
+      "walls": [
+        0.271,
+        0.272,
+        0.271
+      ],
+      "cpus": [
+        0.269,
+        0.271,
+        0.27
+      ],
+      "rsss": [
+        5619712,
+        5685248,
+        5619712
+      ],
+      "warmup_wall": 0.303,
+      "status": "PASS"
+    },
+    {
+      "bench": "shapes",
+      "impl": "heff-c",
+      "wall_median": 0.306,
+      "cpu_median": 0.304,
+      "rss_median": 1982464,
+      "walls": [
+        0.305,
+        0.306,
+        0.325
+      ],
+      "cpus": [
+        0.303,
+        0.304,
+        0.323
+      ],
+      "rsss": [
+        1982464,
+        1982464,
+        1982464
+      ],
+      "warmup_wall": 0.584,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkShapes/1000x100k": {
+          "bytes_per_op": 64368,
+          "allocs_per_op": 2011,
+          "ns_per_op": 324095833.0
+        }
+      }
+    },
+    {
+      "bench": "shapes",
+      "impl": "c",
+      "wall_median": 0.159,
+      "cpu_median": 0.158,
+      "rss_median": 1818624,
+      "walls": [
+        0.16,
+        0.159,
+        0.159
+      ],
+      "cpus": [
+        0.158,
+        0.158,
+        0.157
+      ],
+      "rsss": [
+        1802240,
+        1818624,
+        1818624
+      ],
+      "warmup_wall": 0.437,
+      "status": "PASS"
+    },
+    {
+      "bench": "shapes",
+      "impl": "rust",
+      "wall_median": 0.164,
+      "cpu_median": 0.162,
+      "rss_median": 1998848,
+      "walls": [
+        0.165,
+        0.164,
+        0.164
+      ],
+      "cpus": [
+        0.163,
+        0.162,
+        0.162
+      ],
+      "rsss": [
+        1998848,
+        1998848,
+        1998848
+      ],
+      "warmup_wall": 0.436,
+      "status": "PASS"
+    },
+    {
+      "bench": "shapes",
+      "impl": "go",
+      "wall_median": 0.18,
+      "cpu_median": 0.179,
+      "rss_median": 4603904,
+      "walls": [
+        0.18,
+        0.18,
+        0.179
+      ],
+      "cpus": [
+        0.179,
+        0.179,
+        0.178
+      ],
+      "rsss": [
+        4603904,
+        4620288,
+        4603904
+      ],
+      "warmup_wall": 0.216,
+      "status": "PASS"
+    },
+    {
+      "bench": "simplify",
+      "impl": "heff-c",
+      "wall_median": 0.31,
+      "cpu_median": 0.309,
+      "rss_median": 2572288,
+      "walls": [
+        0.311,
+        0.31,
+        0.31
+      ],
+      "cpus": [
+        0.31,
+        0.309,
+        0.308
+      ],
+      "rsss": [
+        2572288,
+        2555904,
+        2572288
+      ],
+      "warmup_wall": 0.574,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkSimplify/300": {
+          "bytes_per_op": 39022008,
+          "allocs_per_op": 1324472,
+          "ns_per_op": 54892542.0
+        }
+      }
+    },
+    {
+      "bench": "simplify",
+      "impl": "c",
+      "wall_median": 0.367,
+      "cpu_median": 0.365,
+      "rss_median": 2375680,
+      "walls": [
+        0.364,
+        0.367,
+        0.368
+      ],
+      "cpus": [
+        0.362,
+        0.365,
+        0.366
+      ],
+      "rsss": [
+        2359296,
+        2375680,
+        2375680
+      ],
+      "warmup_wall": 0.631,
+      "status": "PASS"
+    },
+    {
+      "bench": "simplify",
+      "impl": "rust",
+      "wall_median": 0.433,
+      "cpu_median": 0.431,
+      "rss_median": 2883584,
+      "walls": [
+        0.433,
+        0.428,
+        0.435
+      ],
+      "cpus": [
+        0.431,
+        0.426,
+        0.433
+      ],
+      "rsss": [
+        2899968,
+        2850816,
+        2883584
+      ],
+      "warmup_wall": 0.699,
+      "status": "PASS"
+    },
+    {
+      "bench": "simplify",
+      "impl": "go",
+      "wall_median": 0.26,
+      "cpu_median": 0.289,
+      "rss_median": 11649024,
+      "walls": [
+        0.26,
+        0.26,
+        0.262
+      ],
+      "cpus": [
+        0.288,
+        0.289,
+        0.29
+      ],
+      "rsss": [
+        11681792,
+        11059200,
+        11649024
+      ],
+      "warmup_wall": 0.294,
+      "status": "PASS"
+    },
+    {
+      "bench": "sort",
+      "impl": "heff-c",
+      "wall_median": 0.267,
+      "cpu_median": 0.265,
+      "rss_median": 63651840,
+      "walls": [
+        0.264,
+        0.267,
+        0.269
+      ],
+      "cpus": [
+        0.262,
+        0.265,
+        0.267
+      ],
+      "rsss": [
+        63651840,
+        63651840,
+        63651840
+      ],
+      "warmup_wall": 0.548,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkSort/1M_300k_500k": {
+          "bytes_per_op": 106166752,
+          "allocs_per_op": 1400021,
+          "ns_per_op": 287154292.0
+        }
+      }
+    },
+    {
+      "bench": "sort",
+      "impl": "c",
+      "wall_median": 0.184,
+      "cpu_median": 0.182,
+      "rss_median": 17104896,
+      "walls": [
+        0.184,
+        0.184,
+        0.184
+      ],
+      "cpus": [
+        0.182,
+        0.182,
+        0.182
+      ],
+      "rsss": [
+        17104896,
+        17104896,
+        17088512
+      ],
+      "warmup_wall": 0.455,
+      "status": "PASS"
+    },
+    {
+      "bench": "sort",
+      "impl": "rust",
+      "wall_median": 0.06,
+      "cpu_median": 0.058,
+      "rss_median": 22134784,
+      "walls": [
+        0.06,
+        0.06,
+        0.059
+      ],
+      "cpus": [
+        0.058,
+        0.058,
+        0.058
+      ],
+      "rsss": [
+        22134784,
+        22118400,
+        22134784
+      ],
+      "warmup_wall": 0.328,
+      "status": "PASS"
+    },
+    {
+      "bench": "sort",
+      "impl": "go",
+      "wall_median": 0.159,
+      "cpu_median": 0.159,
+      "rss_median": 34783232,
+      "walls": [
+        0.159,
+        0.159,
+        0.159
+      ],
+      "cpus": [
+        0.158,
+        0.159,
+        0.159
+      ],
+      "rsss": [
+        34848768,
+        34783232,
+        34734080
+      ],
+      "warmup_wall": 0.192,
+      "status": "PASS"
+    },
+    {
+      "bench": "state_count",
+      "impl": "heff-c",
+      "wall_median": 0.238,
+      "cpu_median": 0.237,
+      "rss_median": 1916928,
+      "walls": [
+        0.24,
+        0.238,
+        0.238
+      ],
+      "cpus": [
+        0.238,
+        0.237,
+        0.236
+      ],
+      "rsss": [
+        1916928,
+        1916928,
+        1916928
+      ],
+      "warmup_wall": 0.501,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkState_count/80M": {
+          "bytes_per_op": 392,
+          "allocs_per_op": 11,
+          "ns_per_op": 418052292.0
+        }
+      }
+    },
+    {
+      "bench": "state_count",
+      "impl": "c",
+      "wall_median": 0.239,
+      "cpu_median": 0.237,
+      "rss_median": 1802240,
+      "walls": [
+        0.24,
+        0.239,
+        0.239
+      ],
+      "cpus": [
+        0.238,
+        0.237,
+        0.237
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 0.501,
+      "status": "PASS"
+    },
+    {
+      "bench": "state_count",
+      "impl": "rust",
+      "wall_median": 0.239,
+      "cpu_median": 0.237,
+      "rss_median": 1966080,
+      "walls": [
+        0.239,
+        0.239,
+        0.239
+      ],
+      "cpus": [
+        0.237,
+        0.237,
+        0.237
+      ],
+      "rsss": [
+        1966080,
+        1966080,
+        1966080
+      ],
+      "warmup_wall": 0.506,
+      "status": "PASS"
+    },
+    {
+      "bench": "state_count",
+      "impl": "go",
+      "wall_median": 0.259,
+      "cpu_median": 0.258,
+      "rss_median": 4620288,
+      "walls": [
+        0.261,
+        0.259,
+        0.257
+      ],
+      "cpus": [
+        0.259,
+        0.258,
+        0.256
+      ],
+      "rsss": [
+        4489216,
+        4669440,
+        4620288
+      ],
+      "warmup_wall": 0.296,
+      "status": "PASS"
+    },
+    {
+      "bench": "stats_stream",
+      "impl": "heff-c",
+      "wall_median": 1.132,
+      "cpu_median": 1.13,
+      "rss_median": 2097152,
+      "walls": [
+        1.135,
+        1.132,
+        1.129
+      ],
+      "cpus": [
+        1.133,
+        1.13,
+        1.127
+      ],
+      "rsss": [
+        2113536,
+        2097152,
+        2097152
+      ],
+      "warmup_wall": 1.392,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkStats_stream/1M": {
+          "bytes_per_op": 11816,
+          "allocs_per_op": 52,
+          "ns_per_op": 31022417.0
+        }
+      }
+    },
+    {
+      "bench": "stats_stream",
+      "impl": "c",
+      "wall_median": 0.422,
+      "cpu_median": 0.42,
+      "rss_median": 1818624,
+      "walls": [
+        0.422,
+        0.422,
+        0.422
+      ],
+      "cpus": [
+        0.42,
+        0.42,
+        0.42
+      ],
+      "rsss": [
+        1818624,
+        1818624,
+        1818624
+      ],
+      "warmup_wall": 0.687,
+      "status": "PASS"
+    },
+    {
+      "bench": "stats_stream",
+      "impl": "rust",
+      "wall_median": 0.418,
+      "cpu_median": 0.416,
+      "rss_median": 1982464,
+      "walls": [
+        0.418,
+        0.416,
+        0.418
+      ],
+      "cpus": [
+        0.416,
+        0.414,
+        0.416
+      ],
+      "rsss": [
+        1982464,
+        1982464,
+        1982464
+      ],
+      "warmup_wall": 0.684,
+      "status": "PASS"
+    },
+    {
+      "bench": "stats_stream",
+      "impl": "go",
+      "wall_median": 0.694,
+      "cpu_median": 0.692,
+      "rss_median": 4571136,
+      "walls": [
+        0.695,
+        0.692,
+        0.694
+      ],
+      "cpus": [
+        0.693,
+        0.69,
+        0.692
+      ],
+      "rsss": [
+        4571136,
+        4603904,
+        4472832
+      ],
+      "warmup_wall": 0.725,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_concat",
+      "impl": "heff-c",
+      "wall_median": 0.354,
+      "cpu_median": 0.348,
+      "rss_median": 946798592,
+      "walls": [
+        0.345,
+        0.354,
+        0.363
+      ],
+      "cpus": [
+        0.338,
+        0.348,
+        0.356
+      ],
+      "rsss": [
+        946798592,
+        946798592,
+        946798592
+      ],
+      "warmup_wall": 0.622,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkStr_concat/10M": {
+          "bytes_per_op": 1522656376,
+          "allocs_per_op": 30000072,
+          "ns_per_op": 361267917.0
+        }
+      }
+    },
+    {
+      "bench": "str_concat",
+      "impl": "c",
+      "wall_median": 0.471,
+      "cpu_median": 0.467,
+      "rss_median": 301826048,
+      "walls": [
+        0.471,
+        0.476,
+        0.461
+      ],
+      "cpus": [
+        0.467,
+        0.473,
+        0.457
+      ],
+      "rsss": [
+        301842432,
+        301826048,
+        301826048
+      ],
+      "warmup_wall": 0.739,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_concat",
+      "impl": "rust",
+      "wall_median": 0.214,
+      "cpu_median": 0.211,
+      "rss_median": 302055424,
+      "walls": [
+        0.212,
+        0.22,
+        0.214
+      ],
+      "cpus": [
+        0.209,
+        0.217,
+        0.211
+      ],
+      "rsss": [
+        302055424,
+        302055424,
+        302055424
+      ],
+      "warmup_wall": 0.48,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_concat",
+      "impl": "go",
+      "wall_median": 0.334,
+      "cpu_median": 0.715,
+      "rss_median": 641957888,
+      "walls": [
+        0.327,
+        0.398,
+        0.334
+      ],
+      "cpus": [
+        0.708,
+        0.766,
+        0.715
+      ],
+      "rsss": [
+        641957888,
+        495517696,
+        642088960
+      ],
+      "warmup_wall": 0.359,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_runes",
+      "impl": "heff-c",
+      "wall_median": 0.531,
+      "cpu_median": 0.529,
+      "rss_median": 35651584,
+      "walls": [
+        0.53,
+        0.566,
+        0.531
+      ],
+      "cpus": [
+        0.527,
+        0.564,
+        0.529
+      ],
+      "rsss": [
+        35651584,
+        35651584,
+        35651584
+      ],
+      "warmup_wall": 0.8,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkStr_runes/4MiB": {
+          "bytes_per_op": 504,
+          "allocs_per_op": 14,
+          "ns_per_op": 73779875.0
+        }
+      }
+    },
+    {
+      "bench": "str_runes",
+      "impl": "c",
+      "wall_median": 0.3,
+      "cpu_median": 0.298,
+      "rss_median": 35373056,
+      "walls": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "cpus": [
+        0.298,
+        0.298,
+        0.298
+      ],
+      "rsss": [
+        35373056,
+        35373056,
+        35373056
+      ],
+      "warmup_wall": 0.561,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_runes",
+      "impl": "rust",
+      "wall_median": 0.321,
+      "cpu_median": 0.319,
+      "rss_median": 35553280,
+      "walls": [
+        0.322,
+        0.321,
+        0.321
+      ],
+      "cpus": [
+        0.32,
+        0.319,
+        0.319
+      ],
+      "rsss": [
+        35553280,
+        35553280,
+        35553280
+      ],
+      "warmup_wall": 0.593,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_runes",
+      "impl": "go",
+      "wall_median": 0.341,
+      "cpu_median": 0.346,
+      "rss_median": 72728576,
+      "walls": [
+        0.341,
+        0.342,
+        0.34
+      ],
+      "cpus": [
+        0.346,
+        0.349,
+        0.346
+      ],
+      "rsss": [
+        72695808,
+        72957952,
+        72728576
+      ],
+      "warmup_wall": 0.369,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_words",
+      "impl": "heff-c",
+      "wall_median": 0.442,
+      "cpu_median": 0.44,
+      "rss_median": 103612416,
+      "walls": [
+        0.442,
+        0.436,
+        0.445
+      ],
+      "cpus": [
+        0.44,
+        0.434,
+        0.443
+      ],
+      "rsss": [
+        103612416,
+        103612416,
+        103612416
+      ],
+      "warmup_wall": 0.723,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkStr_words/8MiB": {
+          "bytes_per_op": 6016,
+          "allocs_per_op": 133,
+          "ns_per_op": 30822250.0
+        }
+      }
+    },
+    {
+      "bench": "str_words",
+      "impl": "c",
+      "wall_median": 0.193,
+      "cpu_median": 0.19,
+      "rss_median": 104153088,
+      "walls": [
+        0.194,
+        0.193,
+        0.191
+      ],
+      "cpus": [
+        0.192,
+        0.19,
+        0.189
+      ],
+      "rsss": [
+        104153088,
+        104153088,
+        104153088
+      ],
+      "warmup_wall": 0.466,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_words",
+      "impl": "rust",
+      "wall_median": 0.255,
+      "cpu_median": 0.253,
+      "rss_median": 103055360,
+      "walls": [
+        0.257,
+        0.25,
+        0.255
+      ],
+      "cpus": [
+        0.255,
+        0.247,
+        0.253
+      ],
+      "rsss": [
+        103055360,
+        103055360,
+        103055360
+      ],
+      "warmup_wall": 0.535,
+      "status": "PASS"
+    },
+    {
+      "bench": "str_words",
+      "impl": "go",
+      "wall_median": 0.33,
+      "cpu_median": 0.33,
+      "rss_median": 207486976,
+      "walls": [
+        0.327,
+        0.33,
+        0.346
+      ],
+      "cpus": [
+        0.328,
+        0.33,
+        0.348
+      ],
+      "rsss": [
+        208093184,
+        207486976,
+        207290368
+      ],
+      "warmup_wall": 0.366,
+      "status": "PASS"
+    },
+    {
+      "bench": "tree_explore",
+      "impl": "heff-c",
+      "wall_median": 2.525,
+      "cpu_median": 2.522,
+      "rss_median": 69435392,
+      "walls": [
+        2.543,
+        2.525,
+        2.523
+      ],
+      "cpus": [
+        2.54,
+        2.522,
+        2.521
+      ],
+      "rsss": [
+        69435392,
+        69435392,
+        69435392
+      ],
+      "warmup_wall": 2.795,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkTree_explore/21": {
+          "bytes_per_op": 3690986928,
+          "allocs_per_op": 104857592,
+          "ns_per_op": 2519664500.0
+        }
+      }
+    },
+    {
+      "bench": "tree_explore",
+      "impl": "c",
+      "wall_median": 0.392,
+      "cpu_median": 0.389,
+      "rss_median": 172032000,
+      "walls": [
+        0.392,
+        0.392,
+        0.391
+      ],
+      "cpus": [
+        0.389,
+        0.389,
+        0.389
+      ],
+      "rsss": [
+        172032000,
+        172032000,
+        172032000
+      ],
+      "warmup_wall": 0.656,
+      "status": "PASS"
+    },
+    {
+      "bench": "tree_explore",
+      "impl": "rust",
+      "wall_median": 0.436,
+      "cpu_median": 0.433,
+      "rss_median": 172212224,
+      "walls": [
+        0.436,
+        0.436,
+        0.435
+      ],
+      "cpus": [
+        0.434,
+        0.433,
+        0.433
+      ],
+      "rsss": [
+        172212224,
+        172212224,
+        172212224
+      ],
+      "warmup_wall": 0.713,
+      "status": "PASS"
+    },
+    {
+      "bench": "tree_explore",
+      "impl": "go",
+      "wall_median": 0.554,
+      "cpu_median": 0.579,
+      "rss_median": 50954240,
+      "walls": [
+        0.554,
+        0.554,
+        0.553
+      ],
+      "cpus": [
+        0.579,
+        0.58,
+        0.578
+      ],
+      "rsss": [
+        50954240,
+        50905088,
+        51118080
+      ],
+      "warmup_wall": 0.587,
+      "status": "PASS"
+    },
+    {
+      "bench": "bigfile",
+      "impl": "heff-c",
+      "wall_median": 0.234,
+      "cpu_median": 0.223,
+      "rss_median": 539213824,
+      "walls": [
+        0.234,
+        0.263,
+        0.233
+      ],
+      "cpus": [
+        0.223,
+        0.252,
+        0.222
+      ],
+      "rsss": [
+        539213824,
+        539213824,
+        539213824
+      ],
+      "warmup_wall": 0.53,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkBigfile/16MiB": {
+          "bytes_per_op": 432,
+          "allocs_per_op": 12,
+          "ns_per_op": 13325042.0
+        }
+      }
+    },
+    {
+      "bench": "bigfile",
+      "impl": "heff-c-stream",
+      "wall_median": 0.21,
+      "cpu_median": 0.208,
+      "rss_median": 4505600,
+      "walls": [
+        0.21,
+        0.21,
+        0.212
+      ],
+      "cpus": [
+        0.208,
+        0.208,
+        0.207
+      ],
+      "rsss": [
+        4489216,
+        4505600,
+        4505600
+      ],
+      "warmup_wall": 0.462,
+      "status": "PASS"
+    },
+    {
+      "bench": "bigfile",
+      "impl": "c",
+      "wall_median": 0.116,
+      "cpu_median": 0.105,
+      "rss_median": 540835840,
+      "walls": [
+        0.116,
+        0.116,
+        0.116
+      ],
+      "cpus": [
+        0.107,
+        0.105,
+        0.104
+      ],
+      "rsss": [
+        540835840,
+        540835840,
+        540852224
+      ],
+      "warmup_wall": 0.389,
+      "status": "PASS"
+    },
+    {
+      "bench": "bigfile",
+      "impl": "rust",
+      "wall_median": 0.125,
+      "cpu_median": 0.114,
+      "rss_median": 538902528,
+      "walls": [
+        0.126,
+        0.125,
+        0.124
+      ],
+      "cpus": [
+        0.115,
+        0.114,
+        0.113
+      ],
+      "rsss": [
+        538902528,
+        538902528,
+        538902528
+      ],
+      "warmup_wall": 0.398,
+      "status": "PASS"
+    },
+    {
+      "bench": "bigfile",
+      "impl": "go",
+      "wall_median": 0.153,
+      "cpu_median": 0.143,
+      "rss_median": 543293440,
+      "walls": [
+        0.153,
+        0.153,
+        0.149
+      ],
+      "cpus": [
+        0.143,
+        0.143,
+        0.139
+      ],
+      "rsss": [
+        543293440,
+        543227904,
+        543309824
+      ],
+      "warmup_wall": 0.443,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_bulk",
+      "impl": "heff-c",
+      "wall_median": 0.035,
+      "cpu_median": 0.03,
+      "rss_median": 28884992,
+      "walls": [
+        0.035,
+        0.035,
+        0.035
+      ],
+      "cpus": [
+        0.031,
+        0.03,
+        0.03
+      ],
+      "rsss": [
+        28901376,
+        28884992,
+        28884992
+      ],
+      "warmup_wall": 0.321,
+      "status": "PASS",
+      "allocs": null
+    },
+    {
+      "bench": "http_bulk",
+      "impl": "c",
+      "wall_median": 0.04,
+      "cpu_median": 0.035,
+      "rss_median": 18546688,
+      "walls": [
+        0.04,
+        0.039,
+        0.04
+      ],
+      "cpus": [
+        0.036,
+        0.035,
+        0.035
+      ],
+      "rsss": [
+        18546688,
+        18546688,
+        18546688
+      ],
+      "warmup_wall": 0.306,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_bulk",
+      "impl": "rust",
+      "wall_median": 0.024,
+      "cpu_median": 0.02,
+      "rss_median": 10518528,
+      "walls": [
+        0.027,
+        0.024,
+        0.023
+      ],
+      "cpus": [
+        0.023,
+        0.02,
+        0.02
+      ],
+      "rsss": [
+        10518528,
+        10534912,
+        10518528
+      ],
+      "warmup_wall": 0.283,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_bulk",
+      "impl": "go",
+      "wall_median": 0.076,
+      "cpu_median": 0.092,
+      "rss_median": 36487168,
+      "walls": [
+        0.076,
+        0.076,
+        0.076
+      ],
+      "cpus": [
+        0.092,
+        0.088,
+        0.094
+      ],
+      "rsss": [
+        39927808,
+        36339712,
+        36487168
+      ],
+      "warmup_wall": 0.378,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_seq",
+      "impl": "heff-c",
+      "wall_median": 0.075,
+      "cpu_median": 0.04,
+      "rss_median": 12222464,
+      "walls": [
+        0.077,
+        0.075,
+        0.075
+      ],
+      "cpus": [
+        0.041,
+        0.04,
+        0.04
+      ],
+      "rsss": [
+        12222464,
+        12189696,
+        12255232
+      ],
+      "warmup_wall": 0.34,
+      "status": "PASS",
+      "allocs": null
+    },
+    {
+      "bench": "http_seq",
+      "impl": "c",
+      "wall_median": 0.073,
+      "cpu_median": 0.038,
+      "rss_median": 8077312,
+      "walls": [
+        0.074,
+        0.073,
+        0.073
+      ],
+      "cpus": [
+        0.038,
+        0.038,
+        0.038
+      ],
+      "rsss": [
+        8077312,
+        8077312,
+        8077312
+      ],
+      "warmup_wall": 0.338,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_seq",
+      "impl": "rust",
+      "wall_median": 0.056,
+      "cpu_median": 0.026,
+      "rss_median": 2260992,
+      "walls": [
+        0.057,
+        0.056,
+        0.056
+      ],
+      "cpus": [
+        0.026,
+        0.026,
+        0.026
+      ],
+      "rsss": [
+        2277376,
+        2260992,
+        2260992
+      ],
+      "warmup_wall": 0.313,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_seq",
+      "impl": "go",
+      "wall_median": 0.081,
+      "cpu_median": 0.073,
+      "rss_median": 16613376,
+      "walls": [
+        0.081,
+        0.081,
+        0.081
+      ],
+      "cpus": [
+        0.074,
+        0.073,
+        0.073
+      ],
+      "rsss": [
+        16826368,
+        16416768,
+        16613376
+      ],
+      "warmup_wall": 0.396,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_server",
+      "impl": "heff-c",
+      "wall_median": 1.963,
+      "cpu_median": 1.886,
+      "rss_median": 7258112,
+      "walls": [
+        1.974,
+        1.958,
+        1.963
+      ],
+      "cpus": [
+        1.896,
+        1.882,
+        1.886
+      ],
+      "rsss": [
+        6914048,
+        7258112,
+        7733248
+      ],
+      "warmup_wall": 2.249,
+      "status": "PASS",
+      "allocs": null
+    },
+    {
+      "bench": "http_server",
+      "impl": "c",
+      "wall_median": 1.054,
+      "cpu_median": 0.304,
+      "rss_median": 1802240,
+      "walls": [
+        1.057,
+        1.054,
+        1.052
+      ],
+      "cpus": [
+        0.304,
+        0.305,
+        0.302
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 1.303,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_server",
+      "impl": "rust",
+      "wall_median": 1.058,
+      "cpu_median": 0.319,
+      "rss_median": 2179072,
+      "walls": [
+        1.057,
+        1.06,
+        1.058
+      ],
+      "cpus": [
+        0.319,
+        0.319,
+        0.32
+      ],
+      "rsss": [
+        2179072,
+        2179072,
+        2179072
+      ],
+      "warmup_wall": 1.31,
+      "status": "PASS"
+    },
+    {
+      "bench": "http_server",
+      "impl": "go",
+      "wall_median": 1.584,
+      "cpu_median": 1.489,
+      "rss_median": 19546112,
+      "walls": [
+        1.593,
+        1.582,
+        1.584
+      ],
+      "cpus": [
+        1.489,
+        1.472,
+        1.49
+      ],
+      "rsss": [
+        19677184,
+        19021824,
+        19546112
+      ],
+      "warmup_wall": 1.926,
+      "status": "PASS"
+    },
+    {
+      "bench": "lines",
+      "impl": "heff-c",
+      "wall_median": 0.384,
+      "cpu_median": 0.382,
+      "rss_median": 136429568,
+      "walls": [
+        0.384,
+        0.382,
+        0.384
+      ],
+      "cpus": [
+        0.382,
+        0.38,
+        0.382
+      ],
+      "rsss": [
+        136429568,
+        136429568,
+        136429568
+      ],
+      "warmup_wall": 0.642,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkLines/8MiB": {
+          "bytes_per_op": 448,
+          "allocs_per_op": 12,
+          "ns_per_op": 19941791.0
+        },
+        "BenchmarkLines/8MiB-prelude": {
+          "bytes_per_op": 81849792,
+          "allocs_per_op": 1984581,
+          "ns_per_op": 24828667.0
+        }
+      }
+    },
+    {
+      "bench": "lines",
+      "impl": "heff-c-stream",
+      "wall_median": 0.404,
+      "cpu_median": 0.402,
+      "rss_median": 2670592,
+      "walls": [
+        0.404,
+        0.402,
+        0.405
+      ],
+      "cpus": [
+        0.402,
+        0.4,
+        0.403
+      ],
+      "rsss": [
+        2670592,
+        2670592,
+        2670592
+      ],
+      "warmup_wall": 0.665,
+      "status": "PASS"
+    },
+    {
+      "bench": "lines",
+      "impl": "c",
+      "wall_median": 0.344,
+      "cpu_median": 0.342,
+      "rss_median": 1802240,
+      "walls": [
+        0.343,
+        0.345,
+        0.344
+      ],
+      "cpus": [
+        0.341,
+        0.343,
+        0.342
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 0.616,
+      "status": "PASS"
+    },
+    {
+      "bench": "lines",
+      "impl": "rust",
+      "wall_median": 0.32,
+      "cpu_median": 0.319,
+      "rss_median": 2097152,
+      "walls": [
+        0.321,
+        0.32,
+        0.32
+      ],
+      "cpus": [
+        0.319,
+        0.319,
+        0.319
+      ],
+      "rsss": [
+        2097152,
+        2097152,
+        2097152
+      ],
+      "warmup_wall": 0.584,
+      "status": "PASS"
+    },
+    {
+      "bench": "lines",
+      "impl": "go",
+      "wall_median": 0.344,
+      "cpu_median": 0.343,
+      "rss_median": 4685824,
+      "walls": [
+        0.344,
+        0.344,
+        0.344
+      ],
+      "cpus": [
+        0.343,
+        0.343,
+        0.342
+      ],
+      "rsss": [
+        4702208,
+        4685824,
+        4554752
+      ],
+      "warmup_wall": 0.621,
+      "status": "PASS"
+    },
+    {
+      "bench": "pipe",
+      "impl": "heff-c",
+      "wall_median": 0.34,
+      "cpu_median": 0.383,
+      "rss_median": 2916352,
+      "walls": [
+        0.339,
+        0.34,
+        0.342
+      ],
+      "cpus": [
+        0.382,
+        0.383,
+        0.384
+      ],
+      "rsss": [
+        2916352,
+        2916352,
+        2916352
+      ],
+      "warmup_wall": 0.601,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkPipe/4MiB": {
+          "bytes_per_op": 12584640,
+          "allocs_per_op": 39,
+          "ns_per_op": 26227875.0
+        }
+      }
+    },
+    {
+      "bench": "pipe",
+      "impl": "c",
+      "wall_median": 0.361,
+      "cpu_median": 0.404,
+      "rss_median": 2457600,
+      "walls": [
+        0.404,
+        0.353,
+        0.361
+      ],
+      "cpus": [
+        0.447,
+        0.396,
+        0.404
+      ],
+      "rsss": [
+        2457600,
+        2457600,
+        2457600
+      ],
+      "warmup_wall": 0.688,
+      "status": "PASS"
+    },
+    {
+      "bench": "pipe",
+      "impl": "rust",
+      "wall_median": 0.116,
+      "cpu_median": 0.158,
+      "rss_median": 2457600,
+      "walls": [
+        0.116,
+        0.116,
+        0.116
+      ],
+      "cpus": [
+        0.158,
+        0.158,
+        0.158
+      ],
+      "rsss": [
+        2457600,
+        2457600,
+        2457600
+      ],
+      "warmup_wall": 0.376,
+      "status": "PASS"
+    },
+    {
+      "bench": "pipe",
+      "impl": "go",
+      "wall_median": 0.158,
+      "cpu_median": 0.2,
+      "rss_median": 4472832,
+      "walls": [
+        0.158,
+        0.157,
+        0.158
+      ],
+      "cpus": [
+        0.2,
+        0.2,
+        0.201
+      ],
+      "rsss": [
+        4472832,
+        4505600,
+        4390912
+      ],
+      "warmup_wall": 0.443,
+      "status": "PASS"
+    },
+    {
+      "bench": "smallfiles",
+      "impl": "heff-c",
+      "wall_median": 0.575,
+      "cpu_median": 0.562,
+      "rss_median": 7569408,
+      "walls": [
+        0.575,
+        0.584,
+        0.574
+      ],
+      "cpus": [
+        0.556,
+        0.562,
+        0.565
+      ],
+      "rsss": [
+        7700480,
+        7569408,
+        7553024
+      ],
+      "warmup_wall": 0.86,
+      "status": "PASS",
+      "allocs": {
+        "BenchmarkSmallfiles/5000": {
+          "bytes_per_op": 6860272,
+          "allocs_per_op": 56523,
+          "ns_per_op": 3345083.0
+        }
+      }
+    },
+    {
+      "bench": "smallfiles",
+      "impl": "c",
+      "wall_median": 0.507,
+      "cpu_median": 0.501,
+      "rss_median": 2080768,
+      "walls": [
+        0.507,
+        0.507,
+        0.52
+      ],
+      "cpus": [
+        0.501,
+        0.5,
+        0.518
+      ],
+      "rsss": [
+        2048000,
+        2080768,
+        2113536
+      ],
+      "warmup_wall": 0.769,
+      "status": "PASS"
+    },
+    {
+      "bench": "smallfiles",
+      "impl": "rust",
+      "wall_median": 0.503,
+      "cpu_median": 0.491,
+      "rss_median": 2981888,
+      "walls": [
+        0.489,
+        0.504,
+        0.503
+      ],
+      "cpus": [
+        0.485,
+        0.497,
+        0.491
+      ],
+      "rsss": [
+        2981888,
+        2981888,
+        2998272
+      ],
+      "warmup_wall": 0.808,
+      "status": "PASS"
+    },
+    {
+      "bench": "smallfiles",
+      "impl": "go",
+      "wall_median": 0.519,
+      "cpu_median": 0.534,
+      "rss_median": 9945088,
+      "walls": [
+        0.516,
+        0.519,
+        0.522
+      ],
+      "cpus": [
+        0.534,
+        0.538,
+        0.534
+      ],
+      "rsss": [
+        10518528,
+        9945088,
+        9568256
+      ],
+      "warmup_wall": 0.836,
+      "status": "PASS"
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "heff-c",
+      "wall_median": 1.557,
+      "cpu_median": 0.557,
+      "rss_median": 2293760,
+      "walls": [
+        1.552,
+        1.557,
+        1.562
+      ],
+      "cpus": [
+        0.557,
+        0.558,
+        0.557
+      ],
+      "rsss": [
+        2293760,
+        2293760,
+        2293760
+      ],
+      "warmup_wall": 1.811,
+      "status": "PASS",
+      "allocs": null
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "c",
+      "wall_median": 1.461,
+      "cpu_median": 0.416,
+      "rss_median": 1802240,
+      "walls": [
+        1.455,
+        1.461,
+        1.467
+      ],
+      "cpus": [
+        0.415,
+        0.416,
+        0.416
+      ],
+      "rsss": [
+        1802240,
+        1802240,
+        1802240
+      ],
+      "warmup_wall": 1.703,
+      "status": "PASS"
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "rust",
+      "wall_median": 1.401,
+      "cpu_median": 0.431,
+      "rss_median": 2031616,
+      "walls": [
+        1.514,
+        1.316,
+        1.401
+      ],
+      "cpus": [
+        0.437,
+        0.419,
+        0.431
+      ],
+      "rsss": [
+        2031616,
+        2031616,
+        2031616
+      ],
+      "warmup_wall": 1.775,
+      "status": "PASS"
+    },
+    {
+      "bench": "tcp_echo",
+      "impl": "go",
+      "wall_median": 1.562,
+      "cpu_median": 0.54,
+      "rss_median": 5242880,
+      "walls": [
+        1.562,
+        1.566,
+        1.552
+      ],
+      "cpus": [
+        0.539,
+        0.543,
+        0.54
+      ],
+      "rsss": [
+        5160960,
+        5242880,
+        5242880
+      ],
+      "warmup_wall": 1.846,
+      "status": "PASS"
+    }
+  ]
+}

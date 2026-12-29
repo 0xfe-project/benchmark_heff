@@ -347,6 +347,7 @@ def platform_data(files):
                 "note": meta.get("note"),
             }
             for file, meta in metas.items()
+            if file in sources.values()
         ],
         "rows": rows,
     }
