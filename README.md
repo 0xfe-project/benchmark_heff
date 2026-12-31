@@ -20,7 +20,7 @@ Every program does its work sequentially. Some runtimes still use other cores fo
 
 ## Running
 
-`bench.py` runs on macOS and Linux and needs only Python 3.12 or later. The workloads need zig (the C compiler), heff 0.9.0 or later, and the toolchains of the languages you select.
+`bench.py` runs on macOS and Linux and needs only Python 3.12 or later. The workloads need zig (the C compiler), heff 0.9.1 or later, and the toolchains of the languages you select.
 
 ```sh
 python3 bench.py verify --only=fib --impl=heff-c,c       # build, run once, check the output
